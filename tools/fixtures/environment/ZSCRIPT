@@ -223,6 +223,7 @@ class UTNTEnvironmentRegression : EventHandler
   if(e.Name=="envceilingup"){Ceiling_RaiseByValue(52,8,96);}
   if(e.Name=="envmotioncheck"){Check(h.Mechanisms[1].LastBurst>0,"door emits dust");Check(h.Mechanisms[2].LastBurst>0,"ceiling emits dust");Check(h.DustPuffs>0,"visible dust thinkers spawned");}
   if(e.Name=="envmirroroffcheck"){Check(!h.Surfaces[0].Reflecting && level.Sectors[0].GetPlaneReflectivity(0)==0 && level.Sectors[0].GetAlpha(0)==1,"disabled wetness restores opaque floor");}
+  if(e.Name=="envshadercheck"){Check(h.Surfaces[0].IsWet() && h.Surfaces[0].CanReflect && !h.Surfaces[0].Reflecting && !h.ReflectionPlanes.Size() && level.Sectors[0].GetPlaneReflectivity(0)==0 && level.Sectors[0].GetAlpha(0)==1,"shader wet floor stays opaque without native planes");}
   if(e.Name=="envmirrorcheck"){Console.Printf("NATIVE|r=%.6f|a=%.6f|can=%d|active=%d",level.Sectors[0].GetPlaneReflectivity(0),level.Sectors[0].GetAlpha(0),h.Surfaces[0].CanReflect,h.Surfaces[0].Reflecting);Check(h.Surfaces[0].Reflecting && level.Sectors[0].GetPlaneReflectivity(0)>0,"native rain mirror active");Check(!h.Surfaces[1].Reflecting && !h.Surfaces[2].Reflecting,"sheltered floors have no mirror");}
 
   if(e.Name=="envchecks")

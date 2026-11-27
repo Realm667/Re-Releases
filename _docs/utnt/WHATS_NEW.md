@@ -1,6 +1,6 @@
 # UTNT Reforged — What's New
 
-**Updated: 19 November 2026.** Current implemented features and improvements; unfinished local work is listed separately. Technical details and validation are available through the links.
+**Updated: 27 November 2026.** Current implemented features and improvements; unfinished local work is listed separately. Technical details and validation are available through the links.
 
 ## Interface, accessibility and presentation
 
@@ -68,7 +68,7 @@
 - **Portals and teleporters:** unified amber energy, original runes, rotating seals, depth effects, proximity distortion and particle suction from both sides, with wall-occluded particles, restored TNT01 and TNT02 rune spawners and smaller floor seals framed in rusty steel. [Refinements](UTNT_TESTER_EFFECTS.md) [Details](UTNT_RITUALS.md)
 - **Dynamic weather:** escalating rain/snow cycles, gusts, splashes, snow veils and responsive ambience, with shelter and skybox coverage, softer snow veils, stronger storm thunder and reduced distant-rain rendering cost. [Refinements](UTNT_TESTER_EFFECTS.md) [Details](UTNT_WEATHER.md)
 - **Weather on the visor:** refracting rain droplets and trails, accumulating frost and gradual clearing under shelter. [Details](UTNT_WEATHER_VISOR.md)
-- **Wet surfaces:** gradual rain exposure and drying, subtle darkening and real reflections in irregular wet patches on eligible TNT02 floors, with nearby reflection planes, a wet-material-only Low preset and lower processing cost for dry surfaces. [Details](ENVIRONMENT_EFFECTS.md)
+- **Wet surfaces:** rain gathers and dries in irregular patches. Wet TNT02 floors reflect the courtyard sky and lava with a lightweight material shader. Exact live reflections are available in the environment menu. [Details](ENVIRONMENT_EFFECTS.md)
 - **Distance Blur:** optional global distance-based softening with adjustable intensity, a stepped start-distance slider, denser geometry/actor distance reconstruction and HUD weapon protection. [Details](UTNT_DISTANCE_BLUR.md)
 - **Underwater atmosphere:** liquid-specific tint and restrained distance-dependent blur for clearer visibility, alongside separately adjustable distortion. [Details](ENVIRONMENT_EFFECTS.md)
 - **Footprints:** fading snow and wet sole marks, including moving-floor support. [Details](ENVIRONMENT_EFFECTS.md)

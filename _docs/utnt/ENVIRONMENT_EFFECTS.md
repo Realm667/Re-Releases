@@ -1,29 +1,22 @@
 # Environmental presentation
 
-Updated 2026-09-11 after the third visual review. Four localized environment
-options remain. Local lava heat now runs in the campaign and follows the existing
-heat enable/strength and reduced-effects settings.
-
 ## Current behavior
 
-- **Rain-wet surfaces:** native planar reflections show actual walls, actors and
-  sky in irregular wet patches on eligible horizontal TNT02 floors. A material
-  alpha mask keeps dry areas opaque and reveals at most 16% of the reflected
-  scene in wet patches, weighted by viewing angle: half the approved previous intensity. A minimal native
-  transparency selects the translucent draw pass; the material supplies the mask. Artificial blue-grey sky
-  sheen and the previous specular coat are removed. The 3,207 TNT02 candidate
-  floor/wall faces retain their textures, scale, relief and terrain. Walls and
-  unsupported floor types only darken slightly when wet; they do not mirror.
-  Native reflections are only enabled while wet, restored when disabled, and
-  relinquished if map scripts replace the texture or reflectivity. Every seven
-  tics the handler ranks eligible horizontal floors within 1,024 horizontal and
-  512 vertical units of an active player camera. It retains up to two distinct
-  heights, including the existing preference for an already active height.
-  A distant floor sharing a selected height can still darken with rain.
-  Low effect quality keeps wet darkening and drying and omits the live rain mirrors.
-  Medium and High retain the native reflections.
-  The wet-state canvas skips wholly dry surfaces when drawing the texture.
-  Each cell keeps its original exposure cadence, drying rate and byte precision.
+- **Rain-wet surfaces:** on Medium and High, eligible wet TNT02 floors sample a
+  baked outdoor environment in the opaque material pass. A 256 × 128 upper
+  hemisphere captured beside the lavafall supplies the sky, stone silhouettes
+  and lava. The view vector, a finite-distance approximation and subtle moving
+  ripples move the reflection across irregular wet patches. The local scene
+  fades to an azimuth-averaged neutral outdoor response away from the courtyard.
+  Reflection weight peaks at 16% and follows wetness and viewing angle.
+  Low retains darkening and drying. The environment menu's **Exact wet-floor
+  reflections** option restores live walls, sky and actors on Medium and High
+  where the engine permits native plane reflections. Disabling precise mirrors
+  releases any previously selected planes, including those restored from saves.
+  The optional mirror path ranks nearby eligible floors every seven tics and
+  shares at most two heights. Other authored mirrors are independent of this option.
+  The original rain exposure, partial shelter, drying, terrain and material
+  relief apply to all 3,207 candidate floor/wall faces. Walls only darken.
 - **Underwater:** water level 3 enables general blur and increasing distance blur.
   At 256 units the sample radius is about 3.2 output pixels, increasing to 5.85
   at 1024 units. Water/slime/blood tints remain; existing liquid distortion is
@@ -66,6 +59,15 @@ Vertical walls and slopes cannot use this masking path. Native mirror rendering
 must be supported/enabled by the hardware renderer. This is not screen-space
 reflection or a renderer modification; reflected scene rendering has a cost.
 
+The wet shader shares the existing UENVSTATE sampler with the wetness data,
+including on organic terrain and blended sky edges. The upper 256 canvas rows
+hold the wet cells. Rows 256–383 contain the UWETPROB panorama and row 384
+holds its neutral luminance by elevation. UWETPROB is an authored capture
+from TNT02 at (3908, 3739, −138), eye height 41, in eight 45-degree yaw steps
+at elevations 18° and 65°. The baked range extends 12° below the horizon.
+Recapture if the courtyard geometry or lavafall moves. Rain bindings continue
+to regenerate from map geometry independently.
+
 Rain exposure uses a bounded grid, about 64 map units with a per-face cap. Roof
 and rain-direction traces include solid 3D floors. Boundaries of partial overhangs
 remain approximate, and newly visited large surfaces take time to settle.
@@ -93,6 +95,7 @@ UTNT_fxquality 3
 UTNT_reducedfx false
 weatherfx true
 gl_plane_reflection true
+UTNT_wetplanarmirrors false
 UTNT_wetsurfaces true
 UTNT_underwateratmosphere true
 UTNT_footprints true
@@ -147,6 +150,27 @@ are under `D:/Codex/ReReleases/UTNT Reforged/.codex/validation/environment-motio
 `D:/Codex/ReReleases/UTNT Reforged/.codex/work/environment-motion/`. Test packages stay under
 `D:/Codex/ReReleases/UTNT Reforged/.codex/builds/`. These checks are not a complete campaign or multiplayer
 performance certification.
+
+## TNT02 wet-floor comparison
+
+The lavafall courtyard was tested on an RTX 4080 with UZDoom 5.0.3, Vulkan,
+2560 × 1331 and High effects. Both runs used the same player configuration,
+seed 667, fixed heavy rain, and a stationary camera at (3908, 3739, −138)
+facing 135° with 5° pitch. Enemies did not engage. Frame sampling began
+after five seconds. Each configuration was measured once.
+
+| Metric | Previous native wet mirrors | Wet-floor shader |
+|---|---:|---:|
+| Sample duration | 608.87 s | 609.84 s |
+| Average FPS | 22.43 | 69.71 |
+| Frame time, median | 42.83 ms | 14.80 ms |
+| Frame time, p95 | 60.15 ms | 23.66 ms |
+| Frame time, p99 | 72.98 ms | 28.85 ms |
+| Slowest one-second window | 5 FPS | 39 FPS |
+
+The shader run allocated zero wet mirror planes throughout the sample.
+For a visual A/B on the same build, keep hardware plane reflections enabled
+and toggle `UTNT_wetplanarmirrors` between 1 (native) and 0 (shader).
 
 ## Campaign source inventory
 

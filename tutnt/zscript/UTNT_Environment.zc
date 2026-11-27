@@ -8,7 +8,7 @@ class UTNTEnvironment : EventHandler
  transient UTNTFXRuntime Runtime;
  int SurfaceRevision, WorldSerial;
  ui int UploadedRevision, UploadTic, UploadCount, UploadedWorld;
- ui bool CanvasReady, UploadedWet;
+ ui bool CanvasReady, UploadedWet, UploadedProbe;
  ui UTNTEnvironmentOptics Optics;
  ui UTNTDistanceOptics DistanceDepth;
  ui bool DistanceBlurEnabled;
@@ -76,15 +76,15 @@ class UTNTEnvironment : EventHandler
  // with a tiny alpha. Wet staircases must not multiply the storm draw count.
  void UpdateReflections()
  {
+  bool enabled=Option('UTNT_wetplanarmirrors') && Option('UTNT_wetsurfaces') && Quality()>=2 && CVar.GetCVar('gl_plane_reflection').GetBool();
+  // Also release planes restored from saves made with live mirrors.
+  if(!enabled && !ReflectionPlanes.Size())return;
   // Build lazily so existing saves reconstruct the index on their first update.
   if(!ReflectionFloorsReady)
   {
    for(int i=0;i<Surfaces.Size();i++)if(Surfaces[i].CanReflect)ReflectionFloors.Push(Surfaces[i]);
    ReflectionFloorsReady=true;
   }
-  // Low FX keeps wet materials and skips the additional scene passes.
-  bool enabled=Option('UTNT_wetsurfaces') && Quality()>=2 && CVar.GetCVar('gl_plane_reflection').GetBool();
-  if(!enabled && !ReflectionPlanes.Size())return;
 
   Array<UTNTEnvironmentSurface> nearby;
   Array<double> heights;
@@ -312,16 +312,22 @@ class UTNTEnvironment : EventHandler
    PPShader.SetEnabled("UTNTUnderwaterAtmosphere",true);
   }
   bool wet=Option('UTNT_wetsurfaces') && Quality()>0;
-  if(CanvasReady && UploadedWorld==WorldSerial && UploadedWet==wet && UploadedRevision==SurfaceRevision
+  bool probe=wet && Quality()>=2 && !(Option('UTNT_wetplanarmirrors') && CVar.GetCVar('gl_plane_reflection').GetBool());
+  if(CanvasReady && UploadedProbe==probe && UploadedWorld==WorldSerial && UploadedWet==wet && UploadedRevision==SurfaceRevision
      && level.time>=UploadTic && level.time-UploadTic<35)return;
   let c=TexMan.GetCanvas('UENVSTATE');if(!c)return;
-  CanvasReady=true;UploadedWorld=WorldSerial;UploadedWet=wet;UploadedRevision=SurfaceRevision;UploadTic=level.time;UploadCount++;
+  CanvasReady=true;UploadedProbe=probe;UploadedWorld=WorldSerial;UploadedWet=wet;UploadedRevision=SurfaceRevision;UploadTic=level.time;UploadCount++;
   c.Clear(0,0,256,256,Color(0,0,0));
-  if(!wet)return;
+  if(!wet || !Surfaces.Size())return;
+  // Share the state sampler with sky-edge materials that already use all texture units.
+  if(probe)c.DrawTexture(TexMan.CheckForTexture("UWETPROB"),false,0,256);
   for(int i=0;i<Surfaces.Size();i++)
   {
    let s=Surfaces[i];
    if(s.CountsReady && !s.VisibleCells && !s.Reflecting)continue;
+   // The first cell also carries the material mode, including when that cell is dry.
+   bool shade=probe && s.CanReflect && !s.Reflecting && !s.Detached
+       && level.Sectors[s.Index].GetPlaneReflectivity(Sector.floor)==0 && level.Sectors[s.Index].GetAlpha(Sector.floor)==1;
    for(int j=0;j<s.Wet.Size();j++)
    {
     int index=s.Base+j;int value=int(clamp(s.Wet[j],0,1)*255);
@@ -332,7 +338,7 @@ class UTNTEnvironment : EventHandler
      int next=int(clamp(s.Wet[end+1],0,1)*255);
      if(next!=value)break;end++;
     }
-    if(value || s.Reflecting)c.Clear(index%256,index/256,(s.Base+end)%256+1,index/256+1,Color(value,s.Reflecting?64:0,0));
+    if(value || s.Reflecting || (shade && j==0))c.Clear(index%256,index/256,(s.Base+end)%256+1,index/256+1,Color(value,s.Reflecting?64:0,(shade && j==0)?255:0));
     j=end;
    }
   }
