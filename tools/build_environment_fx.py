@@ -27,21 +27,21 @@ def things(path):
   if k.rstrip(b'\0')==b'TEXTMAP':t=d[a:a+s].decode();break
  return [dict(re.findall(r'(\w+)\s*=\s*([^;]+);',x)) for x in re.findall(r'\bthing\s*(?://[^\n]*\n\s*)?\{([^}]+)\}',t)]
 
-def material_library():
+def material_library(mod=MOD):
  materials={};textures={};terrain={};files={}
- for p in sorted([*MOD.glob('GLDEFS*'), *(MOD/'gldefs').glob('GLDEFS*')], key=lambda p:p.name):
+ for p in sorted([*mod.glob('GLDEFS*'), *(mod/'gldefs').glob('GLDEFS*')], key=lambda p:p.name):
   if not p.is_file() or p.name=='GLDEFS.environment':continue
   for m,body in blocks(p.read_text(),r'\bmaterial\s+(?:flat|texture)\s+"?([\w.-]+)"?'):
    materials[m[1].upper()]=body
- for p in sorted([*MOD.glob('TEXTURES*'), *(MOD/'textures/definitions').glob('TEXTURES*')], key=lambda p:p.name):
+ for p in sorted([*mod.glob('TEXTURES*'), *(mod/'textures/definitions').glob('TEXTURES*')], key=lambda p:p.name):
   if not p.is_file():continue
   if p.name in ('TEXTURES.environment-generated','TEXTURES.environment'):continue
   for m,body in blocks(p.read_text(),r'\b(?:texture|flat|graphic)\s+"?([\w.-]+)"?\s*,\s*(\d+)\s*,\s*(\d+)'):
    textures[m[1].upper()]=(int(m[2]),int(m[3]),body)
  for folder in ['flats','textures','patches','graphics']:
-  for p in (MOD/folder).rglob('*'):
+  for p in (mod/folder).rglob('*'):
    if p.is_file() and p.suffix.lower() in ('.png','.lmp'):files.setdefault(p.stem.upper(),p)
- for p in MOD.glob('TERRAIN*'):
+ for p in mod.glob('TERRAIN*'):
   if p.name=='TERRAIN.environment':continue
   for a,b in re.findall(r'^\s*floor\s+(\S+)\s+(\S+)',p.read_text(),re.M):terrain[a.strip('"').upper()]=b
  return materials,textures,terrain,files
@@ -116,11 +116,11 @@ def dust_texture():
   path=MOD/f'graphics/environment/mechanism-dust{suffix}.png';path.parent.mkdir(parents=True,exist_ok=True)
   save_png(im,path,pnginfo=info)
 
-def main():
- dust_texture()
- materials,textures,terrain,files=material_library();out=MOD/'environment';out.mkdir(exist_ok=True)
- shaders=MOD/'shaders/environment';shaders.mkdir(exist_ok=True)
- meta=MOD/'materials/environment';meta.mkdir(exist_ok=True)
+def generate_bindings(root=ROOT):
+ mod=root/'tutnt'
+ materials,textures,terrain,files=material_library(mod);out=mod/'environment';out.mkdir(exist_ok=True)
+ shaders=mod/'shaders/environment';shaders.mkdir(exist_ok=True)
+ meta=mod/'materials/environment';meta.mkdir(exist_ok=True)
  save_png(Image.new('RGB',(1,1),(128,128,255)),meta/'normal.png')
  save_png(Image.new('RGB',(1,1),(180,180,180)),meta/'specular.png')
  texdefs=[];gldefs=[];terraindefs=[];summary={};shader_cache={};snow_names=set();serial=0
@@ -134,7 +134,7 @@ def main():
    raw=p.read_bytes()
    if len(raw)==4096:w=h=64
    else:w,h=struct.unpack_from('<HH',raw)
-  return w,h,f'Patch "{p.relative_to(MOD).as_posix()}", 0, 0'
+  return w,h,f'Patch "{p.relative_to(mod).as_posix()}", 0, 0'
  def add(rows,kind,index,part,original,raw,origin,axis,w,h,base,nx,ny):
   nonlocal serial
   shp=shape(original)
@@ -148,7 +148,7 @@ def main():
   match=re.search(r'\bshader\s+"([^"]+)"',original_material,re.I)
   key=match[1] if match else ''
   if key not in shader_cache:
-   src=(MOD/key).read_text() if key else ''
+   src=(mod/key).read_text() if key else ''
    if 'SetupMaterial' in src:
     src=src.replace('SetupMaterial','EnvironmentOriginal')+'\n'
     entry='EnvironmentOriginal(mat);'
@@ -168,13 +168,14 @@ def main():
   im=Image.new('RGB',(16,1));im.putdata([((v>>16)&255,(v>>8)&255,v&255) for v in values]);save_png(im,meta/(alias+'.png'))
   rows.append('|'.join(map(str,[kind,index,part,original,alias,base,*origin,*axis,w,h,nx,ny])))
   return base+nx*ny
- for path in sorted((MOD/'maps').glob('*.wad')):
+ alignment_tables={p.stem.upper():p for p in (mod/'areaalign').glob('*.txt')}
+ for path in sorted((mod/'maps').glob('*.wad')):
   b=parse(path)
   if not b['sector']:continue
   name=path.stem.upper();edges=geometry(b);rows=[];base=0;mechanisms=[]
   aliases={}
-  alignment=MOD/'areaalign'/f'{name}.txt'
-  if alignment.exists():
+  alignment=alignment_tables.get(name)
+  if alignment is not None:
    for line in alignment.read_text().splitlines():
     r=line.split('|')
     if r[0]=='F':aliases[(0,int(r[1]),int(r[2]))]=r[4]
@@ -240,29 +241,68 @@ def main():
   (out/f'{name}-surfaces.txt').write_text('\n'.join(rows)+'\n')
   (out/f'{name}-mechanisms.txt').write_text('\n'.join('|'.join(map(str,r)) for r in dict.fromkeys(mechanisms))+'\n')
   summary[name]={'surfaces':len(rows),'state_pixels':base,'mechanisms':len(set(mechanisms)),'geometry_sha256':map_digest(path)}
- for old in meta.glob('EV*.png'):
-  if old.stem not in {f'EV{i:06d}' for i in range(serial)}:old.unlink()
+ for old in meta.glob('EV[0-9][0-9][0-9][0-9][0-9][0-9].png'):
+  if int(old.stem[2:]) >= serial:old.unlink()
  for old in shaders.glob('combined-*.fp'):
   if old.name not in shader_cache.values():old.unlink()
- (MOD/'textures/definitions/TEXTURES.environment-generated').parent.mkdir(parents=True,exist_ok=True)
- (MOD/'textures/definitions/TEXTURES.environment-generated').write_text('\n'.join(texdefs))
- (MOD/'TERRAIN.environment').write_text('// Alias terrain mappings are applied after all TERRAIN definitions.\n')
+ (mod/'textures/definitions/TEXTURES.environment-generated').parent.mkdir(parents=True,exist_ok=True)
+ (mod/'textures/definitions/TEXTURES.environment-generated').write_text('\n'.join(texdefs))
+ (mod/'TERRAIN.environment').write_text('// Alias terrain mappings are applied after all TERRAIN definitions.\n')
  (out/'terrain-aliases.txt').write_text('\n'.join(terraindefs)+'\n')
  (out/'material-bindings.gldefs').write_text('\n'.join(gldefs)+'\n')
  (out/'snowtextures.txt').write_text('|'+ '|'.join(sorted(snow_names))+'|')
- (ROOT/'tools/environment-manifest.json').write_text(json.dumps(summary,indent=2))
+ (root/'tools/environment-manifest.json').write_text(json.dumps(summary,indent=2))
  # Keep generated text deterministic across platforms and clean in Git.
- for generated in [MOD/'textures/definitions/TEXTURES.environment-generated',MOD/'TERRAIN.environment',*out.glob('*.txt'),*out.glob('*.gldefs'),*shaders.glob('combined-*.fp')]:
+ for generated in [mod/'textures/definitions/TEXTURES.environment-generated',mod/'TERRAIN.environment',out/'terrain-aliases.txt',out/'material-bindings.gldefs',out/'snowtextures.txt',*out.glob('*-surfaces.txt'),*out.glob('*-mechanisms.txt'),*shaders.glob('combined-*.fp')]:
   text='\n'.join(line.rstrip() for line in generated.read_text().splitlines()).rstrip()
   generated.write_bytes((text+'\n' if text else '').encode('utf-8'))
  print(json.dumps({k:{a:b for a,b in v.items() if a!='geometry_sha256'} for k,v in summary.items()},indent=2))
+def verify_tables(root):
+ """Check generated indices, wet-state offsets and material references before publication."""
+ mod=root/'tutnt'
+ manifest=json.loads((root/'tools/environment-manifest.json').read_text())
+ maps={p.stem.upper():p for p in (mod/'maps').glob('*.wad')}
+ aliases=set()
+ for name,expected in manifest.items():
+  geometry=parse(maps[name])
+  base=0
+  surfaces=(mod/'environment'/f'{name}-surfaces.txt').read_text().splitlines()
+  for line in surfaces:
+   kind,index,part,original,alias,offset,*coords,nx,ny=line.split('|')
+   index=int(index);part=int(part);nx=int(nx);ny=int(ny)
+   valid=(kind=='0' and part==0 and 0<=index<len(geometry['sector']) or
+          kind=='1' and 0<=part<=2 and 0<=index<len(geometry['sidedef']))
+   if not valid or not original or alias in aliases or int(offset)!=base or min(nx,ny)<1:
+    raise ValueError(f'Invalid environment binding in {name}: {line}')
+   aliases.add(alias)
+   with Image.open(mod/'materials/environment'/f'{alias}.png') as meta:
+    if meta.size!=(16,1) or [int.from_bytes(bytes(v),'big') for v in list(meta.convert('RGB').getdata())[:3]]!=[base,nx,ny]:
+     raise ValueError(f'Invalid metadata for {name} material {alias}')
+   base+=nx*ny
+  mechanisms=(mod/'environment'/f'{name}-mechanisms.txt').read_text().splitlines()
+  if any(len(row.split('|'))!=5 or not 0<=int(row.split('|')[0])<len(geometry['sector']) for row in mechanisms):
+   raise ValueError(f'Invalid mechanism sector in {name}')
+  if (len(surfaces),base,len(mechanisms))!=(expected['surfaces'],expected['state_pixels'],expected['mechanisms']):
+   raise ValueError(f'Environment table counts differ from manifest for {name}')
+ defs=(mod/'textures/definitions/TEXTURES.environment-generated').read_text()
+ materials=(mod/'environment/material-bindings.gldefs').read_text()
+ for text,pattern in [(defs,r'^Texture "(EV[0-9]+)"'),(materials,r'^Material Texture "(EV[0-9]+)"')]:
+  names=re.findall(pattern,text,re.M)
+  if len(names)!=len(aliases) or set(names)!=aliases:
+   raise ValueError('Generated environmental material aliases differ from surface tables')
+
 def check(root=ROOT):
  manifest=json.loads((root/'tools/environment-manifest.json').read_text())
+ maps={p.stem.upper():p for p in (root/'tutnt/maps').glob('*.wad')}
  for name,data in manifest.items():
-  path=root/'tutnt/maps'/f'{name.lower()}.wad'
+  path=maps[name]
   if map_digest(path)!=data['geometry_sha256']:
    raise RuntimeError('Stale environmental bindings: run tools/build_environment_fx.py for '+name)
  return True
+
+def main():
+ dust_texture()
+ generate_bindings(ROOT)
 
 if __name__=='__main__':
  import sys

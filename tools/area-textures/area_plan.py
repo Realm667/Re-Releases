@@ -22,9 +22,12 @@ def build():
         runtime,rovs,mids=analyze.load_runtime(name)
         rows=[];groups=collections.defaultdict(list);counts=collections.Counter();seams=[]
         vertices=[(v['x'],v['y']) for v in g['vertex']]
+        # These miniature lava skyrooms have authored rock UVs matched to their models.
+        skyrooms={i for i,s in enumerate(g['sector']) if name=='TNT03A2' and s.get('texturefloor')=='UCAVSLAV'}
         # Plane coordinates already use world-space mapping. Removing complete
         # original repeats preserves the old phase while sharing the new period.
         for i,s in enumerate(g['sector']):
+            if i in skyrooms:continue
             for part,plane in enumerate(['floor','ceiling']):
                 old=s.get('texture'+plane,'').upper()
                 if old not in lookup:continue
@@ -37,6 +40,7 @@ def build():
                 si=int(l.get(key,-1));bi=int(l.get(['sideback','sidefront'][face],-1))
                 if si<0:continue
                 s=g['sidedef'][si];fs=int(s['sector']);bs=int(g['sidedef'][bi]['sector']) if bi>=0 else None
+                if fs in skyrooms:continue
                 a,b=vertices[int(l['v1'])],vertices[int(l['v2'])]
                 if face:a,b=b,a
                 length=math.dist(a,b);x,y=(a[0]+b[0])/2,(a[1]+b[1])/2

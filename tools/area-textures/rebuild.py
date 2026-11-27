@@ -13,6 +13,17 @@ from work_paths import codex_root
 from area_maps import allmaps
 import area_plan
 
+def measure_tables(work,maps,engine,iwad,package):
+    fixture=work/'measure-fixture';fixture.mkdir(exist_ok=True)
+    shutil.copy2(HERE/'geometry.zc',fixture/'zscript.zc')
+    (fixture/'MAPINFO.txt').write_text('gameinfo { AddEventHandlers = "SurfaceGeometry" }\n')
+    for name in maps:
+        r=run_case(engine,iwad,root=work,mod=package,addon=fixture,mapname=name,label='geometry-'+name,timeout=360,
+                   commands='wait 70; netevent geometry; wait 5; echo UTNT_TEST_END; quit',settings=[('i_pauseinbackground',False),('vid_activeinbackground',True),('vid_lowerinbackground',False)])
+        if not r['ok'] or 'SURFGEOM_COMPLETE' not in Path(r['log']).read_text(errors='replace'):raise RuntimeError('Geometry measurement failed: '+r['log'])
+    area_plan.W=work;area_plan.analyze.W=work;area_plan.build()
+
+
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--root',type=Path,default=ROOT)
@@ -47,14 +58,7 @@ def main():
         (work/'map-data.json').write_text(json.dumps(maps))
         shutil.copytree(source/'tutnt/maps',work/'baseline/tutnt/maps',dirs_exist_ok=True)
         (work/'source.json').write_text(json.dumps(dict(maps=sourcehashes,build=metadata),indent=2))
-    fixture=work/'measure-fixture';fixture.mkdir(exist_ok=True)
-    shutil.copy2(HERE/'geometry.zc',fixture/'zscript.zc')
-    (fixture/'MAPINFO.txt').write_text('gameinfo { AddEventHandlers = "SurfaceGeometry" }\n')
-    for name in maps:
-        r=run_case(a.engine,a.iwad,root=work,mod=package,addon=fixture,mapname=name,label='geometry-'+name,timeout=90,
-                   commands='wait 70; netevent geometry; wait 5; echo UTNT_TEST_END; quit',settings=[('i_pauseinbackground',False),('vid_activeinbackground',True)])
-        if not r['ok']:raise RuntimeError('Geometry measurement failed: '+r['log'])
-    area_plan.W=work;area_plan.analyze.W=work;area_plan.build()
+    measure_tables(work,maps,a.engine,a.iwad,package)
     for name,digest in sourcehashes.items():
         if hashlib.sha256((root/'tutnt/maps'/name).read_bytes()).hexdigest()!=digest:raise RuntimeError('Map changed while measuring: '+name)
     if a.apply:

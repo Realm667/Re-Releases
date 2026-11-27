@@ -186,6 +186,28 @@ def snapshot(root):
         yield target, before, dict(provenance, source_sha256=fingerprint, build_id=fingerprint[:12])
 
 
+@contextlib.contextmanager
+def publication_candidate(verified, output):
+    """Keep the final replace on the target filesystem, including mounted volumes."""
+    with verified.open('rb') as archive:
+        digest = hashlib.file_digest(archive, 'sha256').hexdigest()
+    if verified.parent == output.parent:
+        yield verified, digest
+        return
+
+    fd, name = tempfile.mkstemp(dir=output.parent, prefix=output.name+'.', suffix='.tmp')
+    candidate = pathlib.Path(name)
+    try:
+        os.close(fd)
+        shutil.copyfile(verified, candidate)
+        with candidate.open('rb') as copied:
+            if hashlib.file_digest(copied, 'sha256').hexdigest() != digest:
+                raise RuntimeError('PK3 copy failed verification; previous package preserved.')
+        yield candidate, digest
+    finally:
+        candidate.unlink(missing_ok=True)
+
+
 def publish_snapshot(source, original, output, hashes, metadata, engine=None, iwad=None):
     files = [p for p in input_files(source) if 'source' not in p.relative_to(source/'tutnt').parts]
     payload = {p.relative_to(source/'tutnt').as_posix():p.read_bytes() for p in files}
@@ -223,20 +245,22 @@ def publish_snapshot(source, original, output, hashes, metadata, engine=None, iw
             validation_root = codex_root(original)/'validation/build-engine'
             validation_root.mkdir(parents=True,exist_ok=True)
             validation = run_case(engine,iwad,root=validation_root,mod=pathlib.Path(temp),
-                                  label='build-'+metadata['build_id']+'-engine',quiet=True)
+                                  label='build-'+metadata['build_id']+'-engine',timeout=180,quiet=True)
             if not validation['ok']:
+                if validation.get('exit') == -1:
+                    raise RuntimeError('Engine check timed out; previous PK3 preserved. See '+validation['log'])
                 raise RuntimeError('Engine rejected snapshot; previous PK3 preserved. See '+validation['log'])
-        # Compilation occurs only in the snapshot. Refuse publication if live
-        # sources changed while ACC, compression or the engine check was running.
-        if source_hashes(original) != hashes or revision(original) != {
-                key:metadata[key] for key in ('commit','local_changes')}:
-            raise RuntimeError('Project changed during build; previous PK3 preserved. Build the new snapshot again.')
-        try: os.replace(temp,output)
-        except PermissionError as exc:
-            raise RuntimeError(f'{output.name} is in use; close the game/editor and build again. Previous package preserved.') from exc
+        with publication_candidate(pathlib.Path(temp), output) as (candidate, digest):
+            # Compilation occurs only in the snapshot. Refuse publication if live
+            # sources changed while ACC, compression or the engine check was running.
+            if source_hashes(original) != hashes or revision(original) != {
+                    key:metadata[key] for key in ('commit','local_changes')}:
+                raise RuntimeError('Project changed during build; previous PK3 preserved. Build the new snapshot again.')
+            try: os.replace(candidate, output)
+            except PermissionError as exc:
+                raise RuntimeError(f'{output.name} is in use; close the game/editor and build again. Previous package preserved.') from exc
     finally:
         if os.path.exists(temp): os.unlink(temp)
-    with output.open('rb') as f: digest=hashlib.file_digest(f,'sha256').hexdigest()
     result = {'path':str(output),'files':len(payload),'bytes':output.stat().st_size,
               'sha256':digest,'engine_checked':bool(engine),'build_id':metadata['build_id'],
               'commit':metadata['commit'],'local_changes':metadata['local_changes']}
@@ -273,8 +297,9 @@ def main():
     progress.run('Grass sprites', generate_grass_sprites, root, check=a.check_only)
     from build_lava_lips import generate as generate_lava_lips
     progress.run('Lava edges', generate_lava_lips, root, check=a.check_only)
-    from build_environment_fx import check as check_environment_fx
-    progress.run('Environment effects', check_environment_fx, root)
+    from build_map_bindings import refresh
+    progress.run('Map material and environment bindings', refresh, root, a.check_only, a.engine, a.iwad, compiler,
+                 allow_offline=a.skip_engine_check)
     from build_local_heat import generate as generate_local_heat
     progress.run('Local heat', generate_local_heat, root, check=a.check_only)
     from build_organic_materials import generate as generate_organic_materials
@@ -292,6 +317,9 @@ def main():
     output=(a.output or root/'tutnt.pk3').resolve()
     progress.start('Source snapshot')
     with BuildLock(output), snapshot(root) as (source, hashes, metadata):
+        # A mapper may have saved between the binding phase and this snapshot.
+        from build_map_bindings import check_snapshot
+        check_snapshot(source, root, a.engine, allow_offline=a.skip_engine_check)
         progress.finish('Source snapshot')
         from check_localization import validate as validate_localization
         # Validate the immutable source snapshot, using the reviewed source manifest.

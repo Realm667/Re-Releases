@@ -50,6 +50,33 @@ class SnapshotTests(unittest.TestCase):
    with self.assertRaisesRegex(RuntimeError,'changed during build'):
     b.publish_snapshot(source,self.root,self.output,hashes,metadata)
   self.assertFalse(self.output.exists())
+ def test_package_replacement_occurs_in_output_directory(self):
+  self.output.write_bytes(b'old package')
+  replace = b.os.replace
+  def same_directory(source, destination):
+   if pathlib.Path(destination) == self.output:
+    self.assertEqual(pathlib.Path(source).parent, self.output.parent)
+    self.assertEqual(self.output.read_bytes(), b'old package')
+   replace(source, destination)
+  with patch.object(b.os, 'replace', side_effect=same_directory):
+   result = b.package(self.root, self.output)
+  self.assertEqual(result['sha256'], b.hashlib.sha256(self.output.read_bytes()).hexdigest())
+
+ def test_failed_target_copy_preserves_old_package(self):
+  self.output.write_bytes(b'old package')
+  # Exercise both a failed write and a successful write with incorrect contents.
+  for interrupted in (True, False):
+   with self.subTest(interrupted=interrupted):
+    def incomplete(source, destination):
+     pathlib.Path(destination).write_bytes(b'partial archive')
+     if interrupted:
+      raise OSError('copy interrupted')
+    with patch.object(b.shutil, 'copyfile', side_effect=incomplete):
+     with self.assertRaisesRegex((OSError, RuntimeError), 'copy interrupted|failed verification'):
+      b.package(self.root, self.output)
+    self.assertEqual(self.output.read_bytes(), b'old package')
+    self.assertEqual(list(self.output.parent.glob(self.output.name+'.*.tmp')), [])
+
  def test_engine_failure_preserves_old_package(self):
   self.output.write_bytes(b'old package')
   with patch('check_engine.run_case',return_value={'ok':False,'log':'fixture.log'}):

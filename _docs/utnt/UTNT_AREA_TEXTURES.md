@@ -66,9 +66,17 @@ Die Ã„nderungen werden ab einem neuen Map-Start aktiv. Danach gespeicherte Sp
 
 Die Tabellen prÃ¼fen Map-GrÃ¶ÃŸe, Wandendpunkte, Sektoren, ursprÃ¼ngliche Texturen, Offsets und Skalierungen. Polyobjekte dÃ¼rfen sich als starre Objekte gegenÃ¼ber ihrer Editorposition verschieben. Unpassende Tabellen werden protokolliert statt blind angewendet. Drei optionale EintrÃ¤ge unterstÃ¼tzen die Ã¤lteren TNT03B-Wandblenden; die inzwischen fÃ¼r die Skybox entfernten Blenden werden dadurch nicht wiederhergestellt.
 
-## Erneute Erzeugung nach Map-Ã„nderungen
+## Automatische Prüfung nach Map- oder UZDoom-Updates
 
-Python mit Standardbibliothek genÃ¼gt fÃ¼r den Tabellenbau. ACC, UZDoom und DOOM2.WAD werden explizit angegeben oder Ã¼ber `UTNT_ACC`, `UTNT_ENGINE`, `UTNT_IWAD` gesetzt.
+Der reguläre Lauf von `tutnt_build.bat` erkennt Änderungen an Map-WADs und ihren Zuordnungstabellen über `tools/map-bindings.json`. Bei Änderungen vermisst UZDoom die betroffenen Maps, anschließend erzeugt der Builder die Material- und Umweltzuordnungen und prüft sie in der Engine. Die geprüften Dateien landen im editierbaren Projekt. Das Prüfprotokoll liegt im beim Build ausgegebenen Verzeichnis. Ein unveränderter Folgebuild überspringt diese Vermessung. Mit `tutnt_build.bat --check-only` lassen sich veraltete Zuordnungen ohne Neuerzeugung melden. Für die Neuerzeugung werden auch bei `--skip-engine-check` UZDoom, IWAD und ACC benötigt.
+
+Der Prüfnachweis enthält außerdem SHA-256-Prüfsummen der verwendeten UZDoom-Datei sowie der daneben installierten Kernpakete `uzdoom.pk3`, `game_support.pk3` und `game_widescreen_gfx.pk3`. Ein anderer Installationspfad mit identischen Dateien ist zulässig. Ändert sich der Inhalt der Engine, kommt eines dieser Pakete hinzu oder fällt es weg, prüft der nächste reguläre Build alle 13 Maps. Beim ersten Build mit einem alten Prüfnachweis gilt dasselbe. Der Builder schreibt den neuen Nachweis erst nach erfolgreicher Vermessung und Laufzeitprüfung. `--check-only` meldet den ausstehenden Durchlauf und beendet sich mit Fehlerstatus. Ein ausdrücklich mit `--skip-engine-check` angeforderter Offline-Build kann einen bestehenden Nachweis für unveränderte Maps verwenden. Ein Engine-Update wird beim nächsten Build mit verfügbarer Engine erkannt.
+
+Der Nachweis und die erzeugten Zuordnungen werden zusammen mit der zugehörigen Änderung auf GitHub versioniert. Die native Prüfung läuft dort, wo der Builder mit UZDoom, ACC und DOOM2.WAD ausgeführt wird.
+
+Für die separate Vermessung einer Map steht weiterhin das folgende Werkzeug zur Verfügung.
+
+Für das separate Werkzeug werden ACC, UZDoom und DOOM2.WAD explizit angegeben oder über `UTNT_ACC`, `UTNT_ENGINE` und `UTNT_IWAD` gesetzt.
 
 ```text
 python tools/area-textures/rebuild.py --output <Arbeitsverzeichnis> --engine <uzdoom.exe> --iwad <DOOM2.WAD> --acc <acc.exe>
