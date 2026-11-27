@@ -19,6 +19,8 @@ class UTNTEnvironment : EventHandler
  Map<String,String> SurfaceNames;
  Array<int> NearSurfaces;
  Array<double> ReflectionPlanes;
+ Array<UTNTEnvironmentSurface> ReflectionFloors;
+ bool ReflectionFloorsReady;
  Array<UTNTMechanismWatch> Mechanisms;
  Array<UTNTMechanismQuakeGroup> QuakeGroups;
  Array<UTNTFootState> Feet;
@@ -74,40 +76,59 @@ class UTNTEnvironment : EventHandler
  // with a tiny alpha. Wet staircases must not multiply the storm draw count.
  void UpdateReflections()
  {
-  Array<double> chosen;
-  if(Option('UTNT_wetsurfaces') && Quality()>0 && CVar.GetCVar('gl_plane_reflection').GetBool())
+  // Build lazily so existing saves reconstruct the index on their first update.
+  if(!ReflectionFloorsReady)
   {
-   for(int slot=0;slot<2;slot++)
-   {
-    double best=1e20,bestZ=0;bool found=false;
-    for(int i=0;i<Surfaces.Size();i++)
-    {
-     let s=Surfaces[i];if(!s.CanReflect || s.Detached || !s.IsWet())continue;
-     double z=level.sectors[s.Index].floorplane.ZatPoint(s.Origin.XY);
-     if(chosen.Find(z)<chosen.Size())continue;
-     for(int p=0;p<MAXPLAYERS;p++)
-     {
-      if(!playeringame[p] || !players[p].camera)continue;
-      Vector3 view=players[p].camera.Pos;
-      if(view.Z+players[p].viewheight<=z)continue;
-      Vector2 nearest=(clamp(view.X,s.Origin.X,s.Origin.X+s.Width),clamp(view.Y,s.Origin.Y,s.Origin.Y+s.Height));
-      double distance=(nearest-view.XY).Length();
-      if(distance>1024 || abs(view.Z-z)>512)continue;
-      double score=distance+abs(view.Z-z)*2;
-      // Hold an existing plane across small camera movements.
-      if(ReflectionPlanes.Find(z)<ReflectionPlanes.Size())score-=64;
-      if(score<best){best=score;bestZ=z;found=true;}
-     }
-    }
-    if(!found)break;chosen.Push(bestZ);
-   }
+   for(int i=0;i<Surfaces.Size();i++)if(Surfaces[i].CanReflect)ReflectionFloors.Push(Surfaces[i]);
+   ReflectionFloorsReady=true;
   }
-  ReflectionPlanes=chosen;
-  for(int i=0;i<Surfaces.Size();i++)
+  // Low FX keeps wet materials and skips the additional scene passes.
+  bool enabled=Option('UTNT_wetsurfaces') && Quality()>=2 && CVar.GetCVar('gl_plane_reflection').GetBool();
+  if(!enabled && !ReflectionPlanes.Size())return;
+
+  Array<UTNTEnvironmentSurface> nearby;
+  Array<double> heights;
+  double best=1e20,second=1e20,bestZ=0,secondZ=0;
+  for(int i=0;i<ReflectionFloors.Size();i++)
   {
-   let s=Surfaces[i];bool before=s.Reflecting;
-   bool selected=s.Kind==0 && chosen.Find(level.sectors[s.Index].floorplane.ZatPoint(s.Origin.XY))<chosen.Size();
-   s.UpdateReflection(selected);if(before!=s.Reflecting)SurfaceRevision++;
+   let s=ReflectionFloors[i];
+   if(!s.CanReflect)continue;
+   double score=1e20;
+   double z=level.sectors[s.Index].floorplane.ZatPoint(s.Origin.XY);
+   if(enabled && !s.Detached)
+   {
+    for(int p=0;p<MAXPLAYERS;p++)
+    {
+     if(!playeringame[p] || !players[p].camera)continue;
+     Vector3 view=players[p].camera.Pos;
+     if(view.Z+players[p].viewheight<=z || abs(view.Z-z)>512)continue;
+     Vector2 nearest=(clamp(view.X,s.Origin.X,s.Origin.X+s.Width),clamp(view.Y,s.Origin.Y,s.Origin.Y+s.Height));
+     double distance=(nearest-view.XY).Length();
+     if(distance<=1024)score=min(score,distance+abs(view.Z-z)*2);
+    }
+   }
+   if(score==1e20 || !s.IsWet())
+   {
+    if(s.Reflecting){s.UpdateReflection(false);SurfaceRevision++;}
+    continue;
+   }
+   nearby.Push(s);heights.Push(z);
+   if(ReflectionPlanes.Find(z)<ReflectionPlanes.Size())score-=64;
+   if(score<best)
+   {
+    if(z!=bestZ || best==1e20){second=best;secondZ=bestZ;}
+    best=score;bestZ=z;
+   }
+   else if(z!=bestZ && score<second){second=score;secondZ=z;}
+  }
+  ReflectionPlanes.Clear();
+  if(best<1e20)ReflectionPlanes.Push(bestZ);
+  if(second<1e20)ReflectionPlanes.Push(secondZ);
+  for(int i=0;i<nearby.Size();i++)
+  {
+   let s=nearby[i];bool before=s.Reflecting;
+   s.UpdateReflection(ReflectionPlanes.Find(heights[i])<ReflectionPlanes.Size());
+   if(before!=s.Reflecting)SurfaceRevision++;
   }
  }
  void Initialize()
@@ -167,6 +188,7 @@ class UTNTEnvironment : EventHandler
    if(s.Kind!=0 && s.Index>=0 && s.Index<level.Sides.Size() && level.Sides[s.Index].linedef.special!=0)continue;
    if(!s.Bind()){Console.Printf("ENVIRONMENT_BIND_SKIPPED|%s|%d|%d|%s",level.MapName,s.Kind,s.Index,s.Original);continue;}
    for(int j=0;j<s.NX*s.NY;j++){s.Wet.Push(0);s.Exposed.Push(0);s.Checked.Push(false);s.LastCheck.Push(level.time);}
+   s.CountsReady=true; // All cells start dry. Older saves rebuild counts on demand.
    Surfaces.Push(s);SurfaceNames.Insert(s.Alias,s.Original);
   }
  }
@@ -295,17 +317,19 @@ class UTNTEnvironment : EventHandler
   let c=TexMan.GetCanvas('UENVSTATE');if(!c)return;
   CanvasReady=true;UploadedWorld=WorldSerial;UploadedWet=wet;UploadedRevision=SurfaceRevision;UploadTic=level.time;UploadCount++;
   c.Clear(0,0,256,256,Color(0,0,0));
+  if(!wet)return;
   for(int i=0;i<Surfaces.Size();i++)
   {
    let s=Surfaces[i];
+   if(s.CountsReady && !s.VisibleCells && !s.Reflecting)continue;
    for(int j=0;j<s.Wet.Size();j++)
    {
-    int index=s.Base+j;int value=wet?int(clamp(s.Wet[j],0,1)*255):0;
+    int index=s.Base+j;int value=int(clamp(s.Wet[j],0,1)*255);
     // Merge adjacent cells with equal state into one canvas command.
     int end=j;
     while(end+1<s.Wet.Size() && (s.Base+end+1)/256==index/256)
     {
-     int next=wet?int(clamp(s.Wet[end+1],0,1)*255):0;
+     int next=int(clamp(s.Wet[end+1],0,1)*255);
      if(next!=value)break;end++;
     }
     if(value || s.Reflecting)c.Clear(index%256,index/256,(s.Base+end)%256+1,index/256+1,Color(value,s.Reflecting?64:0,0));
@@ -592,6 +616,8 @@ class UTNTEnvironmentSurface : Object play
 {
  int Kind,Index,Part,Base,NX,NY,Cursor,PreviousTerrain;bool Detached,Reflecting,CanReflect;String Original,Alias;
  Vector3 Origin,Axis;double Width,Height;Array<double> Wet,Exposed;Array<bool> Checked;Array<int> LastCheck;
+ int VisibleCells, ReflectiveCells;
+ bool CountsReady;
  bool Bind()
  {
   let tex=TexMan.CheckForTexture(Alias);if(!tex.isValid())return false;
@@ -634,7 +660,17 @@ class UTNTEnvironmentSurface : Object play
   }
   let s=level.Sectors[Index];if(!(TexMan.GetName(s.GetTexture(Part))~==Alias)){s.terrainnum[Part]=PreviousTerrain;Detached=true;}
  }
- bool IsWet() { for(int i=0;i<Wet.Size();i++)if(Wet[i]>.02)return true;return false; }
+ void CountWetCells()
+ {
+  VisibleCells=0;ReflectiveCells=0;
+  for(int i=0;i<Wet.Size();i++)
+  {
+   if(int(clamp(Wet[i],0,1)*255)>0)VisibleCells++;
+   if(Wet[i]>.02)ReflectiveCells++;
+  }
+  CountsReady=true;
+ }
+ bool IsWet() { if(!CountsReady)CountWetCells();return ReflectiveCells>0; }
  void UpdateReflection(bool selected)
  {
   if(!CanReflect)return;
@@ -647,9 +683,7 @@ class UTNTEnvironmentSurface : Object play
    if(Reflecting && abs(sec.GetAlpha(Part)-(1-expected))<.000001)sec.SetAlpha(Part,1);
    CanReflect=false;Reflecting=false;return;
   }
-  bool active=false;
-  if(selected && !Detached && UTNTEnvironment.Option('UTNT_wetsurfaces') && UTNTEnvironment.Quality()>0 && CVar.GetCVar('gl_plane_reflection').GetBool())
-   for(int i=0;i<Wet.Size();i++)if(Wet[i]>.02){active=true;break;}
+  bool active=selected && !Detached;
   if(Reflecting!=active){sec.SetPlaneReflectivity(Part,active?1.0/255:0);sec.SetAlpha(Part,active?254.0/255:1);Reflecting=active;}
  }
  void Update(UTNTEnvironment h,UTNTWeatherController weather)
@@ -674,8 +708,13 @@ class UTNTEnvironmentSurface : Object play
   }
   Exposed[j]=target;Checked[j]=true;
   double elapsed=clamp((level.time-LastCheck[j])/35.0,0,20);LastCheck[j]=level.time;
+  if(!CountsReady)CountWetCells();
+  bool wasReflective=Wet[j]>.02;
   int previousByte=int(clamp(Wet[j],0,1)*255);
   Wet[j]=target>Wet[j]?min(target,Wet[j]+elapsed*.09):max(target,Wet[j]-elapsed*.014);
-  if(previousByte!=int(clamp(Wet[j],0,1)*255))h.SurfaceRevision++;
+  int currentByte=int(clamp(Wet[j],0,1)*255);
+  if((previousByte>0)!=(currentByte>0))VisibleCells+=currentByte>0?1:-1;
+  if(wasReflective!=(Wet[j]>.02))ReflectiveCells+=wasReflective?-1:1;
+  if(previousByte!=currentByte)h.SurfaceRevision++;
  }
 }

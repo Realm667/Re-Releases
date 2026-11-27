@@ -1,0 +1,69 @@
+version "5.0.3"
+class UTNTWetPerformance : EventHandler
+{
+    ui Array<double> Frames;
+    ui double Previous;
+    ui bool Reported;
+    ui double MaxYawError, MaxPitchError, MaxXYError;
+
+    override void WorldTick()
+    {
+        let player = players[0].mo;
+        if (level.time == 20)
+        {
+            player.SetOrigin((3908, 3739, -138), false);
+            player.bNoGravity = true;
+            let weather = UTNTWeatherHandler(EventHandler.Find("UTNTWeatherHandler"));
+            weather.WeatherTics = 190 * 35;
+        }
+        if (level.time >= 20)
+        {
+            player.Angle = 135;
+            player.Pitch = 5;
+            player.Vel = (0, 0, 0);
+            if (player.Pos != (3908, 3739, -138)) player.SetOrigin((3908, 3739, -138), false);
+        }
+        if (level.time == 1190)
+        {
+            let environment = UTNTEnvironment.Get();
+            int active = 0, eligible = 0, dry = 0, skippedCells = 0;
+            for (int i = 0; i < environment.Surfaces.Size(); i++)
+            {
+                let surface = environment.Surfaces[i];
+                if (surface.Reflecting) active++;
+                if (surface.CanReflect) eligible++;
+                bool visible = surface.Reflecting;
+                for (int j = 0; !visible && j < surface.Wet.Size(); j++)
+                    visible = int(clamp(surface.Wet[j], 0, 1) * 255) > 0;
+                if (!visible) { dry++; skippedCells += surface.Wet.Size(); }
+            }
+            Console.Printf("WETCANVAS surfaces=%d dry=%d drycells=%d", environment.Surfaces.Size(), dry, skippedCells);
+            Console.Printf("WETBENCH eligible=%d active=%d planes=%d checks=%d pos=(%.1f,%.1f,%.1f)",
+                eligible, active, environment.ReflectionPlanes.Size(), environment.SurfaceChecks,
+                player.Pos.X, player.Pos.Y, player.Pos.Z);
+        }
+    }
+
+    override void RenderOverlay(RenderEvent e)
+    {
+        double now = MSTimeF();
+        if (level.time >= 840 && level.time < 1190 && Previous > 0)
+        {
+            Frames.Push(now - Previous);
+            MaxYawError = max(MaxYawError, abs(Actor.DeltaAngle(135, e.ViewAngle)));
+            MaxPitchError = max(MaxPitchError, abs(Actor.DeltaAngle(5, e.ViewPitch)));
+            MaxXYError = max(MaxXYError, (e.ViewPos.XY - (3908, 3739)).Length());
+        }
+        Previous = now;
+        if (level.time < 1190 || Reported) return;
+        Reported = true;
+        Console.Printf("WETVIEW yaw=%.3f pitch=%.3f xy=%.3f", MaxYawError, MaxPitchError, MaxXYError);
+        for (int start = 0; start < Frames.Size(); start += 64)
+        {
+            String line = "";
+            for (int i = start; i < min(start + 64, Frames.Size()); i++)
+                line = line .. String.Format(" %.3f", Frames[i]);
+            Console.Printf("WETFRAMES%s", line);
+        }
+    }
+}

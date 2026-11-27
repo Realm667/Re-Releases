@@ -15,6 +15,9 @@ UTNT Reforged requires **UZDoom 5.0.3 or later** and DOOM2.WAD. The production Z
 
 Run `tutnt_build.bat` from the repository root. Local configuration is in the ignored `tools/utnt-env.cmd` (`UTNT_PYTHON`, `UTNT_ACC`, `UTNT_ENGINE`, `UTNT_IWAD`). Keep the shared `tutnt.pk3` at the root; temporary packages belong under `D:/Codex/ReReleases/UTNT Reforged/.codex/builds/`. Run `python -B tools/check_work_layout.py` before finishing a task.
 
+A changed map triggers native validation of its material and environment bindings. A changed UZDoom executable or core PK3 triggers validation of all 13 maps. The build records its successful checks in `tools/map-bindings.json`. [Map binding workflow](UTNT_AREA_TEXTURES.md#automatische-prüfung-nach-map--oder-uzdoom-updates)
+
+
 ## Features and maintenance
 
 - [Asset storage optimization and audit](ASSET_OPTIMIZATION.md)

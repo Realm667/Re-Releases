@@ -11,11 +11,19 @@ heat enable/strength and reduced-effects settings.
   alpha mask keeps dry areas opaque and reveals at most 16% of the reflected
   scene in wet patches, weighted by viewing angle: half the approved previous intensity. A minimal native
   transparency selects the translucent draw pass; the material supplies the mask. Artificial blue-grey sky
-  sheen and the previous specular coat are removed. The existing 3,178 candidate
+  sheen and the previous specular coat are removed. The 3,207 TNT02 candidate
   floor/wall faces retain their textures, scale, relief and terrain. Walls and
   unsupported floor types only darken slightly when wet; they do not mirror.
   Native reflections are only enabled while wet, restored when disabled, and
-  relinquished if map scripts replace the texture or reflectivity.
+  relinquished if map scripts replace the texture or reflectivity. Every seven
+  tics the handler ranks eligible horizontal floors within 1,024 horizontal and
+  512 vertical units of an active player camera. It retains up to two distinct
+  heights, including the existing preference for an already active height.
+  A distant floor sharing a selected height can still darken with rain.
+  Low effect quality keeps wet darkening and drying and omits the live rain mirrors.
+  Medium and High retain the native reflections.
+  The wet-state canvas skips wholly dry surfaces when drawing the texture.
+  Each cell keeps its original exposure cadence, drying rate and byte precision.
 - **Underwater:** water level 3 enables general blur and increasing distance blur.
   At 256 units the sample radius is about 3.2 output pixels, increasing to 5.85
   at 1024 units. Water/slime/blood tints remain; existing liquid distortion is

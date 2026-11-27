@@ -344,3 +344,25 @@ Median and p95 improved in all four pairs. The largest frame spikes remain. An a
 Reproduce with `tools/profile_bridge.py --renderer 1 --reduced-effects --repeats 4 --compare <previous.pk3> --mod <updated.pk3> --label bridge-reduced`. Omit `--reduced-effects` for the default preset. Raw results are in the project's local `.codex/validation/bridge-nov19-reduced-final.json` and `bridge-nov19-default-final.json`.
 
 The final effect switch passed 21 targeted quality, client-ownership and save/load assertions, six pool-restoration checks on each of TNT04A and TNT02, and the four-peer regression with different local settings (91 / 91 / 92 / 87 assertions).
+
+## TNT02 rain and wet-floor profiling
+
+Run from the repository root with two immutable packages and the same engine and IWAD.
+
+```text
+python -B tools/profile_wet_floors.py --engine <uzdoom.exe> --iwad <DOOM2.WAD> --before <previous.pk3> --after <current.pk3> --quality 1 --repeats 2
+python -B tools/profile_wet_floors.py --engine <uzdoom.exe> --iwad <DOOM2.WAD> --before <previous.pk3> --after <current.pk3> --quality 3 --repeats 2 --reflection-control
+```
+
+The fixture places the player at (3908, 3739, −138), looking across the lava at 135 degrees. It advances the weather clock to peak rain. After 24 seconds of map time the probe records ten seconds of frame intervals and validates the rendered camera pose throughout the sample. Paired runs alternate order, use an isolated config and fixed RNG seed, and write screenshots, raw intervals, median, p95, p99, wet-floor counts and exposure checks under `validation/wet-floor-profile/lava-courtyard/quality-<n>` in the project work directory. The optional control disables native plane reflections engine-wide while rain and wet shading remain enabled. The Low preset only suppresses the additional UTNT rain mirrors.
+
+On 27 November 2026 the fixed-view run used UZDoom 5.0.3, Vulkan, an RTX 4080 and a 960 × 540 view. Builds were `a53162af1f49` and `401d2ce37cc5`. Each pair below gives the two independent runs in milliseconds.
+
+| Effect quality and build | Median | p95 | p99 |
+| --- | --- | --- | --- |
+| Low, before | 16.03 / 12.96 | 21.82 / 20.39 | 35.88 / 26.57 |
+| Low, after | 7.11 / 6.75 | 12.07 / 12.26 | 23.41 / 22.51 |
+| High, before | 43.78 / 34.92 | 58.57 / 48.18 | 115.61 / 102.74 |
+| High, after | 38.92 / 35.13 | 51.82 / 51.62 | 100.13 / 116.20 |
+
+All eight samples had zero measured camera deviation and 21,058 exposure checks. The Low runs cut the mean of the two median frame times by 52%. High retained five reflecting floors on two planes. Its frame-time ranges overlap. The handler indexed 428 eligible floors among 3,169 bound surfaces, and the canvas could skip 11,861 cells at the sampled instant. These short peak-rain runs do not establish a fix for a prolonged five-FPS stall. A save from the previous build retained wetness, native reflectivity toggled off and back on across camera travel, and a two-peer test with different local options found zero wet-cell counter mismatches on both peers.
