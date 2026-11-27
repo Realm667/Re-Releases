@@ -9,7 +9,7 @@ def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--mod',type=Path,required=True)
     p.add_argument('--engine',type=Path,required=True)
-    p.add_argument('--iwad',type=Path,default=Path('F:/DoomDev/DOOM2.WAD'))
+    p.add_argument('--iwad',type=Path,default=Path('G:/Entwicklung/DoomDev/DOOM2.WAD'))
     p.add_argument('--renderer',choices=['0','1'],default='1')
     p.add_argument('--maps',nargs='*')
     p.add_argument('--capture',action='store_true')

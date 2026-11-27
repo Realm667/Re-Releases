@@ -50,7 +50,7 @@ def capture(renderer='1',live=False,batch=0,names=None,suite='final'):
             cmd+=f'netevent finalpose {names.index(name)} {pose};wait 8;netevent finalpose {names.index(name)} {pose};wait 25;screenshot "{rel}";wait 3;'
     cmd+='echo UTNT_TEST_END;wait 3;quit\n'
     settings=[('cl_capfps',True),('vid_scalemode',5),('vid_scale_customwidth',1280),('vid_scale_customheight',720),('i_pauseinbackground',False),('vid_activeinbackground',True),('use_mouse',False),('use_joystick',False),('con_notifytime',0),('r_drawplayersprites',False),('gl_texture_filter',0)]
-    r=run_case(Path('F:/DoomDev/Projects/wolfendoom.dev/#standalone/uzdoom.exe'),Path('F:/DoomDev/DOOM2.WAD'),root=C,mod=ROOT/'tutnt.pk3',addon=target,mapname='RELTEST',renderer=renderer,label=label,timeout=100,commands=cmd,settings=settings,quiet=True)
+    r=run_case(Path('G:/Entwicklung/DoomDev/Projects/wolfendoom.dev/#standalone/uzdoom.exe'),Path('G:/Entwicklung/DoomDev/DOOM2.WAD'),root=C,mod=ROOT/'tutnt.pk3',addon=target,mapname='RELTEST',renderer=renderer,label=label,timeout=100,commands=cmd,settings=settings,quiet=True)
     assert r['ok'],r
     log=Path(r['log']).read_text(encoding='utf8')
     assert not any(s in log for s in ('Failed to compile','Unknown texture','Missing texture'))

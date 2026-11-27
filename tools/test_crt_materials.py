@@ -6,7 +6,7 @@ from build_utnt import write_wad,read_wad
 from check_engine import run_case
 from build_crt_materials import generate
 ROOT=Path(__file__).resolve().parents[1];C=codex_root(ROOT)
-ENGINE=Path('F:/DoomDev/Projects/wolfendoom.dev/#standalone/uzdoom.exe')
+ENGINE=Path('G:/Entwicklung/DoomDev/Projects/wolfendoom.dev/#standalone/uzdoom.exe')
 def fixture(packaged=False):
  items=json.loads((ROOT/'tools/crt-materials.json').read_text())['screens']
  order=['Q2COMP4','Q2COMP8','OCOMP','QTWALL04','Q2COMP14','Q2RCMP8','Q2FCMP08','Q2COMP10','QPLANET1','EE_ENJ','Q2CMP091','Q2FCMP18']
@@ -65,7 +65,7 @@ def map_capture(a,addon):
  cmd+='netevent crtassert;echo UTNT_TEST_END;wait 3;quit\n'
  settings=[('cl_capfps',True),('vid_scalemode',5),('vid_scale_customwidth',1280),('vid_scale_customheight',720),('vid_activeinbackground',True),('i_pauseinbackground',False),('use_mouse',False),('r_drawplayersprites',False),('con_notifytime',0),('gl_texture_filter',0)]
  started=time.time()
- r=run_case(ENGINE,Path('F:/DoomDev/DOOM2.WAD'),root=C,mod=a.mod,addon=addon,mapname=a.mapname,renderer=a.renderer,label=label,timeout=80,commands=cmd,settings=settings,quiet=True)
+ r=run_case(ENGINE,Path('G:/Entwicklung/DoomDev/DOOM2.WAD'),root=C,mod=a.mod,addon=addon,mapname=a.mapname,renderer=a.renderer,label=label,timeout=80,commands=cmd,settings=settings,quiet=True)
  r['captures']=captures;r['ok']=r['ok'] and r['assertions']==2 and all((C/p).is_file() and (C/p).stat().st_mtime>=started for p in captures)
  if r['ok'] and a.mapname=='TNT03A1':
   import numpy as np
@@ -116,7 +116,7 @@ def main():
  if a.batch==0:captures.append('logs/'+label+'-changed-room.png')
  started=time.time()
  settings=[('cl_capfps',True),('vid_scalemode',5),('vid_scale_customwidth',1280),('vid_scale_customheight',720),('i_pauseinbackground',False),('vid_activeinbackground',True),('use_mouse',False),('use_joystick',False),('con_notifytime',0),('r_drawplayersprites',False),('gl_texture_filter',0)]
- result=run_case(ENGINE,Path('F:/DoomDev/DOOM2.WAD'),root=C,mod=a.mod,addon=addon,mapname='CRTTEST',renderer=a.renderer,label=label,timeout=100,commands=cmd,settings=settings,quiet=True)
+ result=run_case(ENGINE,Path('G:/Entwicklung/DoomDev/DOOM2.WAD'),root=C,mod=a.mod,addon=addon,mapname='CRTTEST',renderer=a.renderer,label=label,timeout=100,commands=cmd,settings=settings,quiet=True)
  log=Path(result['log']).read_text()
  result['shader_errors']=[s for s in ['Failed to compile','Unable to load shader','Shader compilation failed','Unable to open','Unknown texture','Missing texture'] if s in log]
  result['captures']=captures;result['materials']=[names[i] for i in selected]

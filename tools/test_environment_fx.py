@@ -7,8 +7,8 @@ from PIL import Image,ImageChops,ImageStat
 from check_engine import run_case
 ROOT=Path(__file__).resolve().parent.parent
 WORK=codex_root(ROOT)/'validation/environment-fx'
-ENGINE=Path('F:/DoomDev/Projects/wolfendoom.dev/#standalone/uzdoom.exe')
-IWAD=Path('F:/DoomDev/DOOM2.WAD')
+ENGINE=Path('G:/Entwicklung/DoomDev/Projects/wolfendoom.dev/#standalone/uzdoom.exe')
+IWAD=Path('G:/Entwicklung/DoomDev/DOOM2.WAD')
 def wad(path,text):
  body=text.encode();entries=[(b'ENVTEST',b''),(b'TEXTMAP',body),(b'ENDMAP',b'')]
  data=bytearray();directory=bytearray()

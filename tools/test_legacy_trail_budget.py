@@ -4,7 +4,7 @@ import argparse,json,zipfile
 from pathlib import Path
 from check_engine import ROOT,run_case
 p=argparse.ArgumentParser(description=__doc__)
-p.add_argument('--engine',default='F:/DoomDev/uzdoom.exe');p.add_argument('--iwad',default='F:/DoomDev/DOOM2.WAD')
+p.add_argument('--engine',default='G:/Entwicklung/DoomDev/uzdoom.exe');p.add_argument('--iwad',default='G:/Entwicklung/DoomDev/DOOM2.WAD')
 p.add_argument('--mod',type=Path,default=ROOT/'tutnt.pk3');p.add_argument('--renderer',default='0',choices=['0','1']);a=p.parse_args()
 addon=codex_root(ROOT)/'builds/legacy-trail-budget-test.pk3'
 with zipfile.ZipFile(addon,'w') as z:

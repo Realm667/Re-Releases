@@ -256,11 +256,11 @@ def package(root, output, engine=None, iwad=None):
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--root',type=pathlib.Path,default=ROOT)
-    p.add_argument('--acc',type=pathlib.Path,default=os.environ.get('UTNT_ACC',r'F:\DoomDev\Tools\UltimateDoombuilder\Compilers\ZDoom\acc.exe'))
+    p.add_argument('--acc',type=pathlib.Path,default=os.environ.get('UTNT_ACC',r'G:\Entwicklung\DoomDev\Tools\UltimateDoombuilder\Compilers\ZDoom\acc.exe'))
     p.add_argument('--check-only',action='store_true')
     p.add_argument('--output',type=pathlib.Path)
     p.add_argument('--engine',type=pathlib.Path,default=os.environ.get('UTNT_ENGINE',ROOT/'engine/uzdoom.exe'))
-    p.add_argument('--iwad',type=pathlib.Path,default=os.environ.get('UTNT_IWAD',r'F:\DoomDev\DOOM2.WAD'))
+    p.add_argument('--iwad',type=pathlib.Path,default=os.environ.get('UTNT_IWAD',r'G:\Entwicklung\DoomDev\DOOM2.WAD'))
     p.add_argument('--skip-engine-check',action='store_true')
     a=p.parse_args(); root=a.root.resolve(); compiler=a.acc.resolve()
     if not compiler.is_file(): p.error('ACC not found; set --acc or UTNT_ACC')

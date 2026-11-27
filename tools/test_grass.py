@@ -20,7 +20,7 @@ def run(engine,iwad,mod,mapname='TNTLE',renderer='1',addon=None):
       commands='; '.join(commands)+'\n',timeout=90,settings=[('UTNT_fxquality',3),('UTNT_lod',2048),('UTNT_reducedfx','false'),('UTNT_distanceblur',0)])
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument('--engine',type=Path,default=Path('F:/DoomDev/uzdoom.exe'));p.add_argument('--iwad',type=Path,default=Path('F:/DoomDev/DOOM2.WAD'))
+    p.add_argument('--engine',type=Path,default=Path('G:/Entwicklung/DoomDev/uzdoom.exe'));p.add_argument('--iwad',type=Path,default=Path('G:/Entwicklung/DoomDev/DOOM2.WAD'))
     p.add_argument('--addon',type=Path);p.add_argument('--mod',type=Path,default=ROOT/'tutnt.pk3');p.add_argument('--map',default='TNTLE');p.add_argument('--renderer',default='1')
     a=p.parse_args();r=run(a.engine,a.iwad,a.mod,a.map,a.renderer,a.addon)
     if not r['ok']:print(Path(r['log']).read_text()[-6500:])

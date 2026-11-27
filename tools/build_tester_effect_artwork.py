@@ -7,7 +7,7 @@ import argparse,io,struct
 from PIL import Image,PngImagePlugin
 from build_custom_brightmaps import Artwork,png
 ROOT=Path(__file__).resolve().parents[1]
-def generate(root=ROOT,check=False,iwad=Path('F:/DoomDev/DOOM2.WAD')):
+def generate(root=ROOT,check=False,iwad=Path('G:/Entwicklung/DoomDev/DOOM2.WAD')):
  ROOT=Path(root)
  art=Artwork(ROOT,iwad); outputs={}
  for name in ('FIRELAVA','FIRELAV2','FIRELAV3','FIREWALL','FIREWALA','FIREWALB'):
@@ -27,4 +27,4 @@ def generate(root=ROOT,check=False,iwad=Path('F:/DoomDev/DOOM2.WAD')):
   else:path.parent.mkdir(parents=True,exist_ok=True);path.write_bytes(data)
  print(f'{len(outputs)} effect artwork files '+('verified' if check else 'written'))
 if __name__=='__main__':
- p=argparse.ArgumentParser(description=__doc__);p.add_argument('--check',action='store_true');p.add_argument('--iwad',type=Path,default=Path('F:/DoomDev/DOOM2.WAD'));a=p.parse_args();generate(check=a.check,iwad=a.iwad)
+ p=argparse.ArgumentParser(description=__doc__);p.add_argument('--check',action='store_true');p.add_argument('--iwad',type=Path,default=Path('G:/Entwicklung/DoomDev/DOOM2.WAD'));a=p.parse_args();generate(check=a.check,iwad=a.iwad)

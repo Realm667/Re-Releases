@@ -34,7 +34,7 @@ def main():
    for name,data in entries.items():z.writestr(name,data)
   capture=C/'logs'/(label+'.png');started=time.time()
   commands=f'wait 240;screenblocks 12;UTNT_crtmotion false;UTNT_crtreflections false;gl_lights false;netevent crtpose 0 0;wait 3;netevent crtpose 0 0;wait 25;screenshot logs/{label}.png;echo UTNT_TEST_END;wait 3;quit'
-  r=run_case(ENGINE,'F:/DoomDev/DOOM2.WAD',root=C,mod=a.mod,addon=addon,mapname='CRTTEST',renderer=a.renderer,label=label,commands=commands,timeout=70,quiet=True,settings=[('cl_capfps',True),('vid_scalemode',5),('vid_scale_customwidth',1280),('vid_scale_customheight',720),('vid_activeinbackground',True),('i_pauseinbackground',False),('use_mouse',False),('r_drawplayersprites',False),('con_notifytime',0),('gl_texture_filter',0)])
+  r=run_case(ENGINE,'G:/Entwicklung/DoomDev/DOOM2.WAD',root=C,mod=a.mod,addon=addon,mapname='CRTTEST',renderer=a.renderer,label=label,commands=commands,timeout=70,quiet=True,settings=[('cl_capfps',True),('vid_scalemode',5),('vid_scale_customwidth',1280),('vid_scale_customheight',720),('vid_activeinbackground',True),('i_pauseinbackground',False),('use_mouse',False),('r_drawplayersprites',False),('con_notifytime',0),('gl_texture_filter',0)])
   r['ok']=r['ok'] and capture.is_file() and capture.stat().st_mtime>=started
   results.append(r)
   if not r['ok']:print(json.dumps(r));raise SystemExit(1)

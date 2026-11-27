@@ -71,5 +71,5 @@ class UTNTPngGallery : StaticEventHandler {
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--report',type=Path,required=True);p.add_argument('--package',type=Path,required=True)
-    p.add_argument('--engine',type=Path,required=True);p.add_argument('--iwad',type=Path,default=Path('F:/DoomDev/DOOM2.WAD'))
+    p.add_argument('--engine',type=Path,required=True);p.add_argument('--iwad',type=Path,default=Path('G:/Entwicklung/DoomDev/DOOM2.WAD'))
     run(**vars(p.parse_args()))

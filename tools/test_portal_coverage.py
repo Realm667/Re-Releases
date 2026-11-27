@@ -8,7 +8,7 @@ p=argparse.ArgumentParser(description=__doc__)
 p.add_argument('--mod',type=Path,default=ROOT/'tutnt.pk3')
 p.add_argument('--out',type=Path,default=codex_root(ROOT)/'logs/portal-coverage')
 p.add_argument('--engine',type=Path,default=os.environ.get('UTNT_ENGINE',ROOT/'engine/uzdoom.exe'))
-p.add_argument('--iwad',type=Path,default=os.environ.get('UTNT_IWAD','F:/DoomDev/DOOM2.WAD'))
+p.add_argument('--iwad',type=Path,default=os.environ.get('UTNT_IWAD','G:/Entwicklung/DoomDev/DOOM2.WAD'))
 p.add_argument('--renderer',choices=['0','1','both'],default='1')
 a=p.parse_args();a.out.mkdir(parents=True,exist_ok=True)
 fixtures=ROOT/'tools/portal-tests';results=[]

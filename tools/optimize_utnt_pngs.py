@@ -132,7 +132,7 @@ def manifest_updates(root, rows):
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument('--plugins',type=Path,default=Path('F:/DoomDev/Tools/Slade3 v3.2.1/plugins'))
+    p.add_argument('--plugins',type=Path,default=Path('G:/Entwicklung/DoomDev/Tools/Slade3 v3.2.1/plugins'))
     p.add_argument('--workers',type=int,default=12);p.add_argument('--timeout',type=int,default=180)
     p.add_argument('--apply-report',type=Path);p.add_argument('--limit',type=int)
     p.add_argument('--run-name', help='Unique name for retained backup and report files')

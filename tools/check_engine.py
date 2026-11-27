@@ -76,7 +76,7 @@ def main():
         engine,iwad=tool_default('engine'),tool_default('iwad')
     else:
         engine=os.environ.get('UTNT_ENGINE',ROOT/'engine/uzdoom.exe')
-        iwad=os.environ.get('UTNT_IWAD',r'F:\DoomDev\DOOM2.WAD')
+        iwad=os.environ.get('UTNT_IWAD',r'G:\Entwicklung\DoomDev\DOOM2.WAD')
     a['engine']=a['engine'] or (pathlib.Path(engine) if engine else None)
     a['iwad']=a['iwad'] or (pathlib.Path(iwad) if iwad else None)
     if not a['engine'] or not a['iwad']: p.error('Provide --engine and --iwad or configure the project tools')

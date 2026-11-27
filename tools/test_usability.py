@@ -8,7 +8,7 @@ from check_engine import run_case
 import argparse
 parser=argparse.ArgumentParser()
 parser.add_argument('--engine',default=os.environ.get('UTNT_ENGINE',str(R/'engine/uzdoom.exe')))
-parser.add_argument('--iwad',default=os.environ.get('UTNT_IWAD',r'F:\DoomDev\DOOM2.WAD'))
+parser.add_argument('--iwad',default=os.environ.get('UTNT_IWAD',r'G:\Entwicklung\DoomDev\DOOM2.WAD'))
 parser.add_argument('--mod',type=Path,default=R/'tutnt')
 parser.add_argument('--label',default='usability-first')
 parser.add_argument('--language',default='enu')

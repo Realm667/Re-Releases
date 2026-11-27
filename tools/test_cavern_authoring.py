@@ -9,7 +9,7 @@ ROOT=Path(__file__).resolve().parents[1]
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--mod',type=Path,default=ROOT/'tutnt.pk3')
-    p.add_argument('--engine',default='F:/DoomDev/uzdoom.exe');p.add_argument('--iwad',default='F:/DoomDev/DOOM2.WAD')
+    p.add_argument('--engine',default='G:/Entwicklung/DoomDev/uzdoom.exe');p.add_argument('--iwad',default='G:/Entwicklung/DoomDev/DOOM2.WAD')
     a=p.parse_args();work=codex_root(ROOT)/'work/cavern-tnt03a2';addon=work/'authoring-regression'
     (addon/'maps').mkdir(parents=True,exist_ok=True)
     for name in ('ZSCRIPT','MAPINFO'):shutil.copyfile(ROOT/'tools/fixtures/cavern-authoring'/name,addon/name)

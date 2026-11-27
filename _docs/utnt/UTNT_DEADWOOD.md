@@ -104,7 +104,7 @@ records all runtime sizes and anchors.
 python -B tools/build_deadwood_sprites.py
 python -B tools/build_deadwood_sprites.py --check
 python -B tools/build_definition_tables.py --check
-python -B tools/build_utnt.py --engine F:/DoomDev/uzdoom.exe
+python -B tools/build_utnt.py --engine G:/Entwicklung/DoomDev/uzdoom.exe
 ```
 
 ## Validation

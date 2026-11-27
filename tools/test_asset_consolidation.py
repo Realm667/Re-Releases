@@ -63,5 +63,5 @@ if __name__=='__main__':
     parser.add_argument('--before',type=Path,required=True)
     parser.add_argument('--after',type=Path,required=True)
     parser.add_argument('--engine',type=Path,required=True)
-    parser.add_argument('--iwad',type=Path,default=Path('F:/DoomDev/DOOM2.WAD'))
+    parser.add_argument('--iwad',type=Path,default=Path('G:/Entwicklung/DoomDev/DOOM2.WAD'))
     args=parser.parse_args();run(**vars(args))

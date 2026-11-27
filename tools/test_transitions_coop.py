@@ -40,7 +40,7 @@ def main():
                       'netevent utnt_chapter 6 1','wait 15',f'screenshot logs/{label}-combat.png',
                       'netevent utnt_chapter 4 1','wait 15','netevent utnt_chapter 5 1','wait 310','netevent trmap 2']
             cfg.write_text('; '.join(commands+['echo UTNT_COOP_TRANSITION_END']))
-            args=[os.environ.get('UTNT_ENGINE','F:/DoomDev/uzdoom.exe'),'-iwad',os.environ.get('UTNT_IWAD','F:/DoomDev/DOOM2.WAD'),
+            args=[os.environ.get('UTNT_ENGINE','G:/Entwicklung/DoomDev/uzdoom.exe'),'-iwad',os.environ.get('UTNT_IWAD','G:/Entwicklung/DoomDev/DOOM2.WAD'),
               '-file',str(a.mod.resolve()),str(ROOT/'tools/fixtures/transitions'),'-config',str(ini),'-savedir',str(logs/'saves'),
               '-noautoload','-nosound','-stdout','-noidle','+name',f'Player {i+1}',
               '+vid_fullscreen','false','+vid_preferbackend','1','+language',['en','de','es','fr'][i],

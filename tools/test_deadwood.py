@@ -39,8 +39,8 @@ def run(engine,iwad,mod,mapname,renderer,work,restore=False,addon=None):
 
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument('--engine',type=Path,default=Path('F:/DoomDev/uzdoom.exe'))
-    p.add_argument('--iwad',type=Path,default=Path('F:/DoomDev/DOOM2.WAD'))
+    p.add_argument('--engine',type=Path,default=Path('G:/Entwicklung/DoomDev/uzdoom.exe'))
+    p.add_argument('--iwad',type=Path,default=Path('G:/Entwicklung/DoomDev/DOOM2.WAD'))
     p.add_argument('--mod',type=Path,default=ROOT/'tutnt.pk3')
     p.add_argument('--maps',nargs='+',default=MAPS)
     p.add_argument('--renderer',default='1')

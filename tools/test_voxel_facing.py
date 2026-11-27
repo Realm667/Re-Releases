@@ -55,8 +55,8 @@ def compare(before, after):
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--base',default='HEAD')
-    p.add_argument('--engine',type=Path,default=Path('F:/DoomDev/Projects/wolfendoom.dev/#standalone/uzdoom.exe'))
-    p.add_argument('--iwad',type=Path,default=Path('F:/DoomDev/DOOM2.WAD'))
+    p.add_argument('--engine',type=Path,default=Path('G:/Entwicklung/DoomDev/Projects/wolfendoom.dev/#standalone/uzdoom.exe'))
+    p.add_argument('--iwad',type=Path,default=Path('G:/Entwicklung/DoomDev/DOOM2.WAD'))
     p.add_argument('--maps',nargs='*')
     p.add_argument('--static-only',action='store_true')
     p.add_argument('--report',default='voxel-facing.json')

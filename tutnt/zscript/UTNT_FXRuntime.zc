@@ -189,6 +189,14 @@ class UTNTSplatterBridge : UTNTBloodBridge
 }
 class UTNTLegacyGore : UTNTLegacyCosmetic
 {
+    action void A_UTNTBloodTrail()
+    {
+        // Low and reduced effects keep the moving drop, impact and floor splat.
+        let fx = UTNTFXRuntime.Get();
+        if (fx && fx.Quality > 1)
+            A_UTNTLocalSpawn('NashGore_FlyingBloodTrail', flags: SXF_TRANSFERTRANSLATION);
+    }
+
     override void BeginPlay()
     {
         Super.BeginPlay();ChangeStatNum(STAT_NashGore_Gore);NashGoreStatics.QueueGore();

@@ -323,3 +323,24 @@ checks also pass. The local ignored build configuration now selects the installe
 No engine binary or machine-specific path is committed. Evidence:
 `engine-baseline.json`, `uzdoom503-load-legacy.json`, `cosmetic-lifecycle.json`
 under `.codex/validation/` and matching `.codex/logs/` files.
+
+## TNT04A bridge blood trails, 19 November 2026
+
+Low FX quality and Reduced Effects retain the flying blood drop, impact sound and floor splat. They skip spawning the secondary translucent ribbon behind each drop. Medium and High keep the existing ribbon and its distance settings. The emission decision reads the player's effective FX quality on the client.
+
+The first bridge profile sampled 598 flying-blood actors and 304 ribbon actors. Removing the ribbon experimentally at normal detail reduced p95 in three paired runs. Two alternatives that thinned the ribbon at normal detail had mixed frame-time results, so the change applies only to the lower-detail settings.
+
+Four alternating pairs on UZDoom 5.0.3, Vulkan, Ryzen 9 7950X and RTX 4080 at 960×540 used the seeded bridge fixture with Reduced Effects enabled on both builds. The table averages each run's statistic. Ranges show the individual runs.
+
+| Reduced Effects | Previous | Updated |
+| --- | ---: | ---: |
+| Median frame time | 17.88 ms (17.65–18.14) | 16.39 ms (15.80–16.84) |
+| p95 frame time | 24.05 ms (23.74–24.42) | 22.70 ms (21.88–23.31) |
+| p99 frame time | 35.46 ms (33.94–36.17) | 35.87 ms (32.02–38.76) |
+| Local actors at tic 490 | 2,525 | 2,325 |
+
+Median and p95 improved in all four pairs. The largest frame spikes remain. An additional three pairs with default effects gave 24.25 / 24.37 ms median, 32.64 / 32.25 ms p95 and 42.69 / 43.02 ms p99 (previous / updated). All fourteen comparison runs reached 625 shared actors and 85 kills at tic 490.
+
+Reproduce with `tools/profile_bridge.py --renderer 1 --reduced-effects --repeats 4 --compare <previous.pk3> --mod <updated.pk3> --label bridge-reduced`. Omit `--reduced-effects` for the default preset. Raw results are in the project's local `.codex/validation/bridge-nov19-reduced-final.json` and `bridge-nov19-default-final.json`.
+
+The final effect switch passed 21 targeted quality, client-ownership and save/load assertions, six pool-restoration checks on each of TNT04A and TNT02, and the four-peer regression with different local settings (91 / 91 / 92 / 87 assertions).

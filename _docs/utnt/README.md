@@ -96,6 +96,6 @@ See [Definition layout](DEFINITION_LAYOUT.md) for the nine root entrypoints, mod
 ## Local development workspace
 
 New local chats start in `D:/Codex/ReReleases/UTNT Reforged`; attach the unchanged
-`F:/DoomDev/Projects/realm667.git` source checkout as the second folder.
+`G:/Entwicklung/DoomDev/Projects/realm667.git` source checkout as the second folder.
 Agent outputs and local dependency copies live directly below the D: project
 `.codex/` directory. See [tools/LOCAL_WORK.md](../../tools/LOCAL_WORK.md).

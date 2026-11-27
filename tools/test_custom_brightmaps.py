@@ -90,14 +90,14 @@ def main():
   elif heart and a.mode=='base':
    # Base mode is intended for overlay runs against the previous shared PK3.
    pass
- result=run_case('F:/DoomDev/uzdoom.exe','F:/DoomDev/DOOM2.WAD',root=w,mod=ROOT/'tutnt.pk3',addon=addon,label=label+'-compile')
+ result=run_case('G:/Entwicklung/DoomDev/uzdoom.exe','G:/Entwicklung/DoomDev/DOOM2.WAD',root=w,mod=ROOT/'tutnt.pk3',addon=addon,label=label+'-compile')
  if not result['ok']:raise RuntimeError(Path(result['log']).read_text()[-5000:])
  commands=['vid_setsize 960 540']
  for i,gi in enumerate(a.groups):
   if i:commands.append(f'map BM{gi:02}')
   commands+=['wait 210','netevent bmview','screenblocks 12','wait 8',f'screenshot "{(v/f"{label}-{gi:02}.png").as_posix()}"','wait 3']
  commands+=['echo UTNT_TEST_END','wait 3','quit']
- result=run_case('F:/DoomDev/uzdoom.exe','F:/DoomDev/DOOM2.WAD',root=w,mod=ROOT/'tutnt.pk3',addon=addon,mapname=f'BM{a.groups[0]:02}',label=label,renderer=a.renderer,settings=SETTINGS,commands='; '.join(commands),timeout=35+18*len(a.groups))
+ result=run_case('G:/Entwicklung/DoomDev/uzdoom.exe','G:/Entwicklung/DoomDev/DOOM2.WAD',root=w,mod=ROOT/'tutnt.pk3',addon=addon,mapname=f'BM{a.groups[0]:02}',label=label,renderer=a.renderer,settings=SETTINGS,commands='; '.join(commands),timeout=35+18*len(a.groups))
  log=Path(result['log']).read_text(errors='replace');result['unexpected']=[s for s in log.splitlines() if any(x in s for x in ('Unknown type','Unknown command','model not found','Unable to load','Unrecognized string','Unknown model format','not a valid voxel'))];result['ok']&=not result['unexpected'];result['groups']=a.groups
  expected_actors={f'BMC{gi}_{j}' for gi in a.groups if len(GROUPS[gi][0])==2 for j in range(3)}
  actual_actors=set(re.findall(r'BMC (BMC\d+_\d+) pos',log))

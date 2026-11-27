@@ -34,8 +34,8 @@ def fixture():
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument('--engine',default='F:/DoomDev/Projects/wolfendoom.dev/#standalone/uzdoom.exe')
-    p.add_argument('--iwad',default='F:/DoomDev/DOOM2.WAD')
+    p.add_argument('--engine',default='G:/Entwicklung/DoomDev/Projects/wolfendoom.dev/#standalone/uzdoom.exe')
+    p.add_argument('--iwad',default='G:/Entwicklung/DoomDev/DOOM2.WAD')
     p.add_argument('--mod',type=Path,default=ROOT/'tutnt.pk3')
     p.add_argument('--renderers',nargs='+',default=['0','1'])
     a=p.parse_args();addon=fixture();out=codex_root(ROOT)/'validation/distance-blur';out.mkdir(parents=True,exist_ok=True)

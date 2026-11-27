@@ -5,7 +5,7 @@ import subprocess
 import tempfile
 
 ROOT = Path(__file__).resolve().parent.parent
-LOCAL_REPOSITORY = Path('F:/DoomDev/Projects/realm667.git')
+LOCAL_REPOSITORY = Path('G:/Entwicklung/DoomDev/Projects/realm667.git')
 LOCAL_WORKSPACE = Path('D:/Codex/ReReleases/ZDCMP1')
 
 

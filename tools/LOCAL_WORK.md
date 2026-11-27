@@ -5,7 +5,7 @@ Temporary packages, references, editor backups and test evidence live under
 Read `D:/Codex/ReReleases/UTNT Reforged/.codex/README.md` locally for the directory map and path resolver.
 
 The local project starts directly in `D:/Codex/ReReleases/UTNT Reforged`.
-Attach `F:/DoomDev/Projects/realm667.git` as the second project folder for sources.
+Attach `G:/Entwicklung/DoomDev/Projects/realm667.git` as the second project folder for sources.
 The retired C: project entry and external compatibility junctions are removed;
 use the direct workspace paths. The migrated historical files remain in
 `D:/Codex/ReReleases/UTNT Reforged/workspace`.

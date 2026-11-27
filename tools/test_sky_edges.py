@@ -221,7 +221,7 @@ class UTNTSkyEdgeTest : EventHandler
     if not result['ok']:print(log[-6000:]);raise SystemExit(1)
 
 if __name__=='__main__':
-    ap=argparse.ArgumentParser(description=__doc__);ap.add_argument('--runtime',action='store_true');ap.add_argument('--packaged',action='store_true');ap.add_argument('--map',default='TNT02');ap.add_argument('--renderer',default='1',choices=['0','1']);ap.add_argument('--engine',type=Path);ap.add_argument('--iwad',type=Path,default=Path('F:/DoomDev/DOOM2.WAD'));ap.add_argument('--mod',type=Path,default=codex_root(ROOT)/'builds/tutnt-sky-edges.pk3');ap.add_argument('--label-suffix',default='');ap.add_argument('--line',type=int);ap.add_argument('--mode',type=int,choices=[0,1,2]);ap.add_argument('--layer',type=int,choices=[0,1]);args=ap.parse_args()
+    ap=argparse.ArgumentParser(description=__doc__);ap.add_argument('--runtime',action='store_true');ap.add_argument('--packaged',action='store_true');ap.add_argument('--map',default='TNT02');ap.add_argument('--renderer',default='1',choices=['0','1']);ap.add_argument('--engine',type=Path);ap.add_argument('--iwad',type=Path,default=Path('G:/Entwicklung/DoomDev/DOOM2.WAD'));ap.add_argument('--mod',type=Path,default=codex_root(ROOT)/'builds/tutnt-sky-edges.pk3');ap.add_argument('--label-suffix',default='');ap.add_argument('--line',type=int);ap.add_argument('--mode',type=int,choices=[0,1,2]);ap.add_argument('--layer',type=int,choices=[0,1]);args=ap.parse_args()
     if args.runtime:runtime(ROOT,args.engine,args.iwad,args.mod,args.map.upper(),args.renderer,args.packaged,args.label_suffix,args.line,args.mode,args.layer)
     else:
         suite=unittest.defaultTestLoader.loadTestsFromTestCase(GeometryTests)

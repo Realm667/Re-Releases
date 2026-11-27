@@ -95,7 +95,7 @@ netevent environmentstats
 Load the current package plus the regenerated laboratory addon:
 
 ```powershell
-& "F:/DoomDev/Projects/wolfendoom.dev/#standalone/uzdoom.exe" -iwad "F:/DoomDev/DOOM2.WAD" -file "F:/DoomDev/Projects/realm667.git/tutnt.pk3" "F:/DoomDev/Projects/realm667.git/tools/fixtures/environment" +playerclass Marine +map ENVTEST
+& "G:/Entwicklung/DoomDev/Projects/wolfendoom.dev/#standalone/uzdoom.exe" -iwad "G:/Entwicklung/DoomDev/DOOM2.WAD" -file "G:/Entwicklung/DoomDev/Projects/realm667.git/tutnt.pk3" "G:/Entwicklung/DoomDev/Projects/realm667.git/tools/fixtures/environment" +playerclass Marine +map ENVTEST
 ```anvpos 32 384 0`, walk and look back |
 | Water: wall 256 units away | `netevent envpos 512 2304 -192`, `netevent envview 90 0` |
 | Water: wall 512 / 1024 units away | `netevent envpos 512 2048 -192` / `netevent envpos 512 1536 -192`, `netevent envview 90 0` |

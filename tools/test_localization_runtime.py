@@ -91,7 +91,7 @@ def main():
     p.add_argument('--root',type=Path,default=ROOT)
     p.add_argument('--mod',type=Path,default=ROOT/'tutnt.pk3')
     p.add_argument('--engine',default=os.environ.get('UTNT_ENGINE',str(ROOT/'engine/uzdoom.exe')))
-    p.add_argument('--iwad',default=os.environ.get('UTNT_IWAD',r'F:\DoomDev\DOOM2.WAD'))
+    p.add_argument('--iwad',default=os.environ.get('UTNT_IWAD',r'G:\Entwicklung\DoomDev\DOOM2.WAD'))
     p.add_argument('--overlay',action='store_true',help='Preview the supplied root catalogs over the base package')
     p.add_argument('--output',type=Path,default=codex_root(ROOT)/'validation/font-glyphs-2026-09-10')
     p.add_argument('--languages',nargs='+',default=list(LANGUAGES),choices=LANGUAGES)

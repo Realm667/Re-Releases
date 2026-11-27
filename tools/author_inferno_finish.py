@@ -84,7 +84,7 @@ def author(root=ROOT):
  text=edit_text(l['TEXTMAP'].decode(),changes,'\n'.join(append+placed)+'\n');magic,entries=read_wad(p)
  atomic_write(p,write_wad(magic,[(n,text.encode() if n.rstrip(b'\0')==b'TEXTMAP' else d) for n,d in entries]))
  work=codex_root(root)/'work/tnt04b-inferno-finish';out=work/'nodes.wad'
- run=subprocess.run(['F:/DoomDev/Tools/UltimateDoombuilder/Compilers/Nodebuilders/zdbsp.exe','-q','-X','-g','-o',str(out),str(p)],capture_output=True);assert run.returncode==0,run.stdout+run.stderr
+ run=subprocess.run(['G:/Entwicklung/DoomDev/Tools/UltimateDoombuilder/Compilers/Nodebuilders/zdbsp.exe','-q','-X','-g','-o',str(out),str(p)],capture_output=True);assert run.returncode==0,run.stdout+run.stderr
  # UDMF authored text must not change/reindex during node compilation.
  mm,ee=read_wad(out);_,authored=parse(p);_,rebuilt=parse(out);assert authored==rebuilt
  atomic_write(p,write_wad(mm,[(n,text.encode() if n.rstrip(b'\0')==b'TEXTMAP' else d) for n,d in ee]));print(json.dumps({'tinted_sectors':len(tinted),'fade_models':len(groups),'emitters':len(emit)+8,'lights':sum(v[-1] for v in emit)}))

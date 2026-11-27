@@ -36,8 +36,8 @@ def check_glow_colors(on_path, off_path, repeat_path):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument('--engine', type=Path, default=os.environ.get('UTNT_ENGINE', 'F:/DoomDev/uzdoom.exe'))
-    p.add_argument('--iwad', type=Path, default=os.environ.get('UTNT_IWAD', 'F:/DoomDev/DOOM2.WAD'))
+    p.add_argument('--engine', type=Path, default=os.environ.get('UTNT_ENGINE', 'G:/Entwicklung/DoomDev/uzdoom.exe'))
+    p.add_argument('--iwad', type=Path, default=os.environ.get('UTNT_IWAD', 'G:/Entwicklung/DoomDev/DOOM2.WAD'))
     p.add_argument('--mod', type=Path, default=ROOT/'tutnt.pk3')
     p.add_argument('--renderer', choices=['0','1'], default='1')
     a = p.parse_args()

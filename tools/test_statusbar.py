@@ -11,7 +11,7 @@ def compile_fixture():
     (addon/'acs').mkdir(exist_ok=True)
     (addon/'maps').mkdir(exist_ok=True)
     shutil.copyfile(ROOT/'tools/runtime-tests/maps/utnttest.wad',addon/'maps/utnttest.wad')
-    acc=pathlib.Path(os.environ.get('UTNT_ACC',r'F:\DoomDev\Tools\UltimateDoombuilder\Compilers\ZDoom\acc.exe'))
+    acc=pathlib.Path(os.environ.get('UTNT_ACC',r'G:\Entwicklung\DoomDev\Tools\UltimateDoombuilder\Compilers\ZDoom\acc.exe'))
     result=subprocess.run([str(acc),'-i',str(acc.parent),'-i',str(ROOT/'tutnt/source'),str(addon/'hud-regression.acs'),str(addon/'acs/UTHUDREG.o')],capture_output=True)
     if result.returncode: raise RuntimeError((result.stdout+result.stderr).decode(errors='replace'))
     return addon

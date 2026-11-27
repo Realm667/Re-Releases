@@ -146,7 +146,7 @@ class MetalMaterialChecks : EventHandler {
 
 def main():
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--engine',type=Path);p.add_argument('--mod',type=Path,default=ROOT/'tutnt.pk3')
-    p.add_argument('--iwad',type=Path,default=Path('F:/DoomDev/DOOM2.WAD'));p.add_argument('--renderer',choices=['0','1'],default='1')
+    p.add_argument('--iwad',type=Path,default=Path('G:/Entwicklung/DoomDev/DOOM2.WAD'));p.add_argument('--renderer',choices=['0','1'],default='1')
     p.add_argument('--live-materials',action='store_true',help='Overlay current generated materials on an existing package');p.add_argument('--baseline',action='store_true');p.add_argument('--cases',nargs='*');p.add_argument('--data-only',action='store_true')
     a=p.parse_args();dest=CENTRAL/'validation/metal-materials';dest.mkdir(parents=True,exist_ok=True)
     report=data_checks();(dest/'data.json').write_text(json.dumps(report,indent=2));print(json.dumps(report),flush=True)

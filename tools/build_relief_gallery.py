@@ -12,7 +12,7 @@ C=codex_root(ROOT)
 COLS=15;PITCH=384;ROW=512
 
 
-def build(iwad=Path('F:/DoomDev/DOOM2.WAD'),engine=Path('F:/DoomDev/Projects/wolfendoom.dev/#standalone/uzdoom.exe')):
+def build(iwad=Path('G:/Entwicklung/DoomDev/DOOM2.WAD'),engine=Path('G:/Entwicklung/DoomDev/Projects/wolfendoom.dev/#standalone/uzdoom.exe')):
     manifest=json.loads((ROOT/'tools/organic-materials/generated.json').read_text())
     names=[n for m in sorted(manifest['materials'],key=lambda m:m['name']) for n in m['variants']]
     assert len(names)==len(set(names)) and set(names)==set(manifest['variants'])
@@ -155,4 +155,4 @@ class ReliefGallery : EventHandler {
     print(json.dumps(report));return report
 
 if __name__=='__main__':
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--iwad',type=Path,default=Path('F:/DoomDev/DOOM2.WAD'));p.add_argument('--engine',type=Path,default=Path('F:/DoomDev/Projects/wolfendoom.dev/#standalone/uzdoom.exe'));a=p.parse_args();build(a.iwad,a.engine)
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--iwad',type=Path,default=Path('G:/Entwicklung/DoomDev/DOOM2.WAD'));p.add_argument('--engine',type=Path,default=Path('G:/Entwicklung/DoomDev/Projects/wolfendoom.dev/#standalone/uzdoom.exe'));a=p.parse_args();build(a.iwad,a.engine)

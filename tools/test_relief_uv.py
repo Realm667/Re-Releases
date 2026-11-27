@@ -74,8 +74,8 @@ def capture(engine,iwad,shader,renderer,mode,label):
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument('--engine',type=Path,default=Path('F:/DoomDev/Projects/wolfendoom.dev/#standalone/uzdoom.exe'))
-    p.add_argument('--iwad',type=Path,default=Path('F:/DoomDev/DOOM2.WAD'))
+    p.add_argument('--engine',type=Path,default=Path('G:/Entwicklung/DoomDev/Projects/wolfendoom.dev/#standalone/uzdoom.exe'))
+    p.add_argument('--iwad',type=Path,default=Path('G:/Entwicklung/DoomDev/DOOM2.WAD'))
     p.add_argument('--before',type=Path,help='Optional pre-fix shader for a native comparison')
     a=p.parse_args();shader=(ROOT/'tutnt/shaders/organic/relief.glsl').read_text(encoding='utf-8')
     with zipfile.ZipFile(ROOT/'tutnt.pk3') as z:

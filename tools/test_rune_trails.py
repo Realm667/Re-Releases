@@ -6,8 +6,8 @@ p=argparse.ArgumentParser(description=__doc__)
 p.add_argument('--root',type=Path,default=R);p.add_argument('--out',type=Path,required=True)
 p.add_argument('--fixture',type=Path,default=Path(__file__).with_name('rune-trail-tests'))
 p.add_argument('--mod',type=Path);p.add_argument('--renderer',choices=['0','1','both'],default='both')
-p.add_argument('--engine',default=os.environ.get('UTNT_ENGINE','F:/DoomDev/uzdoom.exe'))
-p.add_argument('--iwad',default=os.environ.get('UTNT_IWAD','F:/DoomDev/DOOM2.WAD'))
+p.add_argument('--engine',default=os.environ.get('UTNT_ENGINE','G:/Entwicklung/DoomDev/uzdoom.exe'))
+p.add_argument('--iwad',default=os.environ.get('UTNT_IWAD','G:/Entwicklung/DoomDev/DOOM2.WAD'))
 a=p.parse_args();sys.path.insert(0,str(a.root/'tools'));from check_engine import run_case
 W=a.out.resolve();W.mkdir(parents=True,exist_ok=True);results=[]
 for renderer in (['0','1'] if a.renderer=='both' else [a.renderer]):

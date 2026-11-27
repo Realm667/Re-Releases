@@ -6,7 +6,7 @@ p=argparse.ArgumentParser(description="Portal activation, proximity shader, occl
 p.add_argument('--mod',type=Path,default=R/'tutnt.pk3')
 p.add_argument('--out',type=Path,default=codex_root(R)/'logs/portal-suction')
 p.add_argument('--engine',type=Path,default=os.environ.get('UTNT_ENGINE',R/'engine/uzdoom.exe'))
-p.add_argument('--iwad',type=Path,default=os.environ.get('UTNT_IWAD','F:/DoomDev/DOOM2.WAD'))
+p.add_argument('--iwad',type=Path,default=os.environ.get('UTNT_IWAD','G:/Entwicklung/DoomDev/DOOM2.WAD'))
 p.add_argument('--renderer',choices=['0','1','both'],default='both')
 p.add_argument('--campaign',action='store_true')
 a=p.parse_args(); W=a.out.resolve(); W.mkdir(parents=True,exist_ok=True)

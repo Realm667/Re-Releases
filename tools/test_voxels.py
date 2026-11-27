@@ -9,7 +9,7 @@ from check_engine import ROOT,run_case
 
 def main():
  p=argparse.ArgumentParser(description=__doc__)
- p.add_argument('--engine',type=Path,default=Path('F:/DoomDev/uzdoom.exe'));p.add_argument('--iwad',type=Path,default=Path('F:/DoomDev/DOOM2.WAD'))
+ p.add_argument('--engine',type=Path,default=Path('G:/Entwicklung/DoomDev/uzdoom.exe'));p.add_argument('--iwad',type=Path,default=Path('G:/Entwicklung/DoomDev/DOOM2.WAD'))
  p.add_argument('--mod',type=Path,default=ROOT/'tutnt.pk3');p.add_argument('--groups',type=int,nargs='+',default=None)
  p.add_argument('--overlay',action='store_true');p.add_argument('--label',default='gallery');p.add_argument('--renderer',default='1')
  p.add_argument('--work',type=Path,default=codex_root(ROOT)/'work/voxel-integration');a=p.parse_args();w=a.work.resolve();w.mkdir(parents=True,exist_ok=True)

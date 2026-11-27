@@ -11,7 +11,7 @@ def main():
     parser.add_argument('--mod',type=Path,default=ROOT/'tutnt.pk3')
     parser.add_argument('--overlay',type=Path)
     parser.add_argument('--engine',default=os.environ.get('UTNT_ENGINE',str(ROOT/'engine/uzdoom.exe')))
-    parser.add_argument('--iwad',default=os.environ.get('UTNT_IWAD','F:/DoomDev/DOOM2.WAD'))
+    parser.add_argument('--iwad',default=os.environ.get('UTNT_IWAD','G:/Entwicklung/DoomDev/DOOM2.WAD'))
     a=parser.parse_args();out=codex_root(ROOT)/'validation/titlemap-cinematic';out.mkdir(parents=True,exist_ok=True)
     addon=codex_root(ROOT)/'builds/titlemap-regression.pk3'
     with zipfile.ZipFile(addon,'w') as z:

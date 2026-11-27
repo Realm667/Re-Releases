@@ -98,7 +98,7 @@ def cases(provisional=False):
 
 def main():
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--engine',type=Path);p.add_argument('--renderer',default='1',choices=['0','1'])
-    p.add_argument('--mod',type=Path,default=ROOT/'tutnt.pk3');p.add_argument('--iwad',type=Path,default=Path('F:/DoomDev/DOOM2.WAD'))
+    p.add_argument('--mod',type=Path,default=ROOT/'tutnt.pk3');p.add_argument('--iwad',type=Path,default=Path('G:/Entwicklung/DoomDev/DOOM2.WAD'))
     p.add_argument('--baseline',action='store_true');p.add_argument('--provisional',action='store_true');p.add_argument('--live',action='store_true');p.add_argument('--data-only',action='store_true')
     p.add_argument('--cases',nargs='*');p.add_argument('--poses',type=int,nargs='*',default=[0,1,2])
     a=p.parse_args();dest=C/'validation/material-rollout';dest.mkdir(exist_ok=True)

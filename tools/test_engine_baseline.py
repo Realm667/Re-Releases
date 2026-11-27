@@ -10,8 +10,8 @@ from check_engine import ROOT, run_case
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--engine', type=Path, default=Path('F:/DoomDev/uzdoom.exe'))
-    parser.add_argument('--iwad', type=Path, default=Path('F:/DoomDev/DOOM2.WAD'))
+    parser.add_argument('--engine', type=Path, default=Path('G:/Entwicklung/DoomDev/uzdoom.exe'))
+    parser.add_argument('--iwad', type=Path, default=Path('G:/Entwicklung/DoomDev/DOOM2.WAD'))
     parser.add_argument('--mod', type=Path, default=ROOT/'tutnt.pk3')
     parser.add_argument('--old-engine', type=Path, help='Optional real UZDoom 5.0.2 executable; must be rejected')
     parser.add_argument('--renderer', choices=['0', '1'], default='0')

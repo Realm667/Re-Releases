@@ -5,7 +5,7 @@ from check_engine import ROOT, run_case
 from compile_test_acs import compile_tests
 compile_tests()
 engine=pathlib.Path(os.environ.get('UTNT_ENGINE',ROOT/'engine/uzdoom.exe'))
-iwad=pathlib.Path(os.environ.get('UTNT_IWAD',r'F:\DoomDev\DOOM2.WAD'))
+iwad=pathlib.Path(os.environ.get('UTNT_IWAD',r'G:\Entwicklung\DoomDev\DOOM2.WAD'))
 results=[]
 for renderer in ('0','1'):
     for path in sorted((ROOT/'tutnt/maps').glob('*.wad')):

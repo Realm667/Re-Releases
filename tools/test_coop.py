@@ -5,7 +5,7 @@ from check_engine import ROOT
 from compile_test_acs import compile_tests
 compile_tests()
 engine=pathlib.Path(os.environ.get('UTNT_ENGINE',ROOT/'engine/uzdoom.exe'))
-iwad=pathlib.Path(os.environ.get('UTNT_IWAD',r'F:\DoomDev\DOOM2.WAD'))
+iwad=pathlib.Path(os.environ.get('UTNT_IWAD',r'G:\Entwicklung\DoomDev\DOOM2.WAD'))
 logs=codex_root(ROOT)/'logs'; processes=[]; results=[]
 si=subprocess.STARTUPINFO();si.dwFlags|=subprocess.STARTF_USESHOWWINDOW;si.wShowWindow=0
 try:

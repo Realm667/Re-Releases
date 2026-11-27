@@ -2,7 +2,7 @@
 from pathlib import Path
 import argparse,json,sys
 REPO=Path(__file__).resolve().parent.parent
-if not (REPO/'tutnt').exists(): REPO=Path('F:/DoomDev/Projects/realm667.git')
+if not (REPO/'tutnt').exists(): REPO=Path('G:/Entwicklung/DoomDev/Projects/realm667.git')
 sys.path.insert(0,str(REPO/'tools'))
 from check_engine import run_case
 p=argparse.ArgumentParser(description=__doc__)

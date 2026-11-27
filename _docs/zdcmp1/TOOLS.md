@@ -3,7 +3,7 @@
 Production sources and reusable tools stay in the repository. Local dependencies,
 packages, temporary files, logs and saves belong to the separate ZDCMP1 workspace.
 The configured Windows workspace is `D:/Codex/ReReleases/ZDCMP1`; the checkout is
-`F:/DoomDev/Projects/realm667.git`. Other checkouts must set `ZDCMP1_WORKSPACE`.
+`G:/Entwicklung/DoomDev/Projects/realm667.git`. Other checkouts must set `ZDCMP1_WORKSPACE`.
 
 From the local workspace, use:
 

@@ -7,7 +7,7 @@ from check_engine import run_case
 ROOT=Path(__file__).resolve().parent.parent
 p=argparse.ArgumentParser(description=__doc__)
 p.add_argument('--engine',default=os.environ.get('UTNT_ENGINE',str(ROOT/'engine/uzdoom.exe')))
-p.add_argument('--iwad',default=os.environ.get('UTNT_IWAD','F:/DoomDev/DOOM2.WAD'))
+p.add_argument('--iwad',default=os.environ.get('UTNT_IWAD','G:/Entwicklung/DoomDev/DOOM2.WAD'))
 p.add_argument('--mod',type=Path,default=ROOT/'tutnt.pk3')
 p.add_argument('--overlay',action='store_true',help='Test local weapon sources over the previous integration PK3')
 p.add_argument('--compile-only',action='store_true')

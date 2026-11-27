@@ -5,7 +5,7 @@ from check_engine import run_case
 root=Path(__file__).resolve().parent.parent
 parser=argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--engine',type=Path,default=os.environ.get('UTNT_ENGINE',root/'engine/uzdoom.exe'))
-parser.add_argument('--iwad',type=Path,default=os.environ.get('UTNT_IWAD','F:/DoomDev/DOOM2.WAD'))
+parser.add_argument('--iwad',type=Path,default=os.environ.get('UTNT_IWAD','G:/Entwicklung/DoomDev/DOOM2.WAD'))
 parser.add_argument('--mod',type=Path,default=root/'tutnt')
 parser.add_argument('--renderer',choices=['0','1'],default='1')
 a=parser.parse_args();addon=root/'tools/industrial-revision-tests'

@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--engine', default=os.environ.get('UTNT_ENGINE', ROOT/'engine/uzdoom.exe'))
-    parser.add_argument('--iwad', default=os.environ.get('UTNT_IWAD', 'F:/DoomDev/DOOM2.WAD'))
+    parser.add_argument('--iwad', default=os.environ.get('UTNT_IWAD', 'G:/Entwicklung/DoomDev/DOOM2.WAD'))
     parser.add_argument('--mod', type=Path, default=ROOT/'tutnt.pk3')
     parser.add_argument('--output', type=Path, default=codex_root(ROOT)/'validation/tonal-filter')
     parser.add_argument('--renderer', choices=['0', '1'], default='1')

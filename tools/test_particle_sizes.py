@@ -7,7 +7,7 @@ from check_engine import ROOT, run_case
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--engine',type=Path,default=os.environ.get('UTNT_ENGINE',ROOT/'engine/uzdoom.exe'))
-    p.add_argument('--iwad',type=Path,default=os.environ.get('UTNT_IWAD','F:/DoomDev/DOOM2.WAD'))
+    p.add_argument('--iwad',type=Path,default=os.environ.get('UTNT_IWAD','G:/Entwicklung/DoomDev/DOOM2.WAD'))
     p.add_argument('--mod',type=Path,default=ROOT/'tutnt.pk3')
     p.add_argument('--renderer',choices=['0','1','both'],default='both')
     p.add_argument('--overlay-source',action='store_true',help='Overlay only the current UTNT_Visuals.zc for isolated pre-build checks')

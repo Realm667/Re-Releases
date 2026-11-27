@@ -2,7 +2,7 @@
 import os
 from pathlib import Path
 
-LOCAL_REPOSITORY = Path("F:/DoomDev/Projects/realm667.git")
+LOCAL_REPOSITORY = Path("G:/Entwicklung/DoomDev/Projects/realm667.git")
 LOCAL_CODEX_ROOT = Path("D:/Codex/ReReleases/UTNT Reforged/.codex")
 
 def codex_root(repository=None):

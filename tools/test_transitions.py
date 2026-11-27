@@ -67,8 +67,8 @@ def main():
         mapname='INTERMAP'
     commands=[f'vid_setsize {a.width} {a.height}','wait 5']+commands
     commands+=['echo UTNT_TEST_END','wait 5','quit']
-    result=run_case(os.environ.get('UTNT_ENGINE','F:/DoomDev/uzdoom.exe'),
-        os.environ.get('UTNT_IWAD','F:/DoomDev/DOOM2.WAD'),mod=a.mod,
+    result=run_case(os.environ.get('UTNT_ENGINE','G:/Entwicklung/DoomDev/uzdoom.exe'),
+        os.environ.get('UTNT_IWAD','G:/Entwicklung/DoomDev/DOOM2.WAD'),mod=a.mod,
         addon=ROOT/'tools/fixtures/transitions',mapname=mapname,label=label,renderer=a.renderer,
         timeout=100,commands='; '.join(commands),settings=[('language',a.language),('wipetype',1),
         ('win_w',a.width+18),('win_h',a.height+47),('UTNT_uiscale',a.scale),('con_notifytime',0),('UTNT_pickupfeedback',False),('i_pauseinbackground',False),('vid_activeinbackground',True)])

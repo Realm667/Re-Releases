@@ -7,7 +7,7 @@ from PIL import Image
 from build_custom_brightmaps import ROOT,Artwork,generate,sha,OUT
 from check_brightmaps import uncomment
 
-def check(root=ROOT,iwad='F:/DoomDev/DOOM2.WAD'):
+def check(root=ROOT,iwad='G:/Entwicklung/DoomDev/DOOM2.WAD'):
  root=Path(root);mod=root/'tutnt';manifest=generate(root,iwad,check=True);art=Artwork(root,iwad);owners=Counter();materials=set();errors=[]
  def expand(path,stack=()):
   if path in stack:raise ValueError('Cyclic GLDEFS include')
@@ -49,4 +49,4 @@ def check(root=ROOT,iwad='F:/DoomDev/DOOM2.WAD'):
  result={'ok':not errors,'new_bindings':len(mapped),'by_kind':dict(Counter(r['kind'] for r in mapped)),'new_mask_images':len(list((mod/OUT).glob('*.png'))),'preserved_candidate_frames':sum(r['status']=='reference preserved' for r in manifest['bindings']),'reviewed_non_emissive_frames_or_states':sum(r['status']=='no emissive pixels' for r in manifest['bindings']),'errors':errors}
  print(json.dumps(result,indent=2));return result
 if __name__=='__main__':
- p=argparse.ArgumentParser(description=__doc__);p.add_argument('--iwad',default='F:/DoomDev/DOOM2.WAD');a=p.parse_args();raise SystemExit(0 if check(iwad=a.iwad)['ok'] else 1)
+ p=argparse.ArgumentParser(description=__doc__);p.add_argument('--iwad',default='G:/Entwicklung/DoomDev/DOOM2.WAD');a=p.parse_args();raise SystemExit(0 if check(iwad=a.iwad)['ok'] else 1)

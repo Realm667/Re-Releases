@@ -151,7 +151,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--static-only', action='store_true')
     parser.add_argument('--engine', type=Path, default=os.environ.get('UTNT_ENGINE', ROOT / 'engine/uzdoom.exe'))
-    parser.add_argument('--iwad', type=Path, default=os.environ.get('UTNT_IWAD', 'F:/DoomDev/DOOM2.WAD'))
+    parser.add_argument('--iwad', type=Path, default=os.environ.get('UTNT_IWAD', 'G:/Entwicklung/DoomDev/DOOM2.WAD'))
     parser.add_argument('--mod', type=Path, default=ROOT / 'tutnt.pk3')
     parser.add_argument('--timeout', type=int, default=300)
     parser.add_argument('--port', type=int, default=15239)

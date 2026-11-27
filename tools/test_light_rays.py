@@ -65,8 +65,8 @@ def compare_clipping(output):
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument('--engine',default=os.environ.get('UTNT_ENGINE','F:/DoomDev/uzdoom.exe'))
-    p.add_argument('--iwad',default=os.environ.get('UTNT_IWAD','F:/DoomDev/DOOM2.WAD'))
+    p.add_argument('--engine',default=os.environ.get('UTNT_ENGINE','G:/Entwicklung/DoomDev/uzdoom.exe'))
+    p.add_argument('--iwad',default=os.environ.get('UTNT_IWAD','G:/Entwicklung/DoomDev/DOOM2.WAD'))
     p.add_argument('--mod',type=Path,default=ROOT/'tutnt.pk3')
     p.add_argument('--addon',type=Path,default=ROOT/'tools/fixtures/light-rays')
     p.add_argument('--output',type=Path,default=codex_root(ROOT)/'validation/light-rays')
