@@ -1,7 +1,15 @@
-vec4 ProcessTexel() {
- vec2 uv=vTexCoord.st;
- vec2 q=clamp(uv+vec2(sin(uv.y*15.0+timer*.63),sin(uv.x*17.0-timer*.49))*.009,.008,.992);
- float d=dot(getTexel(q).rgb,vec3(.333333));
- float edge=smoothstep(0.,.15,min(min(uv.x,uv.y),min(1.-uv.x,1.-uv.y)));
- return vec4(vec3(0.5),smoothstep(.008,.40,d)*edge);
+vec4 ProcessTexel()
+{
+    vec2 uv = vTexCoord.st;
+    vec2 drift = vec2(sin(uv.y * 7.0 + timer * 0.45),
+                      sin(uv.x * 9.0 - timer * 0.35));
+    vec2 centered = (uv - 0.5) * 2.0;
+    centered.y += 0.08 * drift.y;
+    float envelope = 1.0 - smoothstep(0.08, 0.98, dot(centered, centered));
+
+    // The broad silhouette carries the mist. Smoke detail only modulates its density.
+    vec2 sampleUV = 0.18 + uv * 0.64 + drift * 0.014;
+    float smoke = getTexel(sampleUV).r;
+    float density = mix(0.30, 0.84, smoothstep(0.02, 0.72, smoke));
+    return vec4(vec3(0.5), envelope * density);
 }
