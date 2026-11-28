@@ -8,7 +8,7 @@
   Roll angles cross +/-180 on the shortest arc, avoiding an interpolated full
   revolution. Streaks use view-aligned billboards and centered sprite rotation.
 - All 21 electrical spawners again create their original SparkFlare_W/R/O/Y/G/B/P
-  at the source. Activation, original sound and the three spark pulses remain.
+  at the source. Individual sparks cross open sector boundaries and fall until they hit geometry or expire. Activation, original sound and the three spark pulses remain.
 - TeleportEffects again renders its original X010 animation, TportSphere and
   TeleParticle emission, together with the new returning fragments. New sprite
   dimensions are 2.5 times the previous industrial version; launch velocities

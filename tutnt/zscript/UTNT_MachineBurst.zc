@@ -39,23 +39,11 @@ class UTNTMachineBurstView ui
         if(!h || !h.MachineStarted || !e.Camera || consoleplayer<0)return;
         double age=level.time-h.MachineStart+e.FracTic;
         let p=players[consoleplayer];
-        if(age<35 || age>270 || !CVar.GetCVar('UTNT_shaderoverlayswitch',p).GetBool()
+        // One second of charge and 1.6 seconds of recoil around the ACS kill.
+        if(age<=175 || age>=266 || !CVar.GetCVar('UTNT_shaderoverlayswitch',p).GetBool()
           || CVar.GetCVar('UTNT_reducedfx',p).GetBool() || CVar.GetCVar('UTNT_fxquality',p).GetInt()==0)return;
-        Vector3 d=h.MachineOrigin-e.ViewPos;
-        Vector3 forward=(cos(e.ViewAngle)*cos(e.ViewPitch),sin(e.ViewAngle)*cos(e.ViewPitch),-sin(e.ViewPitch));
-        Vector3 right=(sin(e.ViewAngle),-cos(e.ViewAngle),0);
-        Vector3 up=(cos(e.ViewAngle)*sin(e.ViewPitch),sin(e.ViewAngle)*sin(e.ViewPitch),cos(e.ViewPitch));
-        double depth=d dot forward;if(depth<=1)return;
-        double aspect=double(Screen.GetWidth())/max(1,Screen.GetHeight());
-        double horizontal=tan(clamp(p.FOV,30,150)*.5)*max(1,aspect/(4./3.));
-        double x=(d dot right)/(depth*horizontal),y=(d dot up)/(depth*horizontal/aspect);
-        double strength=clamp((1.4-abs(x))/.4,0,1)*clamp((1.4-abs(y))/.4,0,1)*clamp((1800-d.Length())/800,0,1);
-        if(strength<=.001)return;
-        let trace=new('LineTracer');double distance=d.Length();
-        trace.Trace(e.ViewPos,e.Camera.CurSector,d/distance,max(0,distance-2),0,wallMask:0,ignoreAllActors:true);
-        if(trace.Results.HitType!=TRACE_HitNone)return;
-        double rx=x*cos(e.ViewRoll)+y*sin(e.ViewRoll),ry=y*cos(e.ViewRoll)-x*sin(e.ViewRoll);
-        PPShader.SetUniform2f("UTNTMachineBurst","focus",(.5+rx*.5,.5+ry*.5));
+        double strength=clamp((1800-(h.MachineOrigin-e.ViewPos).Length())/800,0,1);
+        if(strength<=0)return;
         PPShader.SetUniform1f("UTNTMachineBurst","age",age);
         PPShader.SetUniform1f("UTNTMachineBurst","strength",strength);
         PPShader.SetEnabled("UTNTMachineBurst",true);

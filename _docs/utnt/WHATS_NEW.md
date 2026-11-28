@@ -79,7 +79,7 @@
 
 - **Pickup and switch feedback:** smoothly pulsing green/blue armor and key lighting for sprites and voxels, bonus lights without self-illumination, and native switch feedback preserved on wet surfaces. [Details](UTNT_TESTER_FEEDBACK.md)
 
-- **TNT01 machine failure:** timed distortion, amber flashes, sparks and explosions accompany the original reactor destruction; restored broken-computer sparking. [Details](UTNT_TESTER_EFFECTS.md)
+- **TNT01 machine failure:** a fullscreen pressure wave builds before the three machine kills and ripples out afterward, with amber flashes and local explosions. Broken monitors shower falling sparks. [Details](UTNT_TESTER_EFFECTS.md)
 - **Readable signs:** the TNT02 armory sign fades out on another Use press and can be reopened immediately. [Details](UTNT_TESTER_EFFECTS.md)
 
 ## Skies and materials

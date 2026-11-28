@@ -236,7 +236,9 @@ class UTNTIndustrialParticle : VisualThinker
             {
                 if(!UTNTIndustrialFX.TraceSlot()) { Destroy(); return; }
                 let tr=new('LineTracer');
-                tr.Trace(Pos,level.PointInSector(Pos.XY),Vel.Unit(),Vel.Length(),0,ignoreAllActors:true);
+                // Open two-sided lines are sector boundaries, not particle collisions.
+                tr.Trace(Pos,level.PointInSector(Pos.XY),Vel.Unit(),Vel.Length(),0,
+                    wallMask:Line.ML_BLOCKING|Line.ML_BLOCKEVERYTHING|Line.ML_BLOCKPROJECTILE,ignoreAllActors:true);
                 if(tr.Results.HitType!=TRACE_HitNone) { Destroy(); return; }
             }
         }
