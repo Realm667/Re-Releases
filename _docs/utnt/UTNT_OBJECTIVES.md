@@ -85,8 +85,8 @@ All 21 goals now use the approved compact upper-left completion plaque: numbered
 badge, brass check seal, localized small heading and ivory goal title. The final
 goal changes the heading to ALL OBJECTIVES COMPLETED / ALLE ZIELE ABGESCHLOSSEN.
 The Mastermind goal additionally explains that the pillars have been lowered.
-The old completion Print/PrintBold and loud confirmation are replaced by this
-plaque and a quiet metal switch sound. Other gameplay hints remain intact.
+Each queued plaque plays Little Robot Sound Factory's achievement jingle once when it opens.
+The initial briefing retains its quiet switch click. [Sound credit](../../tutnt/credits/objective-sound.txt)
 
 Each notification fades in for seven tics (0.2 s), holds for 105 tics (3 s), then
 fades out for seven tics (0.2 s). A single restrained seal glint is disabled by

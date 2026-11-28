@@ -14,7 +14,7 @@
 - **Scene brightness:** separate local shadow, midtone and highlight controls with instant preview, an extended adjustment range and stronger default shadow/midtone lift, preserving authored map lighting and HUD colors. [Details](UTNT_TONAL_FILTER.md)
 - **Status bar and HUD:** customizable statistics, remaining counts, time, complete ammo/weapon displays, smooth health/armor values, translucent and floating layouts, matching screen borders and ability cards in the fullscreen HUD. [Details](UTNT_STATUSBAR.md), [Refinements](UTNT_TESTER_FEEDBACK.md)
 - **Boss displays:** original portraits, names, health bars and percentages, plus clear shielded/vulnerable indicators for The Source. [Details](UTNT_BOSS_HUD.md)
-- **Mission objectives:** 21 goals with brief summaries, hold-to-read descriptions, completion notices and saved progress. [Details](UTNT_OBJECTIVES.md)
+- **Mission objectives:** 21 goals with brief summaries, hold-to-read descriptions, completion notices with a dedicated achievement jingle and saved progress. [Details](UTNT_OBJECTIVES.md)
 - **Notifications and pickups:** prioritized, deduplicated hints; secret-discovery counters; actual health, armor and ammo gains; weapon, key and power-up cards, with actual key icons in lock-denial messages and an arcade coin panel for the Mario secret. [Refinements](UTNT_TESTER_FEEDBACK.md), [Notices](UTNT_NOTICES.md), [Pickups](UTNT_USABILITY.md)
 - **Readable layouts:** shared UI scaling, responsive text wrapping and coordinated placement of objectives, pickups, abilities, boss bars and subtitles. [Layout](UTNT_UI_REFINEMENT.md), [HUD](UTNT_HUD_STACKING.md)
 - **Automap and navigation:** coordinated colors, map information, statistics and key legend; discovered lock markers and light/sound cues at selected newly opened passages. [Automap](UTNT_EXPLORATION_UI.md), [Access cues](UTNT_USABILITY.md)
@@ -84,7 +84,7 @@
 
 ## Skies and materials
 
-- **TNT01:** animated blood-red storm, fixed mountain ridges and red haze; original gameplay geometry restored. [Sky](UTNT_STORM.md), [Terrain restoration](UTNT_TNT01_LANDSCAPE.md)
+- **TNT01:** animated blood-red storm, fixed mountain ridges and red haze; original gameplay geometry restored. The weapon pickup at (2048, 2240) grants the Flamer. [Sky](UTNT_STORM.md), [Terrain restoration](UTNT_TNT01_LANDSCAPE.md)
 - **TNT02:** dark thunderclouds, distant mountains, coordinated outdoor lighting and distance-dependent lightning/thunder. [Details](UTNT_THUNDER.md)
 - **Cursed Peak (TNT03A1/TNT03A2):** shared winter panorama, moving clouds, southern sunset, day/night transitions and snowfall-responsive haze. [Details](UTNT_CURSED_SKY.md)
 - **TNT03B/TNT04A:** layered volcanic caldera, glowing valleys, ash clouds and rotating storm eye; distant burning comets in TNT04A. [Caldera](UTNT_CALDERA.md), [Comets](UTNT_WAR_SKY.md)
