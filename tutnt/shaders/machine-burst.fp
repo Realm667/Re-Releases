@@ -1,30 +1,25 @@
-// The reactor destroys TID 252 at tic 210. Negative time draws the charge-up.
+// Scene-only optical displacement from the yellow skull's direction in view space.
 void main()
 {
     vec2 uv = TexCoord;
-    vec2 resolution = vec2(textureSize(InputTexture, 0));
-    vec2 metric = vec2(resolution.x / resolution.y, 1.0);
-    vec2 radial = (uv - 0.5) * metric;
-    float radius = length(radial);
-    float t = (age - 210.0) / 35.0;
-    float envelope = smoothstep(-1.0, -0.12, t) * (1.0 - smoothstep(0.05, 1.6, t));
-    float release = smoothstep(-0.075, 0.04, t);
-    float ripple = sin(20.0 * radius - 12.0 * t);
-    float front = (radius - max(t, 0.0) * 1.45) / 0.115;
-    float shock = release * exp(-front * front);
-    vec2 shift = radial / max(radius, 0.035) / metric
-        * (mix(-0.009, 0.010, release) + 0.006 * ripple + 0.030 * shock);
-    shift.x += 0.006 * sin(uv.y * 24.0 - t * 13.0) / metric.x;
-    float edge = min(min(uv.x, 1.0 - uv.x), min(uv.y, 1.0 - uv.y));
-    shift *= strength * envelope * smoothstep(0.0, 0.025, edge);
+    vec2 local = (uv - viewRect.xy) / viewRect.zw;
+    vec2 centered = local - 0.5;
+    vec2 flow = centered * blastAxis.z - blastAxis.xy;
 
-    vec2 p = uv + shift;
-    vec2 halfPixel = 0.5 / resolution;
-    vec3 color = texture(InputTexture, clamp(p, halfPixel, 1.0 - halfPixel)).rgb;
-    color.r = texture(InputTexture, clamp(p + 0.12 * shift, halfPixel, 1.0 - halfPixel)).r;
-    color.b = texture(InputTexture, clamp(p - 0.12 * shift, halfPixel, 1.0 - halfPixel)).b;
-    float flash = step(0.0, t) * exp(-max(t, 0.0) * 5.0) * 0.82;
-    float echo = smoothstep(0.46, 0.52, t) * exp(-max(t - 0.52, 0.0) * 6.0) * 0.24;
-    color = mix(color, vec3(1.0), vec3(1.0, 0.72, 0.37) * (flash + echo) * strength * envelope);
-    FragColor = vec4(color, 1.0);
+    // Perspective expansion in front, contraction behind, translation at the side.
+    // The near edge receives a sideways hit first. The pulse then crosses the view.
+    float travel = clamp(0.30 * length(flow) - 0.28 * dot(centered, blastAxis.xy), 0.0, 0.46);
+    float t = phase - arrival - travel;
+    float hit = smoothstep(-0.025, 0.045, t) * exp(-max(t - 0.045, 0.0) * 6.8);
+    float recoil = smoothstep(0.13, 0.31, t) * (1.0 - smoothstep(0.33, 1.55, t));
+    float charge = smoothstep(-1.0, -0.12, phase) * (1.0 - smoothstep(-0.12, 0.04, phase));
+    float kick = (0.32 * hit - 0.115 * recoil - 0.075 * charge) * strength
+               * (1.0 - smoothstep(1.14, 1.6, phase));
+
+    vec2 edge = min(local, 1.0 - local);
+    vec2 shift = kick * flow / max(1.0, length(flow));
+    float margin = max(0.085, 2.0 * max(abs(shift.x), abs(shift.y)));
+    float border = smoothstep(0.0, margin, min(edge.x, edge.y));
+    vec2 shifted = uv - viewRect.zw * shift * border;
+    FragColor = texture(InputTexture, shifted);
 }

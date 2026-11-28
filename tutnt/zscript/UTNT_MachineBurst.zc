@@ -1,6 +1,59 @@
 // Saved map event clock drives local effects without changing the reactor's gameplay timing.
 class UTNTMachineBurst play
 {
+    static Vector3 SkullOrigin()
+    {
+        let it = ThinkerIterator.Create('YellowSkull');
+        Inventory key;
+        while (key = Inventory(it.Next()))
+        {
+            if (!key.Owner && !key.bDropped)
+                return key.Pos + (0, 0, key.Height * 0.5);
+        }
+        // TNT01 thing 367. Its pickup can already be in a player's inventory.
+        Vector2 pedestal = (3488, -2528);
+        let sector = level.PointInSector(pedestal);
+        return (pedestal.X, pedestal.Y, sector.floorplane.ZatPoint(pedestal) + GetDefaultByType('YellowSkull').Height * 0.5);
+    }
+
+    static void SparkJets(Vector3 origin, int quality, bool reduced, bool mainBlast)
+    {
+        int jets = reduced ? 3 : 3 + quality;
+        int requested = jets * (mainBlast ? 8 : 4);
+        double density = UTNTDistanceFX.Density((UTNTFXRuntime.Get().Camera.Pos - origin).Length());
+        int count = UTNTVisuals.ReserveCount(int(requested * density), false);
+        double phase = CFRandom[utntmachine](0, 360);
+        FSpawnParticleParams spark;
+        spark.texture = TexMan.CheckForTexture('UIFXA0');
+        spark.style = STYLE_Add;
+        spark.flags = SPF_FULLBRIGHT | SPF_NODYNAMICLIGHTING | SPF_FADE_IN_HOLD_OUT;
+        for (int i = 0; i < count; i++)
+        {
+            double angle = phase + (i % jets) * 360.0 / jets + CFRandom[utntmachine](-9, 9);
+            double speed = CFRandom[utntmachine](3, 9);
+            spark.pos = origin;
+            spark.vel = (cos(angle) * speed, sin(angle) * speed, CFRandom[utntmachine](5, mainBlast ? 16 : 12));
+            spark.accel = (0, 0, -0.46);
+            spark.lifetime = CRandom[utntmachine](18, 30);
+            spark.size = CFRandom[utntmachine](11, 20);
+            spark.color1 = i % 4 == 0 ? 0xfff5cf : 0xffae45;
+            spark.startalpha = 1;
+            spark.fadeoutstep = 0.10;
+            level.SpawnParticle(spark);
+            if (i < jets)
+            {
+                let streak = UTNTIndustrialFX.Make(origin, 0, 3.5, 28, 26, 0xffffd286, spark.vel);
+                if (streak) streak.Gravity = 0.46;
+                if (mainBlast)
+                {
+                    let dust = UTNTIndustrialFX.Make(origin, 1, 22, 12, 24, 0xffba9b83,
+                        (cos(angle) * 6, sin(angle) * 6, 0.65));
+                    if (dust) { dust.Growth = 1.3; dust.Strength = 0.36; }
+                }
+            }
+        }
+    }
+
     static void Tick(UTNTWorldHandler h)
     {
         if(!h.MachineStarted)return;
@@ -14,6 +67,12 @@ class UTNTMachineBurst play
         if(fx.MachineLight) {
             fx.MachineLight.A_AttachLight('machine',DynamicLight.PointLight,0xffb25b,int(48+flash*480),0,DynamicLight.LF_ATTENUATE|DynamicLight.LF_DONTLIGHTSELF);
             if(age==210)fx.MachineLight.A_StartSound("world/barrelx",CHAN_BODY);
+        }
+        if (age == 210 || age == 214 || age == 220 || age == 228 || age == 236)
+        {
+            SparkJets(h.MachineOrigin, fx.Quality, fx.Reduced, age == 210);
+            if (age == 210 && fx.MachineLight)
+                UTNTIndustrialFX.Explosion(fx.MachineLight, fx.Reduced ? 1.1 : 2.1, true, fx.Reduced);
         }
         bool discharge=age>=42 && age<210 && age%21==0;
         bool detonate=age==210 || age==217 || age==228;
@@ -39,13 +98,38 @@ class UTNTMachineBurstView ui
         if(!h || !h.MachineStarted || !e.Camera || consoleplayer<0)return;
         double age=level.time-h.MachineStart+e.FracTic;
         let p=players[consoleplayer];
-        // One second of charge and 1.6 seconds of recoil around the ACS kill.
-        if(age<=175 || age>=266 || !CVar.GetCVar('UTNT_shaderoverlayswitch',p).GetBool()
+        // Normalize to a three-second charge; 1.6 more phases give 4.8 seconds of release.
+        double phase = (age - 210) / 105.0;
+        if(phase<=-1 || phase>=1.6 || !CVar.GetCVar('UTNT_shaderoverlayswitch',p).GetBool()
           || CVar.GetCVar('UTNT_reducedfx',p).GetBool() || CVar.GetCVar('UTNT_fxquality',p).GetInt()==0)return;
-        double strength=clamp((1800-(h.MachineOrigin-e.ViewPos).Length())/800,0,1);
-        if(strength<=0)return;
-        PPShader.SetUniform1f("UTNTMachineBurst","age",age);
-        PPShader.SetUniform1f("UTNTMachineBurst","strength",strength);
+        Vector3 offset = h.MachineOrigin - e.ViewPos;
+        double distance = offset.Length();
+        double strength = clamp((1800 - distance) / 800, 0, 1);
+        if (strength <= 0) return;
+
+        // Project the world impulse in homogeneous form. Side and rear hits stay
+        // continuous when the source crosses the camera plane (no depth division).
+        offset.Z *= level.pixelstretch;
+        Vector3 direction = offset.Length() > 0.01 ? offset.Unit() : (0, 0, 0);
+        double along = direction.X*cos(e.ViewAngle) + direction.Y*sin(e.ViewAngle);
+        double right = direction.X*sin(e.ViewAngle) - direction.Y*cos(e.ViewAngle);
+        double up = along*sin(e.ViewPitch) + direction.Z*cos(e.ViewPitch);
+        double depth = along*cos(e.ViewPitch) - direction.Z*sin(e.ViewPitch);
+        double side = right*cos(e.ViewRoll) + up*sin(e.ViewRoll);
+        double rise = up*cos(e.ViewRoll) - right*sin(e.ViewRoll);
+
+        int x, y, w, hgt;
+        [x,y,w,hgt] = Screen.GetViewWindow();
+        if (w <= 0 || hgt <= 0) return;
+        double sw = Screen.GetWidth(), sh = Screen.GetHeight();
+        double aspect = double(w) / hgt;
+        double fov = e.Camera.player ? e.Camera.player.FOV : e.Camera.CameraFOV;
+        double ty = tan(clamp(fov, 5, 170) * 0.5) / min(aspect, 4.0/3.0);
+        PPShader.SetUniform4f("UTNTMachineBurst", "viewRect", (x/sw, 1-(y+hgt)/sh, w/sw, hgt/sh));
+        PPShader.SetUniform3f("UTNTMachineBurst", "blastAxis", (side/(2*ty*aspect), rise/(2*ty), depth));
+        PPShader.SetUniform1f("UTNTMachineBurst", "phase", phase);
+        PPShader.SetUniform1f("UTNTMachineBurst", "arrival", distance/(4600.0*3.0));
+        PPShader.SetUniform1f("UTNTMachineBurst", "strength", strength);
         PPShader.SetEnabled("UTNTMachineBurst",true);
     }
 }

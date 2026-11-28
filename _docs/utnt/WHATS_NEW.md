@@ -79,7 +79,7 @@
 
 - **Pickup and switch feedback:** smoothly pulsing green/blue armor and key lighting for sprites and voxels, bonus lights without self-illumination, and native switch feedback preserved on wet surfaces. [Details](UTNT_TESTER_FEEDBACK.md)
 
-- **TNT01 machine failure:** a fullscreen pressure wave builds before the three machine kills and ripples out afterward, with amber flashes and local explosions. Broken monitors shower falling sparks. [Details](UTNT_TESTER_EFFECTS.md)
+- **TNT01 machine failure:** the yellow skull releases a directional shockwave and arcing showers of sparks as all three machines explode. Broken monitors shower falling sparks. [Details](UTNT_TESTER_EFFECTS.md)
 - **Readable signs:** the TNT02 armory sign fades out on another Use press and can be reopened immediately. [Details](UTNT_TESTER_EFFECTS.md)
 
 ## Skies and materials

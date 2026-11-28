@@ -116,13 +116,9 @@ class UTNTWorldHandler : EventHandler
     {
         let h=UTNTWorldHandler(EventHandler.Find('UTNTWorldHandler'));
         if(!h || h.MachineStarted || !(level.MapName ~== "TNT01"))return;
-        // The quake MapSpot sits behind the foreground plinth. Anchor the
-        // visible discharge above the central machine so the sight test works.
-        Actor origin=null;Actor candidate=null;let machines=level.CreateActorIterator(252);
-        while(candidate=machines.Next())if(!origin || candidate.Height>origin.Height)origin=candidate;
-        if(!origin)return;
-        h.MachineStarted=true;h.MachineStart=level.time;
-        h.MachineOrigin=origin.Pos+(0,0,origin.Height*.8);
+        h.MachineOrigin = UTNTMachineBurst.SkullOrigin();
+        h.MachineStart = level.time;
+        h.MachineStarted = true;
     }
 
 
@@ -404,6 +400,9 @@ class UTNTWorldHandler : EventHandler
         // A reopened hub has its old level handler but the campaign queue has advanced.
         // Save loads retain the exact active notification timeline instead.
         if(!e.IsSaveGame) { CompletionCode=CompletionStartTime=CompletionEndTime=0; CompletionQueueIdle=false; }
+        // Older mid-sequence saves used the Mastermind as the light and shader origin.
+        if (e.IsSaveGame && MachineStarted && level.time < MachineStart + 378 && level.MapName ~== "TNT01")
+            MachineOrigin = UTNTMachineBurst.SkullOrigin();
         UTNTBurnDeath.BuildPalette(self);
         HeatSources.Clear();
         let iter = ThinkerIterator.Create('EffectGiver');
