@@ -8,7 +8,8 @@ ROOT=pathlib.Path(__file__).resolve().parent.parent
 
 def run_case(engine, iwad, *, root=ROOT, mod=None, mapname=None, addon=None,
              renderer='1', playerclass='Marine', timeout=30, label='load',
-             commands=None, settings=(), regression=False, duration=140, quiet=False):
+             commands=None, settings=(), regression=False, duration=140, quiet=False,
+             window_size=(978, 587)):
     source_root=pathlib.Path(root).resolve()
     if source_root == ROOT:
         root=data_root() if is_zdcmp1_mod(mod) else codex_root(source_root)
@@ -19,7 +20,9 @@ def run_case(engine, iwad, *, root=ROOT, mod=None, mapname=None, addon=None,
     logs=root/'logs'; logs.mkdir(parents=True,exist_ok=True)
     (logs/'saves').mkdir(exist_ok=True)
     config=logs/(label+'.ini')
-    config.write_text('[GlobalSettings]\nvid_fullscreen=false\nwin_w=978\nwin_h=587\nvid_vsync=false\nvid_maxfps=120\n')
+    width, height = window_size
+    config.write_text(f'[GlobalSettings]\nvid_fullscreen=false\nwin_w={width}\nwin_h={height}\n'
+                      'vid_vsync=false\nvid_maxfps=120\n')
     args=[str(engine),'-iwad',str(iwad),'-file',str(mod or source_root/'tutnt')]
     if addon: args.append(str(pathlib.Path(addon).resolve()))
     args+=['-config',str(config),'-savedir',str(logs/'saves'),'-noautoload','-nosound','-stdout','-noidle','-rngseed','667']

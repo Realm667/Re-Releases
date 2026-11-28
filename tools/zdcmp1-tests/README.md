@@ -130,7 +130,7 @@ overlay/full-map mode and round marker asset resolution. Screenshots include rot
 and zoom. Geometry is revealed only inside screenshot fixtures, never runtime.
 The real two-peer coop test also checks the production shared-hint mask.
 
-`python -B tools/test_zdcmp1_navigation.py` runs 18 native checks covering
+`python -B tools/test_zdcmp1_navigation.py` runs 24 native checks covering
 reachable first waypoints, unreachable goals, door keys, teleport destinations,
 actionable goal priority, rotation, save/load and the personal HUD option. It captures
 HUD screenshots with the pointer straight, turned and off. The pixel-art badges and

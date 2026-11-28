@@ -27,26 +27,26 @@ def main():
         with zipfile.ZipFile(addon, "w") as archive:
             archive.write(ROOT / "tools/zdcmp1-tests/navigation.zc", "zscript.zc")
             archive.writestr("mapinfo.txt", 'gameinfo { AddEventHandlers="ZDCNavigationCheck", "ZDCNavigationUICheck" }\n')
-        script = "con_notifytime 0; language de; wait 35; "
+        script = "unbindall; con_notifytime 0; language de; wait 35; "
         if sys.platform == "darwin":
             script += "vid_hidpi false; wait 35; "
         script += (
-            "vid_setsize 1280 720; ZDCMP1_hintnotifications false; wait 35; "
+            "ZDCMP1_hintnotifications false; wait 40; "
             "netevent zdcnavseed; wait 10; netevent zdc_hintpin 0; wait 5; "
             "netevent zdcnavpincheck; wait 5; netevent zdc_hintpin 0; wait 5; "
-            "netevent zdcnavunpincheck; wait 5; "
-            "screenshot logs/zdc-navigation-hud.png; netevent zdcnavturn; wait 5; "
-            "screenshot logs/zdc-navigation-turned.png; save zdc-nav; wait 5; "
-            "load zdc-nav; wait 35; netevent zdcnavsaved; wait 5; event zdcnavui; wait 5; "
-            "ZDCMP1_wayfinding false; wait 5; event zdcnavoff; "
+            "netevent zdcnavunpincheck; wait 40; screenshot logs/zdc-navigation-hud.png; wait 5; "
+            "netevent zdcnavturn; wait 40; screenshot logs/zdc-navigation-turned.png; "
+            # Let queued game commands finish before saving and after restoring.
+            "save zdc-nav; wait 35; load zdc-nav; wait 40; netevent zdcnavsaved; wait 40; "
+            "event zdcnavui; ZDCMP1_wayfinding false; wait 40; event zdcnavoff; "
             "screenshot logs/zdc-navigation-off.png; wait 5; "
-            "netevent zdcnavspawn; wait 5; "
+            "netevent zdcnavspawn; wait 40; "
             "echo UTNT_REGRESSION_COMPLETE; echo UTNT_TEST_END; quit\n"
         )
         result = run_case(args.engine, args.iwad, mod=args.mod, addon=addon, mapname="MAP01",
                           renderer=args.renderer, playerclass="ZDCMPPlayer",
                           label=f"zdc-navigation-{args.renderer}", timeout=60,
-                          regression=True, commands=script,
+                          regression=True, commands=script, window_size=(1280, 720),
                           settings=[("use_mouse", False), ("use_joystick", False),
                                     ("i_pauseinbackground", False), ("vid_activeinbackground", True)])
         if not result["ok"] or result["assertions"] != 24:

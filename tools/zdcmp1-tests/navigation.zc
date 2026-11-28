@@ -14,6 +14,8 @@ class ZDCNavigationCheck : EventHandler
         if (e.Name == "zdcnavseed")
         {
             player.bInvulnerable = true;
+            player.bDontThrust = true;
+            player.Vel = (0, 0, 0);
             player.SetOrigin((416, -32, 32), false);
             let portal = ZDCNavigation.NextWaypoint(player, (416, -80));
             Check(portal.Ready && portal.Waypoint != (416, -80),
@@ -46,7 +48,8 @@ class ZDCNavigationCheck : EventHandler
         if (e.Name == "zdcnavsaved")
         {
             h.UpdateRoutes();
-            Check(h.routeHint[0] == 0 && h.routeReady[0], "wayfinding survives save and load");
+            Check(h.hints[0] == 1 && h.routeHint[0] == 0 && h.routeReady[0],
+                "wayfinding survives save and load");
         }
         if (e.Name == "zdcnavpincheck")
         {
