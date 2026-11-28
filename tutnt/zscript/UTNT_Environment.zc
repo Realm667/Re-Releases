@@ -7,7 +7,7 @@ class UTNTEnvironment : EventHandler
  bool Ready;
  transient UTNTFXRuntime Runtime;
  int SurfaceRevision, WorldSerial;
- ui int UploadedRevision, UploadTic, UploadCount, UploadedWorld;
+ ui int UploadedRevision, UploadTic, UploadCount, UploadedWorld, UploadedReflectionStrength;
  ui bool CanvasReady, UploadedWet, UploadedProbe;
  ui UTNTEnvironmentOptics Optics;
  ui UTNTDistanceOptics DistanceDepth;
@@ -30,6 +30,8 @@ class UTNTEnvironment : EventHandler
  { return consoleplayer>=0 && CVar.GetCVar(key,players[consoleplayer]).GetBool(); }
  clearscope static int Quality()
  { return consoleplayer<0?0:clamp(CVar.GetCVar('UTNT_fxquality',players[consoleplayer]).GetInt(),0,3); }
+ clearscope static int ReflectionStrength()
+ { return consoleplayer<0?0:clamp(CVar.GetCVar('UTNT_wetreflectionstrength',players[consoleplayer]).GetInt(),0,300); }
  clearscope static bool Reduced() { return Option('UTNT_reducedfx'); }
  static UTNTEnvironment Get() { return UTNTEnvironment(EventHandler.Find('UTNTEnvironment')); }
  clearscope static bool Snow(String textureName) { let h=UTNTEnvironment(EventHandler.Find('UTNTEnvironment'));return textureName.IndexOf("SNOW")>=0 || (h && h.SnowNames.IndexOf(String.Format("|%s|",textureName))>=0); }
@@ -76,7 +78,7 @@ class UTNTEnvironment : EventHandler
  // with a tiny alpha. Wet staircases must not multiply the storm draw count.
  void UpdateReflections()
  {
-  bool enabled=Option('UTNT_wetplanarmirrors') && Option('UTNT_wetsurfaces') && Quality()>=2 && CVar.GetCVar('gl_plane_reflection').GetBool();
+  bool enabled=Option('UTNT_wetplanarmirrors') && ReflectionStrength()>0 && Option('UTNT_wetsurfaces') && Quality()>=2 && CVar.GetCVar('gl_plane_reflection').GetBool();
   // Also release planes restored from saves made with live mirrors.
   if(!enabled && !ReflectionPlanes.Size())return;
   // Build lazily so existing saves reconstruct the index on their first update.
@@ -312,14 +314,18 @@ class UTNTEnvironment : EventHandler
    PPShader.SetEnabled("UTNTUnderwaterAtmosphere",true);
   }
   bool wet=Option('UTNT_wetsurfaces') && Quality()>0;
-  bool probe=wet && Quality()>=2 && !(Option('UTNT_wetplanarmirrors') && CVar.GetCVar('gl_plane_reflection').GetBool());
-  if(CanvasReady && UploadedProbe==probe && UploadedWorld==WorldSerial && UploadedWet==wet && UploadedRevision==SurfaceRevision
+  int strength=wet && Quality()>=2 ? ReflectionStrength() : 0;
+  bool probe=strength>0 && !(Option('UTNT_wetplanarmirrors') && CVar.GetCVar('gl_plane_reflection').GetBool());
+  if(CanvasReady && UploadedReflectionStrength==strength && UploadedProbe==probe && UploadedWorld==WorldSerial && UploadedWet==wet && UploadedRevision==SurfaceRevision
      && level.time>=UploadTic && level.time-UploadTic<35)return;
   let c=TexMan.GetCanvas('UENVSTATE');if(!c)return;
+  UploadedReflectionStrength=strength;
   CanvasReady=true;UploadedProbe=probe;UploadedWorld=WorldSerial;UploadedWet=wet;UploadedRevision=SurfaceRevision;UploadTic=level.time;UploadCount++;
   c.Clear(0,0,256,256,Color(0,0,0));
   if(!wet || !Surfaces.Size())return;
   // Share the state sampler with sky-edge materials that already use all texture units.
+  // The first cell encodes native strength in green and shader strength in blue.
+  int reflectionByte=(strength*255+150)/300;
   if(probe)c.DrawTexture(TexMan.CheckForTexture("UWETPROB"),false,0,256);
   for(int i=0;i<Surfaces.Size();i++)
   {
@@ -338,7 +344,7 @@ class UTNTEnvironment : EventHandler
      int next=int(clamp(s.Wet[end+1],0,1)*255);
      if(next!=value)break;end++;
     }
-    if(value || s.Reflecting || (shade && j==0))c.Clear(index%256,index/256,(s.Base+end)%256+1,index/256+1,Color(value,s.Reflecting?64:0,(shade && j==0)?255:0));
+    if(value || s.Reflecting || (shade && j==0))c.Clear(index%256,index/256,(s.Base+end)%256+1,index/256+1,Color(value,s.Reflecting?reflectionByte:0,(shade && j==0)?reflectionByte:0));
     j=end;
    }
   }

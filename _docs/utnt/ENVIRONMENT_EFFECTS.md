@@ -8,7 +8,10 @@
   and lava. The view vector, a finite-distance approximation and subtle moving
   ripples move the reflection across irregular wet patches. The local scene
   fades to an azimuth-averaged neutral outdoor response away from the courtyard.
-  Reflection weight peaks at 16% and follows wetness and viewing angle.
+  The local wet reflection strength slider covers 0–300% in 25% steps.
+  100% reproduces the original 16% peak weight. The default 200% peaks at
+  32%. Zero retains rain darkening and releases wet mirror planes. Both
+  rendering modes follow wetness, patch coverage and viewing angle.
   Low retains darkening and drying. The environment menu's **Exact wet-floor
   reflections** option restores live walls, sky and actors on Medium and High
   where the engine permits native plane reflections. Disabling precise mirrors
@@ -171,6 +174,13 @@ after five seconds. Each configuration was measured once.
 The shader run allocated zero wet mirror planes throughout the sample.
 For a visual A/B on the same build, keep hardware plane reflections enabled
 and toggle `UTNT_wetplanarmirrors` between 1 (native) and 0 (shader).
+
+For a visibly smoother comparison, use the metal ledge METALF15 (sector 821)
+beside the eastern lavafall. Place a free camera at (3991, 3994, −343 eye Z),
+yaw 70.8°, pitch 15°, in heavy rain. Look across the ledge towards the lavafall.
+The orange reflection falls just below it. In Fullbright, compare both modes
+at equal strength, then set the slider to zero to isolate the wet base material.
+The shader samples a static panorama, so exact alignment varies with viewpoint.
 
 ## Campaign source inventory
 
