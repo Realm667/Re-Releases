@@ -18,7 +18,11 @@ world geometry and actors, including dry views. Find **Distance Blur** in
 ## Distance reconstruction
 
 `UTNT_DistanceBlur.zc` traces a camera-aligned 24 × 19 grid out to 16384 map
-units. Native traces resolve walls, floors, ceilings and traceable 3D floors,
+units. Each ray first searches up to 128 units beyond its last geometric hit. The first
+search in a new grid starts at 1024 units. A miss repeats the trace at full range.
+The previous hit only bounds the search and never supplies a pixel value. Sky
+uses its geometric hit for the search bound and the far value for shading.
+Native traces resolve walls, floors, ceilings and traceable 3D floors,
 plus actors in the blockmap, including non-solid pickups. The camera actor,
 invisible actors and empty TNT1 helpers are skipped. Walls occlude actors.
 Distances use the trace's travelled range, avoiding subtraction of positions
@@ -35,7 +39,8 @@ colors differ.
 Nine band passes assemble the distance mask in scene alpha, followed by two
 blur passes. Each band packs three 8-bit square-root distances per float
 (exact within 24 bits) and fits the portable 128-byte uniform budget. This
-costs up to 456 traces per game tic or camera change and eleven fullscreen
+uses 456 first traces per game tic or camera change, up to 456 full-range
+retries after misses, and eleven fullscreen
 passes while enabled. Stationary views reuse the trace cache within a tic.
 
 ## Weapon protection and remaining limits
@@ -64,8 +69,8 @@ under OpenGL and Vulkan. Additional checks cover visible and invisible actors,
 non-solid pickups, distant actors, wall occlusion, floor range and sky range.
 Weapon image comparisons aim upward against distant scenery, including a
 reduced viewport and wider FOV. Opaque weapon interiors must remain unchanged;
-antialiased edges and thin animated overlay lettering are excluded from the
-comparison mask. Evidence lives in `.codex/validation/distance-blur/`.
+the mask covers the fixture pistol in the lower half of both views and erodes
+its antialiased edges. The independently fading map title is above this region. Evidence lives in `.codex/validation/distance-blur/`.
 
 The earlier off/zero image test did not expose weapon blur because its view
 placed nearby geometry behind the gun. The new upward-view regression covers

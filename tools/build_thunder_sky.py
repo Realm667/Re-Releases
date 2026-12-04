@@ -1,7 +1,7 @@
 """Build TNT02's animated thunder sky from the approved cloud/mountain artwork.
 
 Python/NumPy/Pillow. All 25 sky states share six fallback faces and six programs;
-texture aspect ratios carry the 8-step pulse at three sky locations.
+small state texture aspect ratios carry the 8-step pulse at three sky locations.
 The normal and flash materials use identical texture coordinates and clocks.
 """
 import argparse,math
@@ -53,10 +53,11 @@ def build(root):
  for state in range(25):
   gl.append('skybox UGT'+str(state)+' { '+' '.join('UGT'+str(state)+f for f in FACES)+' }')
   for f in FACES:
-   # Padding encodes the state without extra bitmaps; the first patch fills
-   # the right edge for the software fallback, the second retains the face.
-   if state:textures.append(f'Texture UGT{state}{f}, {768+state}, 768 {{ Patch UGT0{f}, {state}, 0 Patch UGT0{f}, 0, 0 }}')
-   gl.append(f'material texture UGT{state}{f} {{ shader "shaders/thunder/sky-{f}.fp" texture cloudmap "graphics/thunder/clouds.png" texture mountainmap "graphics/thunder/mountains.png" texture ridgemap "graphics/thunder/ridge-height.png" }}')
+   # Single-patch aliases share the full-resolution image on UZDoom.
+   if state:textures.append(f'Texture UGT{state}{f}, 768, 768 {{ Patch UGT0{f}, 0, 0 }}')
+   gl.append(f'material texture UGT{state}{f} {{ shader "shaders/thunder/sky-{f}.fp" texture cloudmap "graphics/thunder/clouds.png" texture mountainmap "graphics/thunder/mountains.png" texture ridgemap "graphics/thunder/ridge-height.png" texture pulsestate "UGTPS{state}" }}')
+  # The shader reads only the dimensions. Crop the existing one-row ridge image.
+  textures.append(f'Texture UGTPS{state}, {state+1}, 1 {{ Patch "graphics/thunder/ridge-height.png", 0, 0 }}')
  gl.append('HardwareShader PostProcess scene { Name "UTNTThunderExposure" Shader "shaders/thunder-exposure.fp" 330 Uniform float amount }')
  (out/'gldefs/GLDEFS.thunder').parent.mkdir(parents=True,exist_ok=True)
  (out/'gldefs/GLDEFS.thunder').write_text('\n'.join(gl)+'\n',encoding='utf-8',newline='\n')

@@ -1,6 +1,6 @@
 # UTNT Reforged — What's New
 
-**Updated: 28 November 2026.** Current implemented features and improvements; unfinished local work is listed separately. Technical details and validation are available through the links.
+**Updated: 4 December 2026.** Current implemented features and improvements; unfinished local work is listed separately. Technical details and validation are available through the links.
 
 ## Interface, accessibility and presentation
 
@@ -69,7 +69,7 @@
 - **Dynamic weather:** escalating rain/snow cycles, gusts, splashes, snow veils and responsive ambience, with shelter and skybox coverage, softer snow veils and feathered ground mist in heavy rain, stronger storm thunder and reduced distant-rain rendering cost. [Refinements](UTNT_TESTER_EFFECTS.md) [Details](UTNT_WEATHER.md)
 - **Weather on the visor:** refracting rain droplets and trails, accumulating frost and gradual clearing under shelter. [Details](UTNT_WEATHER_VISOR.md)
 - **Wet surfaces:** rain gathers and dries in irregular patches. Wet TNT02 floors reflect the courtyard sky and lava with a lightweight material shader. The environment menu adjusts reflection strength from 0–300% on both the shader and optional live mirrors. The default doubles the original reflection weight. [Details](ENVIRONMENT_EFFECTS.md)
-- **Distance Blur:** optional global distance-based softening with adjustable intensity, a stepped start-distance slider, denser geometry/actor distance reconstruction and HUD weapon protection. [Details](UTNT_DISTANCE_BLUR.md)
+- **Distance Blur:** optional global distance-based softening with adjustable intensity, a stepped start-distance slider, denser geometry/actor distance reconstruction with shorter searches in enclosed views, and HUD weapon protection. [Details](UTNT_DISTANCE_BLUR.md)
 - **Underwater atmosphere:** liquid-specific tint and restrained distance-dependent blur for clearer visibility, alongside separately adjustable distortion. [Details](ENVIRONMENT_EFFECTS.md)
 - **Footprints:** fading snow and wet sole marks, including moving-floor support. [Details](ENVIRONMENT_EFFECTS.md)
 - **Moving mechanisms:** dust along rubbing edges, improved smoke clearance/fading, and distance-attenuated camera shake scaled to connected moving surfaces. [Details](ENVIRONMENT_CONTACT_DUST.md)
@@ -86,7 +86,7 @@
 ## Skies and materials
 
 - **TNT01:** animated blood-red storm, fixed mountain ridges and red haze; original gameplay geometry restored. The weapon pickup at (2048, 2240) grants the Flamer. [Sky](UTNT_STORM.md), [Terrain restoration](UTNT_TNT01_LANDSCAPE.md)
-- **TNT02:** dark thunderclouds, distant mountains, coordinated outdoor lighting and distance-dependent lightning/thunder. [Details](UTNT_THUNDER.md)
+- **TNT02:** dark thunderclouds, distant mountains, coordinated outdoor lighting and distance-dependent lightning/thunder with fewer first-flash stalls. [Details](UTNT_THUNDER.md)
 - **Cursed Peak (TNT03A1/TNT03A2):** shared winter panorama, moving clouds, southern sunset, day/night transitions and snowfall-responsive haze. [Details](UTNT_CURSED_SKY.md)
 - **TNT03B/TNT04A:** layered volcanic caldera, glowing valleys, ash clouds and rotating storm eye; distant burning comets in TNT04A. [Caldera](UTNT_CALDERA.md), [Comets](UTNT_WAR_SKY.md)
 - **TNT04B:** ash-dark outer sky with layered basalt mountains, embers and comets; a separate animated inferno around the floating islands, with towering fire, distant cliffs, a magma abyss, transparent island undersides, rising cinders and flickering firelight with a consistent warm ambient tint throughout the fire-sky exterior. [Ash sky](UTNT_ASH_SKY.md), [Inferno](UTNT_INFERNO_SKY.md)

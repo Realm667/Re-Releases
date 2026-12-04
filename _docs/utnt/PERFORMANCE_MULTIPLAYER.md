@@ -366,3 +366,41 @@ On 27 November 2026 the fixed-view run used UZDoom 5.0.3, Vulkan, an RTX 4080 an
 | High, after | 38.92 / 35.13 | 51.82 / 51.62 | 100.13 / 116.20 |
 
 All eight samples had zero measured camera deviation and 21,058 exposure checks. The Low runs cut the mean of the two median frame times by 52%. High retained five reflecting floors on two planes. Its frame-time ranges overlap. The handler indexed 428 eligible floors among 3,169 bound surfaces, and the canvas could skip 11,861 cells at the sampled instant. These short peak-rain runs do not establish a fix for a prolonged five-FPS stall. A save from the previous build retained wetness, native reflectivity toggled off and back on across camera travel, and a two-peer test with different local options found zero wet-cell counter mismatches on both peers.
+
+## Campaign frame times, 4 December 2026
+
+UZDoom 5.0.3 on a Ryzen 9 7950X and GeForce RTX 4080 (621.47), 960 × 540, normal Reforged FX (quality 3), VSync off, uncapped. The before package was built from the clean working tree at `af9bee10d`, SHA-256 `62bacfad3423f3595d2283bce288fc376f41c32d7c007aac2ce386d1da323a94`. Each process used seed 667. The OS and driver caches were retained between launches. A/B and B/A order alternated. Timings are intervals between rendered frames. Rates count frames above the indicated threshold per minute of sampled time. Ranges give per-run p95.
+
+| Scene | Renderer | Pairs | Median ms A/B | p95 ms A/B | p99 ms A/B | >33.3/min A/B | >50/min A/B | p95 range ms A/B |
+|---|---|---:|---:|---:|---:|---:|---:|---|
+| TNT04A bridge wave | OpenGL | 4 | 25.73 / 24.28 | 32.25 / 30.78 | 45.03 / 42.22 | 98.98 / 76.46 | 9.00 / 7.50 | 31.55–33.47 / 30.31–31.79 |
+| TNT04A bridge wave | Vulkan | 4 | 21.53 / 19.45 | 27.35 / 25.44 | 39.35 / 37.53 | 59.99 / 50.98 | 6.00 / 6.00 | 26.15–28.68 / 24.75–26.05 |
+| TNT02 peak rain, first lightning | OpenGL | 4 | 17.27 / 15.08 | 25.00 / 19.41 | 100.84 / 28.39 | 78.66 / 0.00 | 44.95 / 0.00 | 22.98–26.91 / 18.74–20.36 |
+| TNT02 peak rain, first lightning | Vulkan | 4 | 13.53 / 9.26 | 20.01 / 16.53 | 79.30 / 25.02 | 48.76 / 0.00 | 45.01 / 0.00 | 19.33–20.45 / 16.20–16.80 |
+| TNT02 sustained courtyard rain | OpenGL | 4 | 17.53 / 16.31 | 22.25 / 21.38 | 31.05 / 28.86 | 22.50 / 1.50 | 18.00 / 0.00 | 21.81–22.77 / 20.82–22.25 |
+| TNT02 sustained courtyard rain | Vulkan | 6 | 9.30 / 9.82 | 18.63 / 18.13 | 27.60 / 25.09 | 24.99 / 6.00 | 22.00 / 0.00 | 17.25–20.96 / 15.99–22.82 |
+| TNT01 fixed door route | Vulkan | 4 | 3.28 / 2.06 | 4.76 / 3.02 | 9.95 / 4.13 | 0.00 / 0.00 | 0.00 / 0.00 | 4.52–5.08 / 2.83–3.49 |
+| TNT04CN attack / beam | OpenGL | 4 | 11.36 / 8.83 | 16.44 / 13.82 | 19.10 / 15.73 | 0.00 / 0.00 | 0.00 / 0.00 | 15.86–17.72 / 13.50–14.05 |
+| TNT04CN attack / beam | Vulkan | 4 | 7.05 / 4.07 | 11.52 / 7.19 | 13.45 / 9.30 | 0.00 / 0.00 | 0.00 / 0.00 | 9.84–13.12 / 7.05–7.30 |
+| TNT03A1 monitors in view | OpenGL | 4 | 5.74 / 3.58 | 9.80 / 6.81 | 15.82 / 11.39 | 50.33 / 40.22 | 45.29 / 40.22 | 9.26–10.68 / 6.53–7.41 |
+| TNT03A1 monitors in view | Vulkan | 4 | 4.91 / 2.28 | 8.32 / 4.22 | 14.61 / 6.90 | 60.30 / 60.24 | 60.30 / 60.24 | 7.25–8.74 / 3.79–4.53 |
+| TNT04C attack / beam | OpenGL | 4 | 7.65 / 6.96 | 12.02 / 10.66 | 14.03 / 13.83 | 0.00 / 0.00 | 0.00 / 0.00 | 11.62–12.23 / 10.26–11.31 |
+| TNT04C attack / beam | Vulkan | 4 | 4.38 / 3.55 | 6.28 / 5.22 | 9.90 / 8.94 | 0.00 / 0.00 | 0.00 / 0.00 | 5.75–6.99 / 4.95–5.50 |
+
+The distance mask still uses all 456 current geometry and actor samples. Short probes reduce blockmap traversal in enclosed views. A miss takes the original full-range trace. A diagnostic traced 183,312 rays by both methods across TNT04A, TNTLE, TNT02 and TNT04CN and found identical hit types, distances and quantized mask values. In a separate test, alternating trace order on the very same rays reduced the measured time per 456 samples from 1.67 to 0.41 ms on the bridge, 1.06 to 0.18 ms in TNTLE and 3.32 to 0.19 ms in heavy rain. These are trace timings within a frame. TNTLE showed a smaller, variable change in overall frame time. The bridge remains dominated by sprite drawing and lighting.
+
+TNT02 previously composed and uploaded full skybox faces on first use of a lightning state. A one-patch alias now shares each original 768 × 768 face. A small secondary texture carries the direction and brightness for the existing material program. In the isolated four-pair Vulkan test, both viewpoints had three frames above 50 ms per baseline run and zero in each updated run. The tree window lasts four seconds and the courtyard window six. These rates describe the first flash. The later courtyard window covers ten seconds and reports steady rain separately.
+
+The two continuous Vulkan sessions each ran for over 15 minutes. The peak-rain camera sweep recorded p95 of 15.87 / 17.69 / 17.37 / 16.17 ms before and 18.76 / 20.15 / 19.38 / 15.98 ms after the change, in chronological order. Across 4 additional independent A/B launches of the same sweep, p95 was 17.70 / 17.17 ms. This route and the stationary first-flash benchmark cover different workloads.
+
+On the bridge, the combat groups still had survivors at 150 seconds in the stationary test. A separate armed-player run cleared both tagged groups with the project BFG and returned to the original camera. The updated package's p95 was 27.78 / 19.39 / 19.80 ms during dense fighting, before the player intervened, and after the fight, respectively.
+
+The TNT03A1 room has no CAM_T monitor feeds on its walls. The CRT capture diagnostic recorded 141 refresh requests during the route, versus 4 when each probe was captured only once. Monitor-facing p95 was 4.07 / 4.29 / 3.75 / 3.87 ms for regular capture, held captures, reflections disabled and the entire CRT material effect disabled, respectively (one diagnostic run each). The capture request counter measures draw submissions. These diagnostic samples vary and are kept separate from the paired production timings.
+
+Both Source maps passed battle and finale tests with save/load. Two live peers with different local effect options each passed 57 assertions. Native comet cues were photographed at three fixed times per arena. The peak absolute channel-mean difference in the measured image region was under 0.3 on an 8-bit scale. A save created on the before package with an active lightning state also loaded on the updated package.
+
+The first survey of the monitor room contained one 2.15 s frame. With the driver cache warm, spikes around 0.1 s still occurred when the screens first came into view. The camera diagnostics did not isolate a repeatable saving from suppressing refreshes. The wet-floor diagnostic found 428 eligible surfaces and zero reflected planes at the courtyard camera. It cannot establish the cost for another view with active reflections.
+
+The archive audit checks every runtime file against the editable tree and the measured candidate. Packaging folds the texture-definition modules into the runtime table, adds model precaching to MAPINFO and writes the two build-identification entries. The campaign maps are byte-identical between the measured before and after packages.
+
+Campaign controls, raw frame arrays, wave and weather counters, paired ranges and commands are archived locally in `.codex/validation/runtime-20261203/` and `.codex/work/runtime-20261203/REPRODUCE.md`. The two Source variants use their continuous beam and the native ACS comet wind-up as separate visual cues. [Distance Blur](UTNT_DISTANCE_BLUR.md) · [TNT02 thunder](UTNT_THUNDER.md).

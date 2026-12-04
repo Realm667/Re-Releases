@@ -78,8 +78,11 @@ def main():
                 off=Image.open(out/f'logs/{label}-{pose}-weapon-off.png').convert('RGB')
                 world=Image.open(out/f'logs/{label}-{pose}-world-off.png').convert('RGB')
                 on=Image.open(out/f'logs/{label}-{pose}-weapon-on.png').convert('RGB')
-                # Erode thin animated title lettering and antialiased silhouette edges.
-                mask=ImageChops.difference(off,world).convert('L').point(lambda x:255 if x>3 else 0).filter(ImageFilter.MinFilter(7))
+                # The fixture pistol is in the lower half in both poses. The
+                # independently fading map title also changes between captures.
+                mask=ImageChops.difference(off,world).convert('L').point(lambda x:255 if x>3 else 0)
+                mask.paste(0,(0,0,off.width,off.height//2))
+                mask=mask.filter(ImageFilter.MinFilter(7))
                 pixels=sum(mask.histogram()[1:])
                 error=sum(ImageStat.Stat(ImageChops.difference(off,on),mask).mean)
                 weapon_checks[pose]={'opaque_pixels':pixels,'mean_difference':error}

@@ -20,7 +20,7 @@ class UTNTDistanceOptics : Object ui
  const GridHeight=19;
  const PassCount=9;
  const SampleRange=16384;
- double Samples[456];
+ double Samples[456], LastHitRange[456];
  int SampleTic,TraceCount,ActorHits,SkyHits;
  Vector3 SamplePos;
  double SampleYaw,SamplePitch,SampleRoll,SampleFov,SampleRatio;
@@ -57,7 +57,14 @@ class UTNTDistanceOptics : Object ui
    for(int y=0;y<GridHeight;y++)for(int x=0;x<GridWidth;x++)
    {
     Vector3 ray=(forward+right*((x/double(GridWidth-1)*2-1)*tx)+up*((y/double(GridHeight-1)*2-1)*ty)).Unit();
-    Probe.Trace(e.ViewPos,sec,ray,SampleRange,TRACE_HitSky,wallMask:0,ignoreAllActors:false,ignore:e.Camera);
+    // A short hit is already the nearest hit. A miss must search the full
+    // distance, including actors and portals exposed since the previous frame.
+    int index=y*GridWidth+x;
+    double limit=Ready ? min(SampleRange,LastHitRange[index]+128.0) : 1024.0;
+    Probe.Trace(e.ViewPos,sec,ray,limit,TRACE_HitSky,wallMask:0,ignoreAllActors:false,ignore:e.Camera);
+    if(limit<SampleRange && Probe.Results.HitType==TRACE_HitNone)
+     Probe.Trace(e.ViewPos,sec,ray,SampleRange,TRACE_HitSky,wallMask:0,ignoreAllActors:false,ignore:e.Camera);
+    LastHitRange[index]=Probe.Results.HitType==TRACE_HitNone ? SampleRange : clamp(Probe.Results.Distance,1,SampleRange);
     bool far=Probe.Results.HitType==TRACE_HitNone || Probe.Results.HitType==TRACE_HasHitSky;
     // HitPos may be in another portal coordinate system. Distance is travelled range.
     Samples[y*GridWidth+x]=far?SampleRange:clamp(Probe.Results.Distance,1,SampleRange);

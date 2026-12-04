@@ -31,10 +31,10 @@ vec3 Clouds(vec2 uv)
 }
 void SetupMaterial(inout Material mat)
 {
- // Encoded by the source texture's aspect ratio; invariant under HQ scaling.
+ // Encoded by the state strip's aspect ratio; invariant under HQ scaling.
  // All pulse states reuse this program instead of compiling 25 copies.
- vec2 sourceSize=vec2(textureSize(tex,0));
- float state=clamp(floor((sourceSize.x/sourceSize.y-1.0)*768.0+.5),0.0,24.0);
+ vec2 sourceSize=vec2(textureSize(pulsestate,0));
+ float state=clamp(floor(sourceSize.x/sourceSize.y-1.0+.5),0.0,24.0);
  float flashStrength=state<.5 ? 0.0 : (mod(state-1.0,8.0)+1.0)/8.0;
  flashStrength*=flashStrength;
  float flashDirection=state<.5 ? 0.0 : floor((state-1.0)/8.0);

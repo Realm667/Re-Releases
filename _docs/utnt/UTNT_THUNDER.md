@@ -22,7 +22,7 @@ Der Donner läuft über einen eigenen gespeicherten Termin, unabhängig vom kurz
 
 ## Ressourcen und Prüfung
 
-25 Skyzustände teilen sechs Materialprogramme und sechs statische Würfelflächen. Die Textur-Seitenverhältnisse kodieren acht Blitzstufen an drei Himmelsrichtungen; alle Zustände benutzen dieselbe Animation. Software-Darstellung hat den dunklen statischen Himmel, Sektorblitze und Donner, aber keine animierte Materialwirkung.
+25 Skyzustände teilen sechs Materialprogramme und sechs statische Würfelflächen. Ein separater, ein Pixel hoher Materialstreifen kodiert über seine Breite die acht Blitzstufen an drei Himmelsrichtungen. Jede benannte Himmelsfläche verweist unmittelbar auf eines der sechs vorhandenen 768 × 768 Pixel großen Bilder. Dadurch entfällt beim ersten Blitz die Erzeugung und Übertragung der großen zusammengesetzten Würfelflächen; alle Zustände benutzen dieselbe Animation. Software-Darstellung hat den dunklen statischen Himmel, Sektorblitze und Donner, aber keine animierte Materialwirkung.
 
 `tools/build_thunder_sky.py` erzeugt Shader und Fallbacks, `tools/patch_thunder_map.py` arbeitet auf der ursprünglichen TNT02-Baseline. Die aktuelle Korrektur ändert an der bestehenden Map ausschließlich die 551 Lichtdefinitionen. Nodes und ACS-Bytecode bleiben bytegleich. Texturen/Prompts stehen in `tools/artwork/thunder`.
 

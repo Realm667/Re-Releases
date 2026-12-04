@@ -8,6 +8,8 @@ p.add_argument('--compare',type=pathlib.Path,help='Alternate AB/BA against this 
 p.add_argument('--maps',nargs='+',default=['TNT02','TNTLE','TNT04CN'])
 p.add_argument('--renderers',nargs='+',choices=['0','1'],default=['0','1'])
 p.add_argument('--repeats',type=int,default=2);p.add_argument('--gore',nargs='+',type=int,default=[0,1024]);p.add_argument('--prefix',default='combat');a=p.parse_args()
+output = codex_root(ROOT) / 'validation' / (a.prefix + '-profile-results.json')
+output.parent.mkdir(parents=True, exist_ok=True)
 results=[]
 for renderer in a.renderers:
  for mapname in a.maps:
@@ -27,6 +29,6 @@ for renderer in a.renderers:
      r.update(map=mapname,renderer=renderer,gore_limit=gore,repeat=repeat,version=version,package=str(package.resolve()))
      counts=re.search(r'UTNT_COMBAT_COUNTS actors=(\d+) visuals=(\d+) kills=(\d+)',out)
      if counts:r['counts']=dict(zip(('actors','visuals','kills'),map(int,counts.groups())))
-     results.append(r);(codex_root(ROOT)/'validation/'+a.prefix+'-profile-results.json').write_text(json.dumps(results,indent=2))
+     results.append(r);output.write_text(json.dumps(results,indent=2))
      if not r['ok']:raise SystemExit(1)
 raise SystemExit(0)
