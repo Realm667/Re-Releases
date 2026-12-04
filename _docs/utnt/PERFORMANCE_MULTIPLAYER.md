@@ -404,3 +404,40 @@ The first survey of the monitor room contained one 2.15 s frame. With the driver
 The archive audit checks every runtime file against the editable tree and the measured candidate. Packaging folds the texture-definition modules into the runtime table, adds model precaching to MAPINFO and writes the two build-identification entries. The campaign maps are byte-identical between the measured before and after packages.
 
 Campaign controls, raw frame arrays, wave and weather counters, paired ranges and commands are archived locally in `.codex/validation/runtime-20261203/` and `.codex/work/runtime-20261203/REPRODUCE.md`. The two Source variants use their continuous beam and the native ACS comet wind-up as separate visual cues. [Distance Blur](UTNT_DISTANCE_BLUR.md) · [TNT02 thunder](UTNT_THUNDER.md).
+
+## TNT04A bridge blood spray experiment (2026-12-04)
+
+In three frozen views of the native bridge wave, hiding all blood and gibs saved 3.03, 3.85 and 4.03 ms of median frame time on Vulkan at 960 × 540. Hiding smoke saved −0.32 to 0.92 ms, and hiding projectile trails saved −0.13 to 1.65 ms. Hiding just the secondary blood trail saved 0.51, 1.71 and 2.47 ms. Settled splats also cost 2.45 ms in the last view.
+
+The guarded experimental build allowed two overlapping emissions from the same distant blood drop to share a sprite with Vulkan selected and at least 1920 × 1080 pixels of output area. During dense spray, samples must be two tics apart, within 12 map units of each other and in the same sector. The source must be at least 384 units from the camera and within effect range. The first sprite grows by 18% and holds its current frame for two more tics. FX quality 2 and 3 allow merging. Lower detail and reduced effects retain their existing code. Collision, damage, blood impacts and floor splats follow the original paths.
+
+The unrestricted prototype reduced the mean number of live trail sprites from 407 to 275 and the peak from 789 to 545 in 70 samples of the wave. At 1080p on Vulkan its p95 improved by 3.5% across separate launches and by 3.9% across map restarts within one process. Results on OpenGL and at 540p were inconsistent. At 540p on Vulkan the prototype produced more frames over 50 ms in three series, including a reverse-order retest. The guarded experiment kept the original emission path for these configurations. In the guarded Vulkan 1080p comparison, the mean count fell from 397.8 to 307.8 and the peak from 747 to 558. TNTLE had zero live secondary trail sprites at all 70 observations.
+
+UZDoom 5.0.3, Ryzen 9 7950X, GeForce RTX 4080 (621.47), normal Reforged FX (3), uncapped, VSync off, seed 667. Four independent package pairs per setting, extended to eight at 1080p on Vulkan to cross both launch orders with both map orders. Each engine process ran both maps. The order of maps and packages alternated. Values are averages of per-run percentiles. Hitches count frames over 50 ms per minute of sampled time.
+
+| Scene | Renderer | Resolution | p95 before / after, ms | Change | Hitches/min before / after |
+|---|---|---|---:|---:|---:|
+| TNT04A bridge | OpenGL | 960 × 540 | 46.66 / 46.66 | -0.0% | 63.0 / 51.0 |
+| TNT04A bridge | OpenGL | 1920 × 1080 | 46.56 / 47.02 | +1.0% | 79.4 / 56.9 |
+| TNT04A bridge | Vulkan | 960 × 540 | 33.30 / 31.82 | -4.4% | 15.0 / 12.0 |
+| TNT04A bridge | Vulkan | 1920 × 1080 | 34.95 / 34.34 | -1.8% | 22.5 / 14.2 |
+| TNTLE combat | OpenGL | 960 × 540 | 38.92 / 39.07 | +0.4% | 26.3 / 17.5 |
+| TNTLE combat | OpenGL | 1920 × 1080 | 39.02 / 37.65 | -3.5% | 18.8 / 6.3 |
+| TNTLE combat | Vulkan | 960 × 540 | 22.42 / 23.27 | +3.8% | 0.0 / 0.0 |
+| TNTLE combat | Vulkan | 1920 × 1080 | 24.91 / 24.17 | -2.9% | 0.6 / 1.4 |
+
+The guarded trial remains an experimental package. Across eight independent Vulkan 1080p pairs on the bridge, p95 fell from 34.95 to 34.34 ms (1.8%) and frames over 50 ms fell from 22.48 to 14.23 per minute. In four additional pairs inside a warm renderer process the direction reversed. P95 rose from 30.41 to 36.37 ms, p99 from 42.17 to 58.34 ms and frames over 50 ms from 11.99 to 31.51 per minute. The 15% p95 target was missed. The production tree retains the original blood effect because the candidate did not reliably reduce whole-frame hitches. The eight Vulkan TNTLE pairs shifted p95 by 2.9% in the favorable direction despite zero observed secondary trail sprites in the control scene.
+
+The frame hitch and the cost of drawing blood were also tested independently. In a separate room with sound enabled, the slowest frame in the first second after the first 20-pellet hit took 7.42 ms on Vulkan at 540p and 9.78 ms on OpenGL at 1080p in the original build. The same target with blood disabled took 2.38 and 3.30 ms in the diagnostic build. On the bridge, the camera sweep still produced 106.9–122.2 ms Vulkan frames and 131.2–132.2 ms OpenGL frames with secondary ribbons suppressed and the tested blood and gib sprites hidden. The larger bridge hitch remains open.
+
+Full frame intervals, p99, hitch rates, ranges, same-tic images, save/load and two-peer checks are archived locally under `.codex/validation/bridge-fx-dec04/`. Reproduction commands are in `.codex/work/bridge-fx-dec04/REPRODUCE.md`.
+
+The existing bridge profiler can now save each rendered interval with its ending world tic. Use the same package and settings for the original sweep, a sweep shifted forward by 21 tics, and a fixed view. Each trace is written to the local validation directory.
+
+```powershell
+python -B tools/profile_bridge.py --renderer 1 --resolution 960x540 --repeats 1 --trace-frames --label bridge-original
+python -B tools/profile_bridge.py --renderer 1 --resolution 960x540 --repeats 1 --trace-frames --sweep-start 119 --label bridge-shifted
+python -B tools/profile_bridge.py --renderer 1 --resolution 960x540 --repeats 1 --trace-frames --sweep-start -1 --label bridge-fixed
+```
+
+With the normal sweep the longest frame around tic 140 took 104.9 ms on Vulkan and 102.1 ms on OpenGL. Moving the sweep forward also moved the spike (91.4 and 84.8 ms). Holding the view fixed yielded 38.3 and 44.5 ms in the original window. These are controlled single-route comparisons. They isolate the change in view as a trigger but do not distinguish texture uploads, shader work and scene traversal.
