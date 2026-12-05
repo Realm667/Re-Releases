@@ -16,7 +16,11 @@ Open this WAD in Ultimate Doom Builder with the current `tutnt.pk3` or the
 configuration. Reload resources after updating them. Enable model display in
 visual mode. The scenery is in the **UTNT/Cavern** Thing category (editor numbers
 25000–25101); the parallax sky camera is 25110 and the lava-fall light is 25111.
-Models are cosmetic, so moving them does not add collision or new platforms.
+The first two fissure frames and the north rock rib beside the lava fall have
+player collision. Their static collision columns follow the placed model's
+position, yaw and scale. The passable gaps in the rock use separate height
+intervals. Other scenery remains cosmetic. After editing one of these three
+meshes, run `python -B tools/bake_cavern_collision.py` to update its profile.
 
 | What to edit | Authoritative file under `tutnt/` |
 | --- | --- |

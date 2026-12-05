@@ -16,6 +16,58 @@ class UTNTCavernScenery : Actor
     }
     override void Tick() {}
 }
+
+class UTNTCavernPlayerClip : Actor
+{
+    Default
+    {
+        +SOLID +NOGRAVITY +NODAMAGETHRUST +NOTONAUTOMAP +DONTSPLASH
+        Radius 1; Height 1;
+    }
+    States { Spawn: TNT1 A -1; Stop; }
+    override bool CanCollideWith(Actor other, bool passive)
+    {
+        return other.player != null;
+    }
+}
+
+class UTNTCavernClippedRock : UTNTCavernScenery
+{
+    String ClipProfile;
+    property ClipProfile: ClipProfile;
+    Array<Actor> Clips;
+
+    void InstallClips()
+    {
+        if (Clips.Size() > 0) return;
+        int lump = Wads.CheckNumForFullName("cavern/" .. ClipProfile .. "-clip.txt");
+        if (lump < 0) return;
+        Array<String> rows;
+        Wads.ReadLump(lump).Split(rows, "\n", TOK_SKIPEMPTY);
+        for (int i = 0; i < rows.Size(); i++)
+        {
+            Array<String> values;
+            rows[i].Split(values, " ", TOK_SKIPEMPTY);
+            if (values.Size() != 5) continue;
+            Vector2 offset = RotateVector((values[0].ToDouble(), values[1].ToDouble()) * Scale.X, Angle);
+            double bottom = values[2].ToDouble();
+            let clip = Actor.Spawn("UTNTCavernPlayerClip", Pos + (offset.X, offset.Y, bottom * Scale.Y));
+            if (!clip) continue;
+            clip.A_SetSize(values[4].ToDouble() * Scale.X, (values[3].ToDouble() - bottom) * Scale.Y);
+            // Keep native blockmap collision, with no thinker ticks for static rock.
+            clip.ChangeStatNum(Thinker.STAT_INFO);
+            Clips.Push(clip);
+        }
+    }
+
+    override void OnDestroy()
+    {
+        for (int i = 0; i < Clips.Size(); i++)
+            if (Clips[i]) Clips[i].Destroy();
+        Super.OnDestroy();
+    }
+}
+
 #include "zscript/cavern-actors.zc"
 
 class UTNTCavernLight : Actor
@@ -257,6 +309,9 @@ class UTNTCavern : EventHandler
         if(RefreshPending && level.time>=6)
         {
             RefreshPending=false;
+            let rocks = ThinkerIterator.Create('UTNTCavernClippedRock');
+            UTNTCavernClippedRock rock;
+            while (rock = UTNTCavernClippedRock(rocks.Next())) rock.InstallClips();
             // Finish after OPEN/map setup and rebuild attached 3D-floor lists.
             for(int i=0;i<level.Sectors.Size();i++)
             {
