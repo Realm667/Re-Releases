@@ -1,6 +1,6 @@
 # UTNT Reforged — What's New
 
-**Updated: 4 December 2026.** Current implemented features and improvements; unfinished local work is listed separately. Technical details and validation are available through the links.
+**Updated: 5 December 2026.** Current implemented features and improvements; unfinished local work is listed separately. Technical details and validation are available through the links.
 
 ## Interface, accessibility and presentation
 
@@ -31,6 +31,7 @@
 
 ## Abilities and gameplay feel
 
+- **Flamethrower:** sustained fire keeps its orange color, with fading trails and a softer glow at the point of impact.
 - **Secondary weapon fire:** balanced pistol bursts, vertical Shotgun spread, defensive Flamethrower pressure blasts with refraction, piercing PyroCannon fireballs with afterburn and smoky explosions, single-barrel Super Shotgun, bouncing rocket-launcher grenades with a dedicated tumbling voxel, impact-responsive spin, muzzle smoke and a subtle smoke trail, heavy homing plasma and chained BFG shots that navigate nearby obstacles, with alternating single-barrel flashes, smoother heavy-plasma cadence, shared ammo, saved state, class-ability support, selective projectile glow, HUD mode badges and localized first-pickup hints. [Details](UTNT_SECONDARY_FIRE.md)
 
 - **HellWarrior:** varied shield duration and red blood. [Details](UTNT_TESTER_EFFECTS.md)

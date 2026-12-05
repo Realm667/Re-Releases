@@ -217,7 +217,8 @@ class UTNTEffectHalo : VisualThinker
                 opacity=0.7*(1-clamp(Source.frame/7.0,0,1));
                 z=0;
             }
-            if (Source is 'FTFire' || Source is 'DropFire') opacity*=0.45;
+            // Many Flamer halos coincide at the point of impact.
+            if (Source is 'FTFire' || Source is 'DropFire') opacity*=0.09;
         }
         double strength=clamp(CVar.GetCVar('UTNT_glowstrength',p).GetFloat(),0,1);
         double radius=clamp(CVar.GetCVar('UTNT_glowsize',p).GetFloat(),0.5,1.75);
