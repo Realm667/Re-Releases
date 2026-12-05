@@ -1381,16 +1381,15 @@ Actor FTFlameTrailBig : FTFlameTrail
 // Only the player Flamer layers these trails into a continuous stream.
 Actor UTNTFlamerTrail : FTFlameTrail
 {
-    RenderStyle Shaded
-    StencilColor "ff c5 66"
-    Alpha 0.62
+    RenderStyle Translucent
+    Translation "0:255=%[0.04,0.008,0]:[1.65,0.85,0.24]"
+    Alpha 0.72
     States
     {
     End:
         "####" AB 2 Bright
-        "####" CD 3 Bright { SetShade("ff b3 46"); A_ScaleVelocity(0.92); }
-        "####" EFGH 3 Bright { SetShade("ff 8c 22"); A_ScaleVelocity(0.92); }
-        "####" IJKLMNO 2 Bright { SetShade("ed 61 18"); A_ScaleVelocity(0.9); A_FadeOut(0.045); }
+        "####" CDEFGH 3 Bright A_ScaleVelocity(0.92)
+        "####" IJKLMNO 2 Bright { A_ScaleVelocity(0.9); A_FadeOut(0.045); }
         "####" PQRS 1 Bright { A_ScaleVelocity(0.87); A_FadeOut(0.065); }
         Stop
     }
