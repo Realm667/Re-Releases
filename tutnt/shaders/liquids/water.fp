@@ -146,6 +146,11 @@ void SetupMaterial(inout Material mat)
     vec3 tangent=abs(n.y)>0.85?vec3(1,0,0):normalize(vec3(n.z,0,-n.x));
     vec3 bitangent=abs(n.y)>0.85?vec3(0,0,1):normalize(cross(n,tangent));
     vec2 world=LiqWorldPosition(n,tangent,bitangent);
+#if LIQUID_KIND == 2
+    // Carry the mapped horizontal distance around bent blood walls.
+    // The projected world tangent changes abruptly at each linedef joint.
+    if(abs(n.y)<0.1)world=vec2(vTexCoord.x*64.0,pixelpos.y);
+#endif
     // Plane UVs are (world X, -world Y)/64. Recover map panning in
     // world units, undoing texture rotation/scale so flow is not amplified.
     // Apply after horizon reconstruction; never scale this by LIQUID_TIME.
