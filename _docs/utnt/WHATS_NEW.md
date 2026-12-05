@@ -4,6 +4,7 @@
 
 ## Interface, accessibility and presentation
 
+- Scripted music continues through player resurrection. TNTLE opens with a softer music mix.
 - **Cinematic title intro:** music-timed illustration dissolves and slow camera travel behind a glowing fortress border, subtle embers, a staged logo and sequential, evenly spaced localized project, author and engine credits near the bottom, a zoom-only finale with its beam aligned to the logo ampersand, ultrawide coverage, a localized “Forged in Fire” map title and clean menu transitions; reduced effects preserve a still composition. [Details](UTNT_TITLEMAP.md)
 
 - **Sharper interface fonts:** Classic BIGFONT and Retro SMALLFONT at double resolution, with consistent letter proportions and matching localized glyphs while preserving original colors, text sizes and layouts. [Details](UTNT_HIRES_FONTS.md)
