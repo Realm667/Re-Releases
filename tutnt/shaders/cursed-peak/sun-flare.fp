@@ -52,22 +52,35 @@ vec3 SnowHash(vec2 p)
  vec3 q=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));
  q+=dot(q,q.yxz+33.33);return fract((q.xxy+q.yzz)*q.zyx);
 }
+float SnowField(vec2 uv,float columns,float aa,float storm,float layer,float seed)
+{
+ vec2 cell=floor(uv);cell.x=mod(cell.x,columns);cell.y=mod(cell.y,mix(900.0,600.0,layer));
+ vec3 rnd=SnowHash(cell+layer*127.0+seed);
+ vec2 d=fract(uv)-(.2+.6*rnd.xy);
+ d.x+=d.y*.25;
+ float radius=mix(.055,.11,rnd.z);
+ float flake=1.0-smoothstep(radius-aa,radius+aa,length(d*vec2(1.0,.72)));
+ return flake*step(rnd.z,.13+storm*.23)*mix(.40,.26,layer);
+}
+
 float FarSnow(vec3 ray,float seconds,vec2 wind,float storm,float layer)
 {
  float az=atan(-ray.z,-ray.x),lat=asin(ray.y);
  float columns=mix(220.0,360.0,layer),scale=columns/6.283185307;
- vec2 uv=vec2(az*scale,lat*scale);
- // Project the shared world wind onto the sky's horizontal tangent.
- uv.x-=dot(wind,vec2(-sin(az),cos(az)))*scale*mix(1.0,.6,layer);
- uv.y+=seconds*mix(.18,.12,layer);
- vec2 cell=floor(uv);cell.x=mod(cell.x,columns);cell.y=mod(cell.y,mix(900.0,600.0,layer));
- vec3 rnd=SnowHash(cell+layer*127.0);
- vec2 d=fract(uv)-(.2+.6*rnd.xy);
- d.x+=d.y*.25;
- // Ray derivatives remain continuous across the atan longitude seam.
- float radius=mix(.055,.11,rnd.z),aa=max(length(fwidth(ray))*scale*.45,.012);
- float flake=1.0-smoothstep(radius-aa,radius+aa,length(d*vec2(1.0,.72)));
- return flake*step(rnd.z,.13+storm*.23)*mix(.40,.26,layer);
+ vec2 uv=vec2(az*scale,lat*scale+seconds*mix(.18,.12,layer));
+ // Derivatives of the ray stay continuous at the panorama seam.
+ float aa=max(length(fwidth(ray))*scale*.45,.012);
+ vec2 tangent=vec2(-sin(az),cos(az));
+ float weightX=smoothstep(.35,.65,tangent.x*tangent.x);
+ vec2 drift=wind*scale*mix(1.0,.6,layer);
+ // Translate each field rigidly. Multiplying accumulated wind by the
+ // varying tangent inside the UVs folds longitude and mirrors flakes.
+ float snow=0.0;
+ if(weightX>0.0)
+  snow+=weightX*SnowField(uv-vec2(sign(tangent.x)*drift.x,0.0),columns,aa,storm,layer,0.0);
+ if(weightX<1.0)
+  snow+=(1.0-weightX)*SnowField(uv-vec2(sign(tangent.y)*drift.y,0.0),columns,aa,storm,layer,53.0);
+ return snow;
 }
 
 float VisibleSun(vec3 ray)

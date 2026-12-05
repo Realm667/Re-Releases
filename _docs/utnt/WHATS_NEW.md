@@ -88,7 +88,7 @@
 
 - **TNT01:** animated blood-red storm, fixed mountain ridges and red haze; original gameplay geometry restored. The weapon pickup at (2048, 2240) grants the Flamer. [Sky](UTNT_STORM.md), [Terrain restoration](UTNT_TNT01_LANDSCAPE.md)
 - **TNT02:** dark thunderclouds, distant mountains, coordinated outdoor lighting and distance-dependent lightning/thunder with fewer first-flash stalls. [Details](UTNT_THUNDER.md)
-- **Cursed Peak (TNT03A1/TNT03A2):** shared winter panorama, moving clouds, southern sunset, day/night transitions and snowfall-responsive haze. [Details](UTNT_CURSED_SKY.md)
+- **Cursed Peak (TNT03A1/TNT03A2):** shared winter panorama, moving clouds, southern sunset, day/night transitions, snowfall-responsive haze and distant flakes that retain their shape in sustained wind. [Details](UTNT_CURSED_SKY.md)
 - **TNT03B/TNT04A:** layered volcanic caldera, glowing valleys, ash clouds and rotating storm eye; distant burning comets in TNT04A. [Caldera](UTNT_CALDERA.md), [Comets](UTNT_WAR_SKY.md)
 - **TNT04B:** ash-dark outer sky with layered basalt mountains, embers and comets; a separate animated inferno around the floating islands, with towering fire, distant cliffs, a magma abyss, transparent island undersides, rising cinders and flickering firelight with a consistent warm ambient tint throughout the fire-sky exterior. [Ash sky](UTNT_ASH_SKY.md), [Inferno](UTNT_INFERNO_SKY.md)
 - **TNT04CN:** beam-aligned cloud opening, orbiting floating rocks, depth parallax and distant comets. [Details](UTNT_RIFT_SKY.md)

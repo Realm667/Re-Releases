@@ -62,7 +62,9 @@ Cloud layers rotate once per 1000 and 625 seconds, while mountains stay fixed.
 All six cube faces use the same world direction, projection, keyed mountain
 sampling and cloud coordinates. Explicit bilinear filtering also works when
 ordinary game textures use nearest filtering. A planar zenith blend avoids a
-polar pinch; wrap blending closes the panorama seam.
+polar pinch; wrap blending closes the panorama seam. Distant snow uses rigid
+wind offsets and blends independently seeded fields between cardinal views.
+This keeps flakes from stretching into mirrored pairs as wind accumulates.
 
 OpenGL and Vulkan render continuous daylight and moving cloud layers. The
 software renderer uses three precomputed day/dusk/night skies, with discrete
