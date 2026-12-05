@@ -4521,7 +4521,8 @@ ACTOR HellFire2 : HellFire
 	+NOCLIP
 	+RANDOMIZE
 	Scale 1.5
-	RENDERSTYLE ADD
+	RenderStyle Translucent
+	Translation "0:255=%[0.04,0.008,0]:[1.65,0.85,0.24]"
 	ALPHA 0.67
 	Speed 0
 	States
@@ -4529,27 +4530,27 @@ ACTOR HellFire2 : HellFire
 	Spawn:
 		TNT1 A 8
 		FRTF A 3 Bright LIGHT("HellFire") A_Explode(3,32)
-		TNT1 A 0 A_SpawnItemEx("FTFlameTrail2",CRandom[utntlegacyfx](-15,15),CRandom[utntlegacyfx](-15,15),CRandom[utntlegacyfx](0,10),0,0,CFRandom[utntlegacyfx](0.5,2),0,32,90)
+		TNT1 A 0 A_SpawnItemEx("UTNTFlamerTrail2",CRandom[utntlegacyfx](-15,15),CRandom[utntlegacyfx](-15,15),CRandom[utntlegacyfx](0,10),0,0,CFRandom[utntlegacyfx](0.5,2),0,32,90)
 		FRTF B 3 Bright LIGHT("HellFire_2") A_Explode(3,32)
-		TNT1 A 0 A_SpawnItemEx("FTFlameTrail2",CRandom[utntlegacyfx](-15,15),CRandom[utntlegacyfx](-15,15),CRandom[utntlegacyfx](0,10),0,0,CFRandom[utntlegacyfx](0.5,2),0,32,90)
+		TNT1 A 0 A_SpawnItemEx("UTNTFlamerTrail2",CRandom[utntlegacyfx](-15,15),CRandom[utntlegacyfx](-15,15),CRandom[utntlegacyfx](0,10),0,0,CFRandom[utntlegacyfx](0.5,2),0,32,90)
 		FRTF C 3 Bright LIGHT("HellFire_3") A_Explode(3,32)
-		TNT1 A 0 A_SpawnItemEx("FTFlameTrail2",CRandom[utntlegacyfx](-15,15),CRandom[utntlegacyfx](-15,15),CRandom[utntlegacyfx](0,10),0,0,CFRandom[utntlegacyfx](0.5,2),0,32,90)
+		TNT1 A 0 A_SpawnItemEx("UTNTFlamerTrail2",CRandom[utntlegacyfx](-15,15),CRandom[utntlegacyfx](-15,15),CRandom[utntlegacyfx](0,10),0,0,CFRandom[utntlegacyfx](0.5,2),0,32,90)
 		FRTF C 0 A_Jump(191,4)
 		FRTF C 0 A_SpawnItemEx("HellFire2",0,24)
 		FRTF C 0 A_SpawnItemEx("HellFire2")
 		FRTF C 0 A_SpawnItemEx("HellFire2",0,-24)
-		FRTF D 3 Bright LIGHT("HellFire_4") A_SpawnItemEx("FTFlameTrail2",CRandom[utntlegacyfx](-15,15),CRandom[utntlegacyfx](-15,15),CRandom[utntlegacyfx](0,10),0,0,CFRandom[utntlegacyfx](0.5,2),0,32,90)
-		FRTF E 3 Bright LIGHT("HellFire_5") A_SpawnItemEx("FTFlameTrail2",CRandom[utntlegacyfx](-15,15),CRandom[utntlegacyfx](-15,15),CRandom[utntlegacyfx](0,10),0,0,CFRandom[utntlegacyfx](0.5,2),0,32,90)
-		FRTF F 3 Bright LIGHT("HellFire_6") A_SpawnItemEx("FTFlameTrail2",CRandom[utntlegacyfx](-15,15),CRandom[utntlegacyfx](-15,15),CRandom[utntlegacyfx](0,10),0,0,CFRandom[utntlegacyfx](0.5,2),0,32,90)
-		FRTF G 3 Bright LIGHT("HellFire_7") A_SpawnItemEx("FTFlameTrail2",CRandom[utntlegacyfx](-15,15),CRandom[utntlegacyfx](-15,15),CRandom[utntlegacyfx](0,10),0,0,CFRandom[utntlegacyfx](0.5,2),0,32,90)
-		FRTF H 3 Bright LIGHT("HellFire_8") A_SpawnItemEx("FTFlameTrail2",CRandom[utntlegacyfx](-15,15),CRandom[utntlegacyfx](-15,15),CRandom[utntlegacyfx](0,10),0,0,CFRandom[utntlegacyfx](0.5,2),0,32,90)
-		FRTF I 3 Bright LIGHT("HellFire_9") A_SpawnItemEx("FTFlameTrail2",CRandom[utntlegacyfx](-15,15),CRandom[utntlegacyfx](-15,15),CRandom[utntlegacyfx](0,10),0,0,CFRandom[utntlegacyfx](0.5,2),0,32,90)
-		FRTF J 3 Bright LIGHT("HellFire_10") A_SpawnItemEx("FTFlameTrail2",CRandom[utntlegacyfx](-15,15),CRandom[utntlegacyfx](-15,15),CRandom[utntlegacyfx](0,10),0,0,CFRandom[utntlegacyfx](0.5,2),0,32,90)
-		FRTF K 3 Bright LIGHT("HellFire_11") A_SpawnItemEx("FTFlameTrail2",CRandom[utntlegacyfx](-15,15),CRandom[utntlegacyfx](-15,15),CRandom[utntlegacyfx](0,10),0,0,CFRandom[utntlegacyfx](0.5,2),0,32,90)
-		FRTF L 3 Bright LIGHT("HellFire_12") A_SpawnItemEx("FTFlameTrail2",CRandom[utntlegacyfx](-15,15),CRandom[utntlegacyfx](-15,15),CRandom[utntlegacyfx](0,10),0,0,CFRandom[utntlegacyfx](0.5,2),0,32,90)
-		FRTF M 3 Bright LIGHT("HellFire_13") A_SpawnItemEx("FTFlameTrail2",CRandom[utntlegacyfx](-15,15),CRandom[utntlegacyfx](-15,15),CRandom[utntlegacyfx](0,10),0,0,CFRandom[utntlegacyfx](0.5,2),0,32,90)
-		FRTF N 3 Bright LIGHT("HellFire_14") A_SpawnItemEx("FTFlameTrail2",CRandom[utntlegacyfx](-15,15),CRandom[utntlegacyfx](-15,15),CRandom[utntlegacyfx](0,10),0,0,CFRandom[utntlegacyfx](0.5,2),0,32,90)
-		FRTF O 3 Bright LIGHT("HellFire_15") A_SpawnItemEx("FTFlameTrail2",CRandom[utntlegacyfx](-15,15),CRandom[utntlegacyfx](-15,15),CRandom[utntlegacyfx](0,10),0,0,CFRandom[utntlegacyfx](0.5,2),0,32,90)
+		FRTF D 3 Bright LIGHT("HellFire_4") A_SpawnItemEx("UTNTFlamerTrail2",CRandom[utntlegacyfx](-15,15),CRandom[utntlegacyfx](-15,15),CRandom[utntlegacyfx](0,10),0,0,CFRandom[utntlegacyfx](0.5,2),0,32,90)
+		FRTF E 3 Bright LIGHT("HellFire_5") A_SpawnItemEx("UTNTFlamerTrail2",CRandom[utntlegacyfx](-15,15),CRandom[utntlegacyfx](-15,15),CRandom[utntlegacyfx](0,10),0,0,CFRandom[utntlegacyfx](0.5,2),0,32,90)
+		FRTF F 3 Bright LIGHT("HellFire_6") A_SpawnItemEx("UTNTFlamerTrail2",CRandom[utntlegacyfx](-15,15),CRandom[utntlegacyfx](-15,15),CRandom[utntlegacyfx](0,10),0,0,CFRandom[utntlegacyfx](0.5,2),0,32,90)
+		FRTF G 3 Bright LIGHT("HellFire_7") A_SpawnItemEx("UTNTFlamerTrail2",CRandom[utntlegacyfx](-15,15),CRandom[utntlegacyfx](-15,15),CRandom[utntlegacyfx](0,10),0,0,CFRandom[utntlegacyfx](0.5,2),0,32,90)
+		FRTF H 3 Bright LIGHT("HellFire_8") A_SpawnItemEx("UTNTFlamerTrail2",CRandom[utntlegacyfx](-15,15),CRandom[utntlegacyfx](-15,15),CRandom[utntlegacyfx](0,10),0,0,CFRandom[utntlegacyfx](0.5,2),0,32,90)
+		FRTF I 3 Bright LIGHT("HellFire_9") A_SpawnItemEx("UTNTFlamerTrail2",CRandom[utntlegacyfx](-15,15),CRandom[utntlegacyfx](-15,15),CRandom[utntlegacyfx](0,10),0,0,CFRandom[utntlegacyfx](0.5,2),0,32,90)
+		FRTF J 3 Bright LIGHT("HellFire_10") A_SpawnItemEx("UTNTFlamerTrail2",CRandom[utntlegacyfx](-15,15),CRandom[utntlegacyfx](-15,15),CRandom[utntlegacyfx](0,10),0,0,CFRandom[utntlegacyfx](0.5,2),0,32,90)
+		FRTF K 3 Bright LIGHT("HellFire_11") A_SpawnItemEx("UTNTFlamerTrail2",CRandom[utntlegacyfx](-15,15),CRandom[utntlegacyfx](-15,15),CRandom[utntlegacyfx](0,10),0,0,CFRandom[utntlegacyfx](0.5,2),0,32,90)
+		FRTF L 3 Bright LIGHT("HellFire_12") A_SpawnItemEx("UTNTFlamerTrail2",CRandom[utntlegacyfx](-15,15),CRandom[utntlegacyfx](-15,15),CRandom[utntlegacyfx](0,10),0,0,CFRandom[utntlegacyfx](0.5,2),0,32,90)
+		FRTF M 3 Bright LIGHT("HellFire_13") A_SpawnItemEx("UTNTFlamerTrail2",CRandom[utntlegacyfx](-15,15),CRandom[utntlegacyfx](-15,15),CRandom[utntlegacyfx](0,10),0,0,CFRandom[utntlegacyfx](0.5,2),0,32,90)
+		FRTF N 3 Bright LIGHT("HellFire_14") A_SpawnItemEx("UTNTFlamerTrail2",CRandom[utntlegacyfx](-15,15),CRandom[utntlegacyfx](-15,15),CRandom[utntlegacyfx](0,10),0,0,CFRandom[utntlegacyfx](0.5,2),0,32,90)
+		FRTF O 3 Bright LIGHT("HellFire_15") A_SpawnItemEx("UTNTFlamerTrail2",CRandom[utntlegacyfx](-15,15),CRandom[utntlegacyfx](-15,15),CRandom[utntlegacyfx](0,10),0,0,CFRandom[utntlegacyfx](0.5,2),0,32,90)
 		Stop
 	}
 }
