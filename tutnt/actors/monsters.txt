@@ -1510,14 +1510,15 @@ ACTOR FlameBreathource
 	Radius 16
 	Height 1
 	Speed 15
-	RenderStyle ADD
+	RenderStyle Translucent
+	Alpha 0.75
 	Scale 0.5
 	Projectile
 	Damage 2
 	+RIPPER
 	+NODAMAGETHRUST
 	SeeSound "duke/flame2"
-	Translation "0:255=%[0,0,0]:[1.5,0.7,0.0]"
+	Translation "0:255=%[0.04,0.008,0]:[1.65,0.85,0.24]"
 	States
 	{
 	Spawn:
@@ -1612,10 +1613,10 @@ ACTOR FlameBreathource
 
 Actor FlameBreathourceTrail
 {
-	Translation "0:255=%[0,0,0]:[1.5,0.7,0.0]"
+	Translation "0:255=%[0.04,0.008,0]:[1.65,0.85,0.24]"
 	var int user_count;
 	+NOINTERACTION
-	RenderStyle Add
+	RenderStyle Translucent
 	Alpha 0.25
 	States
 	{
@@ -1638,7 +1639,9 @@ Actor FlameBreathourceTrail
 Actor FlameBreathourceTrailExtra
 {
 	+NOINTERACTION
-	RenderStyle Add
+	RenderStyle Translucent
+	Alpha 0.48
+	Translation "0:255=%[0.04,0.008,0]:[1.65,0.85,0.24]"
 	States
 	{
 	Spawn:

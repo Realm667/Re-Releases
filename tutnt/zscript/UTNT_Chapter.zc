@@ -23,7 +23,7 @@ class UTNTTransitionDefinition : Object
 
 class UTNTChapterState : Object
 {
-    int Episode, Destination, StartTime, Phase;
+    int Episode, Destination, StartTime, Phase, LostEndingStart;
     UTNTTransitionDefinition Definition;
     int Pages[MAXPLAYERS], PageTimes[MAXPLAYERS], LastInput[MAXPLAYERS];
     bool Revealed[MAXPLAYERS], VoicePlayed;
@@ -141,6 +141,7 @@ class UTNTChapterState : Object
                 return;
             }
             Phase=Episode>=8 ? 2 : 1;
+            if(Episode==10) LostEndingStart=level.time;
             ACS_Execute(Phase==2 ? 250 : 255,0);
         }
     }
@@ -275,9 +276,34 @@ class UTNTChapterUI ui
         UTNTExplorationUI.Frame(x,y,w/Unit,h/Unit,Unit,alpha*0.96,false);
     }
 
+    static void DrawLostEnding(double age)
+    {
+        int w=Screen.GetWidth(), h=Screen.GetHeight();
+        // Keep the entire height on common displays and reserve some travel on ultrawide.
+        double halfWidth=ceil(max(h*4.0/3.0,w*0.60));
+        double imageHeight=halfWidth*0.75;
+        double top=(h-imageHeight)*0.5;
+        double pan=clamp((age-10*TICRATE)/(640.0*2.0),0,1);
+        double seam=round(w-halfWidth+pan*(2*halfWidth-w));
+        double alpha=clamp(age/(2*TICRATE),0,1);
+        Picture("hires/graphics/interms/PFUB2.png",seam-halfWidth,top,halfWidth,imageHeight,alpha);
+        Picture("hires/graphics/interms/PFUB1.png",seam,top,halfWidth,imageHeight,alpha);
+        double fade=clamp((age-51*TICRATE)/(5*TICRATE),0,1);
+        if(fade>0) Screen.Dim(0,fade,0,0,w,h);
+    }
+
     void Draw(UTNTChapterState chapter,double frac)
     {
-        if(chapter.Phase>=2) return; // Authored finale ACS owns its original panoramas.
+        if(chapter.Phase>=2)
+        {
+            if(chapter.Episode==10 && chapter.Phase==2)
+            {
+                int start=chapter.LostEndingStart;
+                if(!start) start=chapter.LastInput[UTNTChapterState.Leader()];
+                DrawLostEnding(level.time-start+frac);
+            }
+            return;
+        }
         Prepare(chapter);
         double age=level.time-chapter.StartTime+frac;
         double alpha=chapter.Intro ? clamp(age/35,0,1)

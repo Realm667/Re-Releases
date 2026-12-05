@@ -41,4 +41,4 @@ no missing or repeated columns and no gap or seam adjustment.
 Local evidence: D:/Codex/ReReleases/UTNT Reforged/.codex/validation/pfub-ending.json and
 D:/Codex/ReReleases/UTNT Reforged/.codex/validation/pfub-launcher-refinement.json.
 
-No gameplay, ending timing or scroll code is changed.
+The TNTLE ending uses the viewport width to anchor the opening shot to the right edge of PFUB1 and the closing shot to the left edge of PFUB2. Both halves share one pixel-aligned seam. On ultrawide displays the view crops vertically to retain horizontal travel. The pan starts at 10 seconds and the final five-second fade starts at 51 seconds.
