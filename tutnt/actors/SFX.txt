@@ -2337,6 +2337,17 @@ Actor UTNT_BlueTorch : UTNTLegacyBlueFireBase Replaces BlueTorch
 	}
 }
 
+Actor UTNTHallBlueTorch : UTNT_BlueTorch 25112
+{
+	States
+	{
+	Spawn:
+		TNT1 A 0 NODELAY
+		TRCH A 1 LIGHT("UTNTFireBlueHallBody") A_UTNTAmbientFire(2,0)
+		Wait
+	}
+}
+
 Actor UTNT_GreenTorch : UTNTLegacyGreenFireBase Replaces GreenTorch
 {
 	+ALLOWCLIENTSPAWN
