@@ -12,23 +12,26 @@ class UTNTSourceBase : Actor
  {
   let it=level.CreateLineIdIterator(99);int n;
   while((n=it.Next())>=0)ShieldLines.Push(n);
+  // A restored arena can already have an animated beam material on its sides.
+  Map<String,int> beamKindsByName;
+  String original[6]={"T4_BM1","T4_BM2","T4_BM2B","BEAM","BBEMBRD","BBEMBRDH"};
+  int originals=level.MapName~=="TNT04C" ? 6 : 3;
+  for(int kind=0;kind<originals;kind++)beamKindsByName.Insert(original[kind],kind+1);
+  for(int kind=0;kind<6;kind++)
+   for(int stateIndex=0;stateIndex<29;stateIndex++)
+    beamKindsByName.Insert(String.Format("USB%d%d",kind,stateIndex),kind+1);
+
   for(int i=0;i<level.sides.Size();i++)
   {
-   let s=level.sides[i];let t=s.GetTexture(Side.mid);int kind=-1;
-   if(t==TexMan.CheckForTexture("T4_BM1"))kind=0;
-   if(t==TexMan.CheckForTexture("T4_BM2"))kind=1;
-   if(t==TexMan.CheckForTexture("T4_BM2B"))kind=2;
-   // TNT04C also has an independently scaled miniature skybox carrier.
-   if(level.MapName~=="TNT04C")
+   let texture=level.sides[i].GetTexture(Side.mid);
+   if(!texture.IsValid())continue;
+   String material=TexMan.GetName(texture);
+   int kind=beamKindsByName.GetIfExists(material)-1;
+   if(kind>=0 && texture==TexMan.CheckForTexture(material))
    {
-    if(t==TexMan.CheckForTexture("BEAM"))kind=3;
-    if(t==TexMan.CheckForTexture("BBEMBRD"))kind=4;
-    if(t==TexMan.CheckForTexture("BBEMBRDH"))kind=5;
+    BeamSides.Push(i);
+    BeamKinds.Push(kind);
    }
-   // Saved maps already carry these material names.
-   for(int j=0;j<6;j++)for(int k=0;k<29;k++)
-    if(t==TexMan.CheckForTexture(String.Format("USB%d%d",j,k)))kind=j;
-   if(kind>=0){BeamSides.Push(i);BeamKinds.Push(kind);}
   }
   for(int i=0;i<ShieldLines.Size();i++)
   {

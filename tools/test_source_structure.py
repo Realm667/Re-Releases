@@ -32,11 +32,26 @@ def main():
    assert data==current[name],(mapname,name);checks.append(mapname+': '+name.decode()+' byte-identical')
   def without_hit(data):
    return normalize(data).replace(b'\n\tScriptCall("UTNTSourceSystem","ShieldHit",PlayerNumber());',b'')
-  assert without_hit(current[b'SCRIPTS'])==without_hit(baseline[b'SCRIPTS'])
-  checks.append(mapname+': guardian spawning, specials and seven-second damage window preserved')
- for path in ['tutnt/sprites/sfx/SOURA0.png']+[f'tutnt/patches/RUNE{i}.lmp' for i in range(1,10)]:
+  # The only other authorized map-script difference is the occupied-spot retry.
+  # Compare the complete block, including each map's original Guardian special.
+  special=b'80' if mapname=='tnt04cn' else b'226'
+  death_special=b'Thing_SetSpecial(667, '+special+b', 122, 0, 0);'
+  spawn=b'SpawnSpotFacing("SourceGuardians",r,667)'
+  fog=b'SpawnSpot("TeleportFog",r);'
+  original=spawn+b';\n\t'+fog+b'\n\t'+death_special
+  fixed=(b'if ('+spawn+b')\n\t{\n\t\t'+fog+b'\n\t\t'+death_special+
+         b'\n\t}\n\telse\n\t{\n\t\t// Occupied spawn points must let the world advance before retrying.\n\t\tDelay(1);\n\t}')
+  current_script=without_hit(current[b'SCRIPTS'])
+  assert current_script.count(fixed)==1
+  assert current_script==without_hit(baseline[b'SCRIPTS']).replace(original,fixed)
+  checks.append(mapname+': occupied Guardian spawn waits one tic; success preserves the original special and damage window')
+ runes=subprocess.check_output(['git','-C',str(ROOT),'ls-tree','-r','--name-only',a.baseline_ref,'--','tutnt/patches']).decode().splitlines()
+ runes=sorted(path for path in runes if re.fullmatch(r'tutnt/patches/RUNE[0-9]+\.lmp',path))
+ current_runes=sorted(path.relative_to(ROOT).as_posix() for path in (ROOT/'tutnt/patches').glob('RUNE[0-9]*.lmp'))
+ assert runes and current_runes==runes
+ for path in ['tutnt/sprites/sfx/SOURA0.png']+runes:
   assert (ROOT/path).read_bytes()==old(path),path
- checks.append('Original sigil and all nine rune patches byte-identical')
+ checks.append(f'Original sigil and all {len(runes)} baseline rune patches byte-identical')
  result={'ok':True,'baseline':a.baseline_ref,'map_snapshots':str(a.baseline_maps) if a.baseline_maps else None,'checks':checks}
  if a.output:a.output.parent.mkdir(parents=True,exist_ok=True);a.output.write_text(json.dumps(result,indent=2)+'\n')
  print(json.dumps(result,indent=2))

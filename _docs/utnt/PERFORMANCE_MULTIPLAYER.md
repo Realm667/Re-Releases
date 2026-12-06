@@ -441,3 +441,24 @@ python -B tools/profile_bridge.py --renderer 1 --resolution 960x540 --repeats 1 
 ```
 
 With the normal sweep the longest frame around tic 140 took 104.9 ms on Vulkan and 102.1 ms on OpenGL. Moving the sweep forward also moved the spike (91.4 and 84.8 ms). Holding the view fixed yielded 38.3 and 44.5 ms in the original window. These are controlled single-route comparisons. They isolate the change in view as a trigger but do not distinguish texture uploads, shader work and scene traversal.
+
+## TNT04CN terrain and Source stalls, 6 December 2026
+
+The rift has 3,523 decorative edge models. The existing effect-distance setting now controls the 3,378 terrain trims with a render radius of at most 256 units. UZDoom tests distance from the active render viewpoint, including portal views. The default range is 2,048 units. All 88 skyline pieces and 57 longer terrain spans keep their original draw range. The change only affects the small models' visibility.
+
+Both Source arenas now build the lookup for original and animated beam materials once during setup. In TNT04CN the scan identified the same 80 beam sides among 16,731 sidedefs. Instrumented Vulkan timings for this function ranged from 807 to 1,139 ms before and 0.21 to 0.32 ms after.
+
+A separate stall can occur when all three Guardian spawn spots are occupied. Script 134 used to restart immediately after a failed spawn and create teleport fog on each attempt. In a controlled TNT04CN test, a probe yielded on the thirteenth attempt in each of eight successive blocked tics. The production scripts now yield for one tic on failure and create fog only on success. Both arenas replenished three Guardians when the blockers were removed.
+
+### Frame times
+
+UZDoom 5.0.3, RTX 4080, Ryzen 9 7950X, 1280 × 720, uncapped, VSync off, fixed seed 667. Four positions were sampled for four seconds each while panning through 50 degrees. The last position also started the Source encounter and fire attack. Intervals include the jump into each view. Vulkan values are the medians of three per-run statistics for each version, in baseline/candidate, candidate/baseline, baseline/candidate order. The frame-time comparison isolates the terrain and beam-lookup changes. The blocked-spawn case was tested separately.
+
+| TNT04CN view | Vulkan median, ms before → after | Vulkan p95, ms before → after | OpenGL median, ms before → after (one pair) |
+| --- | ---: | ---: | ---: |
+| Player start | 34.02 → 26.40 | 46.06 → 34.80 | 44.89 → 30.65 |
+| Upper rock shelf | 22.10 → 17.60 | 28.59 → 24.47 | 34.34 → 24.46 |
+| Lower lava island | 31.21 → 24.25 | 40.32 → 30.59 | 43.49 → 30.44 |
+| Source fire attack | 10.80 → 10.22 | 18.65 → 17.85 | 13.74 → 11.62 |
+
+One candidate Vulkan run recorded a 2.54 s interval on entering the boss view. The other two recorded maxima of 140 and 150 ms there. In two additional runs with the camera move and attack separated by two seconds, the largest intervals were 23.6 ms on entry and 129.7–134.0 ms during the attack. The cause of the 2.54 s outlier remains open. OpenGL boss p95 was 19.99 → 20.65 ms in its single pair. The route covers selected views and one attack. Raw frame intervals and the per-run summary are in the local `.codex/validation/tnt04cn-perf-dec06/` directory.
