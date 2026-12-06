@@ -149,6 +149,12 @@ ACTOR UTNTFist : Fist replaces Fist
 {
 	States
 	{
+	Deselect:
+		PUNG A 1 A_Lower(15)
+		Loop
+	Select:
+		PUNG A 1 A_Raise(15)
+		Loop
 	Fire:
 		PKFS LBCD 1
 		PKFS E 2 A_Punch
@@ -163,6 +169,12 @@ ACTOR UTNTChainsaw : Chainsaw replaces Chainsaw
 {
 	States
 	{
+	Deselect:
+		SAWG C 1 A_Lower(15)
+		Loop
+	Select:
+		SAWG C 1 A_Raise(15)
+		Loop
 	Ready:
 		SAWG CCDDEEFF 1 A_WeaponReady
 		Loop
@@ -191,10 +203,10 @@ ACTOR UTNTPistol : UTNTPistolBase replaces Pistol
 		PKPI A 1 A_WeaponReady
 		Loop
 	Deselect:
-		PKPI A 1 A_Lower
+		PKPI A 1 A_Lower(15)
 		Loop
 	Select:
-		PKPI A 1 A_Raise
+		PKPI A 1 A_Raise(15)
 		Loop
 	Fire:
 		PKPI A 3
@@ -281,6 +293,12 @@ ACTOR UTNTShotgun : Shotgun replaces Shotgun
 	Decal BulletChip
 	States
 	{
+	Deselect:
+		SHTG A 1 A_Lower(15)
+		Loop
+	Select:
+		SHTG A 1 A_Raise(15)
+		Loop
 	Fire:
 		SHTG A 3
 		SHTG A 0 A_GunFlash
@@ -339,11 +357,11 @@ ACTOR UTNTSuperShotgun : UTNTSSGBase replaces SuperShotgun
 		SHT2 A 1 A_WeaponReady
 		Loop
 	Deselect:
-		SHT2 A 1 A_Lower
+		SHT2 A 1 A_Lower(15)
 		Loop
 	Select:
 		TNT1 A 0 A_UTNTSSGReloadCheck
-		SHT2 A 1 A_Raise
+		SHT2 A 1 A_Raise(15)
 		Loop
 	Fire:
 		TNT1 A 0 A_UTNTSSGPrimary
@@ -432,12 +450,21 @@ ACTOR ShotgunCasing : PistolCasing
 	}
 }
 
-ACTOR UTNTChaingun : Chaingun replaces Chaingun
+ACTOR UTNTChaingun : UTNTChaingunBase replaces Chaingun
 {
+	Weapon.AmmoType2 "Clip"
+	Weapon.AmmoUse2 1
+	Weapon.AmmoGive2 0
 	attacksound "weapons/chngun"
 	Decal BulletChip
 	States
 	{
+	Deselect:
+		CHGG A 1 A_Lower(15)
+		Loop
+	Select:
+		CHGG A 1 A_Raise(15)
+		Loop
 	Fire:
 		CHGG A 0 A_GunFlash
 		TNT1 A 0 A_SetBlend("FF A3 00",0.025,4)
@@ -459,10 +486,21 @@ ACTOR UTNTChaingun : Chaingun replaces Chaingun
 		PKCG C 1 A_SetPitch(pitch+0.175, SPF_INTERPOLATE)
 		PKCG D 1
 		PKCG B 0 A_ReFire
+	SpinDown:
 		PKCG A 1 A_PlaySound("weapons/cgunspindown",5,0.6)
 		CHGG A 1 A_Weaponready
 		PKCG BBCCCDDD 1 A_Weaponready
 		Goto Ready
+	AltFire:
+		CHGG A 0 A_GunFlash("Flash")
+		TNT1 A 0 A_SetBlend("FF A3 00",0.025,4)
+		CHGG A 0 A_SpawnItemEx("PisCaseSpawn",20,6,20)
+		PKCG A 0 A_FireCustomMissile("DBTSmokeSpawner",0,0,0,4)
+		CHGG A 0 A_FireBullets(8,8,1,5,"NewPuff")
+		PKCG A 1 A_SetPitch(pitch-0.175, SPF_INTERPOLATE)
+		PKCG C 1 A_UTNTChaingunRecover
+		PKCG B 0 A_ReFire
+		Goto SpinDown
 	Flash:
 		TNT1 A 0 A_Jump(128,4)
 		PKCF A 1 Bright A_Light1
@@ -494,10 +532,10 @@ ACTOR UTNTMinigun : Weapon 20039
 		MNGG A 1 A_WeaponReady
 		Loop
 	Deselect:
-		MNGG A 1 A_Lower
+		MNGG A 1 A_Lower(15)
 		Loop
 	Select:
-		MNGG A 1 A_Raise
+		MNGG A 1 A_Raise(15)
 		Loop
 	Fire:
 		MNGG A 0 A_GunFlash
@@ -534,6 +572,12 @@ ACTOR UTNTRocketLauncher : UTNTRocketLauncherBase replaces RocketLauncher
     Weapon.AmmoGive2 0
 	States
 	{
+	Deselect:
+		MISG A 1 A_Lower(15)
+		Loop
+	Select:
+		MISG A 1 A_Raise(15)
+		Loop
 	Fire:
 		MISG A 2
 		MISG A 4 A_GunFlash
@@ -766,6 +810,12 @@ ACTOR UTNTPlasmaRifle : UTNTPlasmaRifleBase replaces PlasmaRifle
     Weapon.AmmoGive2 0
    	States
    	{
+	Deselect:
+		PLSG A 1 A_Lower(15)
+		Loop
+	Select:
+		PLSG A 1 A_Raise(15)
+		Loop
 	Fire:
 		TNT1 A 0 A_SetBlend("3B7CD3",0.03,2)
 		TNT1 A 0 A_SetPitch(pitch-0.175, SPF_INTERPOLATE)
@@ -903,6 +953,12 @@ Actor UTNTBFG9000 : BFG9000 replaces BFG9000
     Weapon.AmmoGive2 0
 	States
 	{
+	Deselect:
+		BFGG A 1 A_Lower(15)
+		Loop
+	Select:
+		BFGG A 1 A_Raise(15)
+		Loop
 	Fire:
 		BFGG A 0 A_PlaySound("weapons/BFGcharge",5)
 		BFGG A 0 A_BFGSound
@@ -1220,10 +1276,10 @@ ACTOR UTNTFlamer : UTNTFlamerBase 20105
 		FLMG BCD 3 A_WeaponReady
 		Loop
 	Deselect:
-		FLMG A 1 A_Lower
+		FLMG A 1 A_Lower(15)
 		Loop
 	Select:
-		FLMG A 1 A_Raise
+		FLMG A 1 A_Raise(15)
 		Loop
 	Fire:
 		FLMG E 0 A_GunFlash
@@ -1524,10 +1580,10 @@ ACTOR UTNTPyroCannon : Weapon 20107
 		PYRG A 1 A_WeaponReady
 		Loop
 	Deselect:
-		PYRG A 1 A_Lower
+		PYRG A 1 A_Lower(15)
 		Loop
 	Select:
-		PYRG A 1 A_Raise
+		PYRG A 1 A_Raise(15)
 		Loop
 	Fire:
 		PYRG A 5

@@ -43,6 +43,8 @@ class UTNTLavaLip : Actor
         double drop=min(a-Low.floorplane.ZatPoint(EdgeA),b-Low.floorplane.ZatPoint(EdgeB));
         String floorNow=TexMan.GetName(High.GetTexture(Sector.floor));
         String fallNow=TexMan.GetName(FallSide.GetTexture(Side.bottom));
+        // The rift fade only affects the lower curtain, below the rounded lip.
+        if(fallNow~=="UVOIDLAV")fallNow="LAVA";
         int floorIndex=(floorNow~=="QLAVA")?0:(floorNow~=="QLAVA2")?1:(floorNow~=="QLAVASB")?2:-1;
         int fallIndex=(fallNow~=="LAVA")?0:(fallNow~=="LAVAHR")?1:-1;
         bInvisible=floorIndex<0 || fallIndex<0 || drop<LipRadius*12 || abs((b-a)-InitialSlope)>0.01;

@@ -3992,7 +3992,8 @@ actor SoulHarvesterBall
 	Damage 2
 	+SEEKERMISSILE
 	PROJECTILE
-	Renderstyle ADD
+	RenderStyle Translucent
+	Alpha 1.0
 	SeeSound "harvester/scream"
 	DeathSound "imp/shotx"
 	Decal DoomImpScorch
@@ -4027,7 +4028,7 @@ actor SoulBallTrail : UTNTLegacyCosmetic
 	Radius 1
 	Height 1
 	PROJECTILE
-	RENDERSTYLE ADD
+	RenderStyle Translucent
 	ALPHA 0.5
 	+NOCLIP
 	States
@@ -4045,7 +4046,8 @@ Actor SoulBallParticle : UTNTLegacyCosmetic
 
 	+NOINTERACTION
 	Scale 0.4
-	RenderStyle Add
+	RenderStyle Translucent
+	Alpha 0.60
 	States
 	{
 	Spawn:
@@ -4071,6 +4073,7 @@ actor SoulHarvesterGhost : SoulBallTrail
 {
     +CLIENTSIDE +NOBLOCKMAP +THRUACTORS +DONTSPLASH -SOLID
 
+	RenderStyle Add
 	ALPHA 0.7
 	SeeSound "harvester/ghost"
 	States

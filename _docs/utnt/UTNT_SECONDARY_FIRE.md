@@ -1,11 +1,12 @@
 # UTNT secondary fire
 
-Eight weapons gain alternate attacks through the engine's existing **Secondary Fire** (`+altattack`) control. Existing bindings are preserved. Fist, Chainsaw, Chaingun and Minigun retain their primary attack only. Both modes share the existing ammunition pool; the HUD continues to show that pool once.
+Nine weapons gain alternate attacks through the engine's existing **Secondary Fire** (`+altattack`) control. Existing bindings are preserved. Fist, Chainsaw and Minigun retain their primary attack only. Both modes share the existing ammunition pool; the HUD continues to show that pool once.
 
 | Weapon | Secondary behavior | Cost |
 | --- | --- | --- |
 | Pistol | Three rapid bullets followed by recovery; sustained cadence equals primary, including Overdrive. Partial bursts use remaining ammo. | One bullet per shot |
 | Shotgun | Seven pellets with the original horizontal spread rotated into the vertical axis; unchanged damage and pump timing. | One shell |
+| Chaingun | Three shots per eight weapon tics, with twice the horizontal and vertical spread during sustained fire. | One bullet per shot |
 | Flamethrower | Forward pressure cone pushes ordinary hostile monsters and redirects small hostile monster missiles, with a short world-projected refraction shader and local dust ring. | Eight gas |
 | PyroCannon | Slow orb passes through actors, damages and ignites nearby visible enemies, and explodes against level geometry. | Forty-eight gas |
 | Super Shotgun | Ten pellets from one barrel. The second barrel remains available after releasing fire, changing weapons, saving or loading. Firing primary with one barrel remaining fires that barrel; both empty barrels then use the existing reload animation. | One shell per barrel |
@@ -59,7 +60,7 @@ The Super Shotgun fires exactly ten hitscan pellets per single barrel, compared 
 
 Selective combat glow now explicitly includes the green BFG chain and amber Pyro orb. Heavy plasma already inherits the blue PlasmaBall profile. The unlit metal grenade and air-pressure anchor deliberately have no luminous halo; grenade explosions retain the existing rocket-explosion glow. Existing quality, glow and reduced-effects controls still apply.
 
-A compact bronze **I / II** badge appears directly above the face/status bar. Primary-only weapons show I; the eight alternate-fire weapons show both. The firing mode brightens during its firing sequence. It follows HUD scaling and hides with the HUD, automap, cutscenes and menus.
+A compact bronze **I / II** badge appears directly above the face/status bar. Primary-only weapons show I; the nine alternate-fire weapons show both. The firing mode brightens during its firing sequence. It follows HUD scaling and hides with the HUD, automap, cutscenes and menus.
 
 On the first successful physical pickup of each alternate-fire weapon, the existing pickup card additionally shows the configured Secondary Fire key and one short description for five seconds. An unbound key is identified as such. The text is localized in English, German, Spanish and French. A synchronized, saved per-player campaign ledger prevents repeat tutorials after another pickup, death, save/load or map travel; a disconnected player slot is cleared. Starting equipment and scripted grants do not create pickup cards. Existing pickup-feedback settings remain authoritative.
 

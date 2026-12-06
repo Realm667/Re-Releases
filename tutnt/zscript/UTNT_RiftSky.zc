@@ -15,7 +15,22 @@ class UTNTRiftSkyHandler : EventHandler
     a.Destroy();
   }
   TextureID sky=TexMan.CheckForTexture("URFSKY");
-  level.ChangeSky(sky,sky);Initialized=true;
+  level.ChangeSky(sky,sky);
+  // Sector 0 is the sky-floored abyss surrounding the lava islands in TNT04CN.
+  let lava=TexMan.CheckForTexture("LAVA",TexMan.Type_Wall);
+  let curtain=TexMan.CheckForTexture("UVOIDLAV",TexMan.Type_Wall);
+  let abyss=level.Sectors[0];
+  for(int i=0;i<abyss.lines.Size();i++)
+  {
+   let edge=abyss.lines[i];
+   for(int face=0;face<2;face++)
+   {
+    let wall=edge.sidedef[face];
+    if(wall && wall.sector==abyss && wall.GetTexture(Side.bottom)==lava)
+     wall.SetTexture(Side.bottom,curtain);
+   }
+  }
+  Initialized=true;
  }
  void ApplyAlternate()
  {

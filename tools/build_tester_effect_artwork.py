@@ -10,8 +10,13 @@ ROOT=Path(__file__).resolve().parents[1]
 def generate(root=ROOT,check=False,iwad=Path('G:/Entwicklung/DoomDev/DOOM2.WAD')):
  ROOT=Path(root)
  art=Artwork(ROOT,iwad); outputs={}
- for name in ('FIRELAVA','FIRELAV2','FIRELAV3','FIREWALL','FIREWALA','FIREWALB'):
+ for name in ('FIRELAVA','FIRELAV2','FIRELAV3','FIREWALL','FIREWALA','FIREWALB','FIREMAG1','FIREMAG2','FIREMAG3'):
   outputs[ROOT/f'tutnt/materials/fire-surfaces/{name.lower()}.png']=png(art.image(name))
+ # The three original emissive masks share UVs. Sample them in one lookup.
+ masks=[Image.open(ROOT/f'tutnt/materials/brightmaps/reference/texture-firemag{i}.png').convert('L') for i in (1,2,3)]
+ packed=Image.merge('RGB',masks)
+ packed.info.clear()
+ outputs[ROOT/'tutnt/materials/fire-surfaces/firemag-masks.png']=png(packed)
  sheet=Image.open(ROOT/'tools/artwork/tester-effects/poison-spores-source.png').convert('RGBA')
  assert sheet.size==(1536,1024)
  for i in range(8):

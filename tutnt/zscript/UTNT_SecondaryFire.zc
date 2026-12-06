@@ -35,6 +35,16 @@ class UTNTSSGBase : SuperShotgun
     action void A_UTNTSSGReloaded() { UTNTSSGBase(invoker).SpentBarrels=0; }
 }
 
+class UTNTChaingunBase : Chaingun
+{
+    action void A_UTNTChaingunRecover()
+    {
+        A_SetPitch(pitch + 0.175, SPF_INTERPOLATE);
+        // Three shots in eight weapon tics. The first frame always takes one tic.
+        player.GetPSprite(PSprite.WEAPON).tics = player.refire % 3 == 2 ? 1 : 2;
+    }
+}
+
 class UTNTRocketLauncherBase : RocketLauncher
 {
     action void A_UTNTGrenade()
@@ -528,12 +538,13 @@ class UTNTSecondaryInfo : Object
         if(type=='UTNTBFG9000')return 6;
         if(type=='UTNTFlamer')return 7;
         if(type=='UTNTPyroCannon')return 8;
+        if(type=='UTNTChaingun')return 9;
         return 0;
     }
     static String HintKey(int mode)
     {
-        String keys[]={"PISTOL","SHOTGUN","SSG","GRENADE","PLASMA","BFG","FLAMER","PYRO"};
-        return mode>=1 && mode<=8?"UTNT_ALT_"..keys[mode-1]:"";
+        String keys[]={"PISTOL","SHOTGUN","SSG","GRENADE","PLASMA","BFG","FLAMER","PYRO","CHAINGUN"};
+        return mode>=1 && mode<=9?"UTNT_ALT_"..keys[mode-1]:"";
     }
 }
 
@@ -550,7 +561,7 @@ class UTNTSecondaryHints : Thinker
     }
     static bool Claim(int playerNumber,int mode)
     {
-        if(playerNumber<0 || playerNumber>=MAXPLAYERS || mode<1 || mode>8)return false;
+        if(playerNumber<0 || playerNumber>=MAXPLAYERS || mode<1 || mode>9)return false;
         let h=Get();int bit=1<<(mode-1);
         if(h.Seen[playerNumber]&bit)return false;
         h.Seen[playerNumber]|=bit;return true;

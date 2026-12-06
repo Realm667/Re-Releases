@@ -169,9 +169,9 @@ class SecondaryRefinementTest : SecondaryTestHandler
                 Check(UTNTEffectGlow.Profile(a)==expected[i],"energy projectiles get matching selective glow, metal and air stay neutral");a.Destroy();
             }
             let chain=Actor.Spawn('UTNTBFGChain',(600,600,100));Check(abs(chain.Speed-32*.67)<.001,"BFG chain is 33 percent slower");chain.Destroy();
-            Name weapons[]={'UTNTPistol','UTNTShotgun','UTNTSuperShotgun','UTNTRocketLauncher','UTNTPlasmaRifle','UTNTBFG9000','UTNTFlamer','UTNTPyroCannon'};
-            bool all=true;for(int i=0;i<8;i++)if(UTNTSecondaryInfo.Index(weapons[i])==0)all=false;
-            Check(all && UTNTSecondaryInfo.Index('UTNTChaingun')==0,"HUD distinguishes all eight alternate weapons from primary-only weapons");
+            Name weapons[]={'UTNTPistol','UTNTShotgun','UTNTSuperShotgun','UTNTRocketLauncher','UTNTPlasmaRifle','UTNTBFG9000','UTNTFlamer','UTNTPyroCannon','UTNTChaingun'};
+            bool all=true;for(int i=0;i<9;i++)if(UTNTSecondaryInfo.Index(weapons[i])==0)all=false;
+            Check(all && UTNTSecondaryInfo.Index('UTNTMinigun')==0,"HUD distinguishes all nine alternate weapons from primary-only weapons");
         }
         if(e.Name=="refpickup")
         {

@@ -6,6 +6,7 @@ class UTNTLocalHeatSource : Object play
  clearscope bool Valid()
  {
   String current=Kind==2?TexMan.GetName(level.Sectors[Part].GetTexture(Sector.ceiling)):Kind==0?TexMan.GetName(Sec.GetTexture(Sector.floor)):TexMan.GetName(level.Sides[Index].GetTexture(Part));
+  if(current~=="UVOIDLAV")current="LAVA";
   if(!(current~==Texture))return false;
   if(Kind!=2)return true;
   for(int i=0;i<Sec.Get3DFloorCount();i++)

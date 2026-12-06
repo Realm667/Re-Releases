@@ -49,6 +49,12 @@ void SetupMaterial(inout Material mat)
     vec3 color=mix(bed,sheet,cover)+source*0.35;
     color*=1.0-veil*0.25;
     color*=min(1.0,0.98/max(0.001,FallPeak(color)));
+#ifdef RIFT_VOID_FALL
+    // At this rift the lava surface is at 0 and the unlit void floor at -352.
+    // Neighbouring ribbons cool at different heights as they fall.
+    float height=world.y+(fold-.5)*68.0+(ribbon-.5)*24.0;
+    color*=smoothstep(-320.0,-52.0,height);
+#endif
     mat.Base=vec4(color,getTexel(ua).a);
     mat.Normal=normal;
     mat.Bright=vec4(vec3(clamp(0.25+filled*0.75+undertow*0.20-veil*0.15,0.0,1.0)),1.0);
