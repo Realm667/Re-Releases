@@ -1510,15 +1510,15 @@ ACTOR FlameBreathource
 	Radius 16
 	Height 1
 	Speed 15
-	RenderStyle Translucent
-	Alpha 0.75
+	RenderStyle Add
+	Alpha 0.32
 	Scale 0.5
 	Projectile
 	Damage 2
 	+RIPPER
 	+NODAMAGETHRUST
 	SeeSound "duke/flame2"
-	Translation "0:255=%[0.04,0.008,0]:[1.65,0.85,0.24]"
+	Translation "0:255=%[0,0,0]:[1.30,0.50,0.07]"
 	States
 	{
 	Spawn:
@@ -1613,11 +1613,11 @@ ACTOR FlameBreathource
 
 Actor FlameBreathourceTrail
 {
-	Translation "0:255=%[0.04,0.008,0]:[1.65,0.85,0.24]"
+	Translation "0:255=%[0,0,0]:[1.30,0.50,0.07]"
 	var int user_count;
 	+NOINTERACTION
-	RenderStyle Translucent
-	Alpha 0.25
+	RenderStyle Add
+	Alpha 0.075
 	States
 	{
 	Spawn:
@@ -1631,7 +1631,7 @@ Actor FlameBreathourceTrail
 		X123 A 0 A_SetUserVar("user_count",user_count+1)
 		X123 A 0 A_JumpIf(user_count>=random(1,3),"FireLoopOut")
 	FireLoopOut:
-		X123 ABCDEFGHIJKLMNOPQRSTUVWX 1 bright A_FadeOut(0.02)
+		X123 ABCDEFGHIJKLMNOPQRSTUVWX 1 bright A_FadeOut(0.006)
 		Loop
 	}
 }
@@ -1639,13 +1639,13 @@ Actor FlameBreathourceTrail
 Actor FlameBreathourceTrailExtra
 {
 	+NOINTERACTION
-	RenderStyle Translucent
-	Alpha 0.48
-	Translation "0:255=%[0.04,0.008,0]:[1.65,0.85,0.24]"
+	RenderStyle Add
+	Alpha 0.096
+	Translation "0:255=%[0,0,0]:[1.30,0.50,0.07]"
 	States
 	{
 	Spawn:
-		X026 ABCDEFGHIJKLMNOPQRST 1 Bright A_FadeOut(0.04)
+		X026 ABCDEFGHIJKLMNOPQRST 1 Bright A_FadeOut(0.008)
 		Stop
 	}
 }
@@ -3992,8 +3992,8 @@ actor SoulHarvesterBall
 	Damage 2
 	+SEEKERMISSILE
 	PROJECTILE
-	RenderStyle Translucent
-	Alpha 1.0
+	RenderStyle Add
+	Alpha 0.42
 	SeeSound "harvester/scream"
 	DeathSound "imp/shotx"
 	Decal DoomImpScorch
@@ -4008,16 +4008,16 @@ actor SoulHarvesterBall
 	Death:
 		TNT1 AAAAAAAAAAA 0 A_SpawnItemEx("SoulBallParticle",0,0,0,CFRandom[utntlegacyfx](0.4,2),0,CFRandom[utntlegacyfx](2,-2),CRandom[utntlegacyfx](0,359),32,32)
 		TNT1 A 0 A_SetScale(0.5)
-		SHBA CC 2 Bright LIGHT("SoulHarvesterBallX_1") A_FadeOut(0.06)
-		SHBA DD 2 Bright LIGHT("SoulHarvesterBallX_2") A_FadeOut(0.06)
-		SHBA EE 2 Bright LIGHT("SoulHarvesterBallX_3") A_FadeOut(0.06)
-		SHBA FF 2 Bright LIGHT("SoulHarvesterBallX_4") A_FadeOut(0.06)
-		SHBA GG 2 Bright LIGHT("SoulHarvesterBallX_5") A_FadeOut(0.06)
-		SHBA HH 2 Bright LIGHT("SoulHarvesterBallX_6") A_FadeOut(0.06)
-		SHBA II 2 Bright LIGHT("SoulHarvesterBallX_7") A_FadeOut(0.06)
-		SHBA JJ 2 Bright LIGHT("SoulHarvesterBallX_8") A_FadeOut(0.06)
-		SHBA KK 2 Bright LIGHT("SoulHarvesterBallX_9") A_FadeOut(0.06)
-		SHBA LL 2 Bright LIGHT("SoulHarvesterBallX_10") A_FadeOut(0.06)
+		SHBA CC 2 Bright LIGHT("SoulHarvesterBallX_1") A_FadeOut(0.025)
+		SHBA DD 2 Bright LIGHT("SoulHarvesterBallX_2") A_FadeOut(0.025)
+		SHBA EE 2 Bright LIGHT("SoulHarvesterBallX_3") A_FadeOut(0.025)
+		SHBA FF 2 Bright LIGHT("SoulHarvesterBallX_4") A_FadeOut(0.025)
+		SHBA GG 2 Bright LIGHT("SoulHarvesterBallX_5") A_FadeOut(0.025)
+		SHBA HH 2 Bright LIGHT("SoulHarvesterBallX_6") A_FadeOut(0.025)
+		SHBA II 2 Bright LIGHT("SoulHarvesterBallX_7") A_FadeOut(0.025)
+		SHBA JJ 2 Bright LIGHT("SoulHarvesterBallX_8") A_FadeOut(0.025)
+		SHBA KK 2 Bright LIGHT("SoulHarvesterBallX_9") A_FadeOut(0.025)
+		SHBA LL 2 Bright LIGHT("SoulHarvesterBallX_10") A_FadeOut(0.025)
 		Stop
 	}
 }
@@ -4028,14 +4028,14 @@ actor SoulBallTrail : UTNTLegacyCosmetic
 	Radius 1
 	Height 1
 	PROJECTILE
-	RenderStyle Translucent
-	ALPHA 0.5
+	RenderStyle Add
+	ALPHA 0.05
 	+NOCLIP
 	States
 	{
 	Spawn:
 		SBTR H 2 A_UTNTLocalSpawn("SoulBallParticle",CRandom[utntlegacyfx](5,-5),CRandom[utntlegacyfx](5,-5),CRandom[utntlegacyfx](5,-5),0,0,CFRandom[utntlegacyfx](0,1),0,0,160)
-		SBTR ABCDEFG 3 Bright A_FadeOut(0.05)
+		SBTR ABCDEFG 3 Bright A_FadeOut(0.005)
 		Stop
 	}
 }
@@ -4046,24 +4046,24 @@ Actor SoulBallParticle : UTNTLegacyCosmetic
 
 	+NOINTERACTION
 	Scale 0.4
-	RenderStyle Translucent
-	Alpha 0.60
+	RenderStyle Add
+	Alpha 0.06
 	States
 	{
 	Spawn:
-		SBTR A 3 Bright A_FadeOut(0.07)
+		SBTR A 3 Bright A_FadeOut(0.007)
 		TNT1 A 0 A_ScaleVelocity(0.8)
-		SBTR B 3 Bright A_FadeOut(0.07)
+		SBTR B 3 Bright A_FadeOut(0.007)
 		TNT1 A 0 A_ScaleVelocity(0.8)
-		SBTR C 3 Bright A_FadeOut(0.07)
+		SBTR C 3 Bright A_FadeOut(0.007)
 		TNT1 A 0 A_ScaleVelocity(0.8)
-		SBTR D 3 Bright A_FadeOut(0.07)
+		SBTR D 3 Bright A_FadeOut(0.007)
 		TNT1 A 0 A_ScaleVelocity(0.8)
-		SBTR E 3 Bright A_FadeOut(0.07)
+		SBTR E 3 Bright A_FadeOut(0.007)
 		TNT1 A 0 A_ScaleVelocity(0.8)
-		SBTR F 3 Bright A_FadeOut(0.07)
+		SBTR F 3 Bright A_FadeOut(0.007)
 		TNT1 A 0 A_ScaleVelocity(0.8)
-		SBTR G 3 Bright A_FadeOut(0.07)
+		SBTR G 3 Bright A_FadeOut(0.007)
 		TNT1 A 0 A_ScaleVelocity(0.8)
 		Stop
 	}
@@ -4527,9 +4527,9 @@ ACTOR HellFire2 : HellFire
 	+NOCLIP
 	+RANDOMIZE
 	Scale 1.5
-	RenderStyle Translucent
-	Translation "0:255=%[0.04,0.008,0]:[1.65,0.85,0.24]"
-	ALPHA 0.67
+	RenderStyle Add
+	Translation "0:255=%[0,0,0]:[1.30,0.50,0.07]"
+	ALPHA 0.27
 	Speed 0
 	States
 	{

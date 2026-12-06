@@ -219,6 +219,8 @@ class UTNTEffectHalo : VisualThinker
             }
             // Many Flamer halos coincide at the point of impact.
             if (Source is 'FTFire' || Source is 'DropFire') opacity*=0.09;
+            // Hell's Fury fires three homing skulls together.
+            else if (Source is 'SoulHarvesterBall') opacity*=0.22;
         }
         double strength=clamp(CVar.GetCVar('UTNT_glowstrength',p).GetFloat(),0,1);
         double radius=clamp(CVar.GetCVar('UTNT_glowsize',p).GetFloat(),0.5,1.75);
