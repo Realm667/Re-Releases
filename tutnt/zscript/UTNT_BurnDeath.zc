@@ -3,6 +3,7 @@ class UTNTBurnDeath : Behavior
 {
     TranslationID Original;
     int Age;
+    bool OpaqueTintApplied;
     override void Initialize() { Original=Owner.Translation; }
     static bool FromWeapon(Actor inflictor)
     {
@@ -23,7 +24,8 @@ class UTNTBurnDeath : Behavior
                 double luma=c.R*.299+c.G*.587+c.B*.114;
                 double hot=luma>55 && luma<170 && i%7<2?ember*.25:0;
                 double ash=luma*.38;
-                tint.colors[i]=Color(int(c.R*(1-burn)+(ash*1.06+hot*150)*burn),
+                // Index zero is the sprite mask. All painted pixels must stay opaque.
+                tint.colors[i]=Color(i==0 ? 0 : 255,int(c.R*(1-burn)+(ash*1.06+hot*150)*burn),
                     int(c.G*(1-burn)+(ash+hot*65)*burn),int(c.B*(1-burn)+ash*.94*burn));
             }
             h.BurnTints.Push(tint.AddTranslation());
@@ -33,13 +35,14 @@ class UTNTBurnDeath : Behavior
     override void Tick()
     {
         if(Owner.Health>0) { Restore();Owner.RemoveBehavior('UTNTBurnDeath');return; }
-        if(Age>=211)return; // Settled corpses retain only the cheap resurrection guard.
-        Age++;
+        if(Age>=211 && OpaqueTintApplied)return; // Settled corpses retain only the cheap resurrection guard.
+        Age=min(211,Age+1);
         let h=UTNTWorldHandler(EventHandler.Find('UTNTWorldHandler'));
         if(!h)return;
         BuildPalette(h);
         int frame=Age<70?min(16,Age*16/70):16+min(16,(Age-70)*16/140);
         Owner.Translation=h.BurnTints[frame];
+        OpaqueTintApplied=true;
         if(Age>210 || Age%7!=0 || !UTNTIndustrialFX.At(Owner.Pos))return;
         double fade=1-Age/210.;
         double radius=min(24.,Owner.Radius*.6);

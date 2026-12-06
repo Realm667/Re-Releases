@@ -1,6 +1,6 @@
 # UTNT Reforged — What's New
 
-**Updated: 5 December 2026.** Current implemented features and improvements; unfinished local work is listed separately. Technical details and validation are available through the links.
+**Updated: 6 December 2026.** Current implemented features and improvements; unfinished local work is listed separately. Technical details and validation are available through the links.
 
 ## Interface, accessibility and presentation
 
@@ -10,7 +10,7 @@
 - **Sharper interface fonts:** Classic BIGFONT and Retro SMALLFONT at double resolution, with consistent letter proportions and matching localized glyphs while preserving original colors, text sizes and layouts. [Details](UTNT_HIRES_FONTS.md)
 - **Basalt fortress borders:** the selected stone-and-bronze frame with amber runes replaces both border variants, preserving their transparent opening and brighter alternate presentation. [Details](UTNT_BORDER_ARTWORK.md)
 - **Cyberdemon ambush ending:** a continuous cliff panorama shows the Marine with a smoking plasma rifle and fallen aliens, with the Cyberdemon and incoming rocket in the left half; both characters follow the original sprite designs. The TNTLE ending fills the viewport through the entire pan, including both endpoints on widescreen displays. [Details](UTNT_PFUB_ENDING.md)
-- **Ending panorama:** a fractured planet and starfield form one continuous image across both scrolling halves. [Details](UTNT_END_PANORAMA.md)
+- **Ending panorama:** both TNT04C endings pan across the remastered planet and starfield, filling both edges of the screen throughout the shot. [Details](UTNT_END_PANORAMA.md)
 - **Borderless title artwork:** five refreshed title and Source illustrations follow the approved original-faithful style, preserving their scenes with detailed materials and no decorative side frames. [Details](UTNT_TITLE_ARTWORK.md)
 - **Scene brightness:** separate local shadow, midtone and highlight controls with instant preview, an extended adjustment range and stronger default shadow/midtone lift, preserving authored map lighting and HUD colors. [Details](UTNT_TONAL_FILTER.md)
 - **Status bar and HUD:** customizable statistics, remaining counts, time, complete ammo/weapon displays, smooth health/armor values, translucent and floating layouts, matching screen borders and ability cards in the fullscreen HUD. [Details](UTNT_STATUSBAR.md), [Refinements](UTNT_TESTER_FEEDBACK.md)
@@ -32,17 +32,17 @@
 
 ## Abilities and gameplay feel
 
-- **Flamethrower:** sustained fire preserves the detail in the original flame sprites, with orange trails that fade and a softer glow at the point of impact. The Afrit's fire wave and the Alien Queen's sweeping breath also retain their orange flame detail where sprites overlap.
+- **Flamethrower:** sustained fire preserves the detail in the original flame sprites, with moving orange light, orange trails that fade and a softer glow at the point of impact. The Afrit's fire wave and the Alien Queen's sweeping breath also retain their orange flame detail where sprites overlap. The Afrit's ground fire and the Portal Guard's flame attack light nearby surfaces.
 - **Weapon switching:** all twelve weapons holster and draw at 15 units per tic, up from six.
 - **Secondary weapon fire:** rapid Chaingun fire with 50% higher sustained cadence and double spread, balanced pistol bursts, vertical Shotgun spread, defensive Flamethrower pressure blasts with refraction, piercing PyroCannon fireballs with afterburn and smoky explosions, single-barrel Super Shotgun, bouncing rocket-launcher grenades with a dedicated tumbling voxel, impact-responsive spin, muzzle smoke and a subtle smoke trail, heavy homing plasma and chained BFG shots that navigate nearby obstacles, with alternating single-barrel flashes, smoother heavy-plasma cadence, shared ammo, saved state, class-ability support, selective projectile glow, HUD mode badges and localized first-pickup hints. [Details](UTNT_SECONDARY_FIRE.md)
 
 - **Soul Harvester and Hell's Fury:** overlapping homing skulls, trails and impact particles retain their gold shading.
 - **Terror:** a warm orange flicker lights nearby surfaces and fades with the death animation.
 - **HellWarrior:** varied shield duration and red blood. [Details](UTNT_TESTER_EFFECTS.md)
-- **TNT03B spider brood:** surviving little spiders die with the last large spider, including late hatchlings. [Details](UTNT_TESTER_EFFECTS.md)
+- **TNT03B spider brood:** little spiders deal half their former bite damage and die with the last large spider, including late hatchlings. [Details](UTNT_TESTER_EFFECTS.md)
 
 - **Movement tilt:** smooth, adjustable sideways camera inclination with fixed HUD and comfort controls; reduced effects disable it. [Details](UTNT_RELEASE_EFFECTS.md)
-- **Alternate enemy deaths:** reference animations for nine enemy families and their stealth variants, preserving combat behavior, resurrection and boss completion; Flamer/Pyrocannon kills gradually char with fading amber cinders. [Fire deaths](UTNT_TESTER_EFFECTS.md) [Details](UTNT_RELEASE_EFFECTS.md)
+- **Alternate enemy deaths:** reference animations for nine enemy families and their stealth variants, preserving combat behavior, resurrection and boss completion; Flamer/Pyrocannon kills retain visible death animations and gradually char with fading amber cinders. [Fire deaths](UTNT_TESTER_EFFECTS.md) [Details](UTNT_RELEASE_EFFECTS.md)
 - **Six class abilities:** Commando — Overdrive (firing speed) and Bollwerk (protection); Marine — Rage (damage) and Regeneration (healing); Scout — Weak Spot (critical hits) and Cloak (invisibility). [Details](UTNT_ABILITIES.md)
 - **Ability feedback:** remappable controls, duration/cooldown cards, distinct screen effects and activation/expiry sounds. [Details](UTNT_ABILITIES.md)
 - **Smoother recoil:** camera recoil reduced by 75% and interpolated, including BFG charging. [Details](UTNT_RECOIL.md)
@@ -112,7 +112,7 @@
 
 - **Editor loading:** bounded generated terrain-class files eliminate long UDB parsing stalls while preserving model definitions; internal surface/terrain material aliases stay out of texture browsing, and generated texture tables restore modular material previews when loading the source folder. [Details](DEFINITION_LAYOUT.md)
 
-- **The Source in both endings:** shared runic shield, opening seal, exposed heart, impact/Guardian feedback and attack cues; a broad orange-gold plasma helix with flowing hot currents, shared by both arenas and their skybox beams, and a synchronized black-hole implosion with smoke, refraction, lighting, sound and final fade. [Details](UTNT_SOURCE.md)
+- **The Source in both endings:** shared runic shield with a clean head-on silhouette, opening seal, exposed heart, impact/Guardian feedback and attack cues; a broad orange-gold plasma helix with flowing hot currents, shared by both arenas and their skybox beams, and a synchronized black-hole implosion with smoke, refraction, lighting, sound and final fade. [Details](UTNT_SOURCE.md)
 - **Quieter map starts:** texture-alignment counters appear only when explicitly requested for diagnostics.
 - **Engine modernization:** enforced UZDoom 5.0.3 minimum, native save-loading corrections and optional render-time diagnostics in the UTNT menu, saved presentation states, local cosmetic simulation, current shader APIs, explicit numeric conversions and revised motion blur/postprocessing. [Engine baseline](PERFORMANCE_MULTIPLAYER.md#uzdoom-503-baseline-2026-11-07), [Refinements](UTNT_TESTER_FEEDBACK.md) [Implementation](../../tutnt/zscript/UTNT_Presentation.zc)
 - **Performance and multiplayer:** quality controls, local cosmetic actors and random streams, shared effect caches, bounded legacy projectile trails, lighter blood spray on low or reduced effects, and smoothly graded smoke, blood, spark and ember density with adjustable detail distances, staggered terrain checks, bounded gore cleanup, client-only spatial weather/heat queries, idle objective queues, map-load model precaching, reduced canvas uploads and shader work, with eight-player and save/load regression coverage. [Details](PERFORMANCE_MULTIPLAYER.md), [Source](UTNT_SOURCE.md)

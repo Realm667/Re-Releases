@@ -25,4 +25,4 @@ D:/Codex/ReReleases/UTNT Reforged/.codex/backups/ending-panorama-20260913/.
 Validation checks the two export sizes, full opacity and exact pixel
 reconstruction. Results: D:/Codex/ReReleases/UTNT Reforged/.codex/validation/border-and-ending.json.
 The full panorama was visually inspected for continuous atmosphere and detail
-across the join. This does not change the ending timing or scroll logic.
+across the join. TNT04C and TNT04CN now draw the remastered halves directly with the same viewport-aware renderer as TNTLE. The planet panorama opens on the right, pans left after 16 seconds and fades into the credits map.

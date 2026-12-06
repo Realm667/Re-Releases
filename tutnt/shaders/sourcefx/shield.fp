@@ -74,7 +74,8 @@ vec4 SourceShieldColor()
   ink=Rune(uv,index);
  }
  float face=abs(dot(normalize(d),normalize(ray.xz)));
- float silhouette=pow(1.0-face,0.6);
+ // At normal incidence the rounded dot product can slightly exceed one.
+ float silhouette=pow(max(0.0,1.0-face),0.6);
  float flow=0.5+0.5*sin(turn*120.0+sin(row*3.0));
  float membrane=(0.035+0.055*silhouette)*(0.8+0.2*flow);
  float contour=pow(silhouette,9.0)*0.50;
