@@ -233,7 +233,11 @@ def publish_snapshot(source, original, output, hashes, metadata, engine=None, iw
         with zipfile.ZipFile(temp,'w') as archive:
             for name, data in sorted(payload.items()):
                 info = zipfile.ZipInfo(name,date_time=(2026,1,1,0,0,0))
-                info.compress_type = zipfile.ZIP_LZMA if name.lower().endswith('.obj') else zipfile.ZIP_DEFLATED
+                # The first pickup card reads the full HUD atlas during gameplay.
+                if name == 'graphics/hud/UTOBJART.tga':
+                    info.compress_type = zipfile.ZIP_STORED
+                else:
+                    info.compress_type = zipfile.ZIP_LZMA if name.lower().endswith('.obj') else zipfile.ZIP_DEFLATED
                 archive.writestr(info,data,compresslevel=6)
         with zipfile.ZipFile(temp) as archive:
             if archive.testzip(): raise RuntimeError('PK3 integrity check failed')

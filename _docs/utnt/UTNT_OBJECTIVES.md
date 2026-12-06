@@ -46,7 +46,7 @@ of intermediate texture decodes on first opening.
 `keyconf/KEYCONF.objectives` defines the press/release aliases and default binding.
 The full plaque uses the caps in `textures/definitions/TEXTURES.objectives`.
 The completion plaque reads its center, sides and corners directly from
-`graphics/hud/UTOBJART.png`. This avoids preparing four composite textures
+`graphics/hud/UTOBJART.tga`. This avoids preparing four composite textures
 the first time a goal is completed.
 The original artwork prompt is in `tools/objectives-artwork-prompt.txt`.
 
