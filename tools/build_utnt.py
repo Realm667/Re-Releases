@@ -233,9 +233,12 @@ def publish_snapshot(source, original, output, hashes, metadata, engine=None, iw
         with zipfile.ZipFile(temp,'w') as archive:
             for name, data in sorted(payload.items()):
                 info = zipfile.ZipInfo(name,date_time=(2026,1,1,0,0,0))
-                # Keep the Source track streamable when the encounter changes music.
-                # HUD and particle assets below are read on first use.
-                if name in ('music/D_SOURCE.ogg', 'graphics/hud/UTOBJART.tga') or name.startswith(('graphics/utnt-impact/', 'graphics/utnt-fire/flame-')):
+                # Stream the Source track and avoid extra ZIP decoding for first-use images.
+                if name in (
+                    'music/D_SOURCE.ogg',
+                    'graphics/hud/UTOBJART.tga',
+                    'materials/portal/hell-curtain.tga',
+                ) or name.startswith(('graphics/utnt-impact/', 'graphics/utnt-fire/flame-')):
                     info.compress_type = zipfile.ZIP_STORED
                 else:
                     info.compress_type = zipfile.ZIP_LZMA if name.lower().endswith('.obj') else zipfile.ZIP_DEFLATED
