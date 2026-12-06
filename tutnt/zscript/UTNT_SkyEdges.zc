@@ -84,6 +84,7 @@ class UTNTSkyEdges : EventHandler
     {
         int lump=Wads.CheckNumForFullName(String.Format("skyedges/%s.txt",level.MapName));
         if(lump<0)return;
+        Map<int,int> registeredSlots;
         String data=Wads.ReadLump(lump);Array<String> rows;data.Split(rows,"\n",TOK_SKIPEMPTY);
         for(int i=0;i<rows.Size();i++)
         {
@@ -101,9 +102,13 @@ class UTNTSkyEdges : EventHandler
             Class<Actor> kind=r[0];if(!kind) { Rejected++;continue; }
             let edge=UTNTSkyEdge(Actor.Spawn(kind,(r[10].ToDouble(),r[11].ToDouble(),r[12].ToDouble())));
             if(!edge) { Rejected++;continue; }
-            int slot=r[26].ToInt();bool known=false;
-            for(int j=0;j<GlowSlots.Size();j++)if(GlowSlots[j]==slot)known=true;
-            if(!known && slot>=0 && slot<13107) { GlowSlots.Push(slot);GlowSectors.Push(r.Size()==51 && r[28].ToInt()==1 ? top : front); }
+            int slot=r[26].ToInt();
+            if(slot>=0 && slot<13107 && !registeredSlots.GetIfExists(slot))
+            {
+                registeredSlots.Insert(slot,1);
+                GlowSlots.Push(slot);
+                GlowSectors.Push(r.Size()==51 && r[28].ToInt()==1 ? top : front);
+            }
             edge.Angle=0;edge.Configure(front,top,side,other?other.sector:null,r);Applied++;
         }
     }

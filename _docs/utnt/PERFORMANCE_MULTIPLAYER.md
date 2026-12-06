@@ -446,6 +446,8 @@ With the normal sweep the longest frame around tic 140 took 104.9 ms on Vulkan a
 
 The rift has 3,523 decorative edge models. The existing effect-distance setting now controls the 3,378 terrain trims with a render radius of at most 256 units. UZDoom tests distance from the active render viewpoint, including portal views. The default range is 2,048 units. All 88 skyline pieces and 57 longer terrain spans keep their original draw range. The change only affects the small models' visibility.
 
+Terrain-edge setup now registers each ceiling-glow slot through a local lookup. The first accepted edge still determines the sector for each slot. In two Vulkan runs per version from the same TNT04CN save, installing 3,523 edges and 444 slots took 26.6-27.4 ms before and 24.6-25.0 ms after. The full reload interval still measured about 1.3 seconds. Recorded positions, health, kill counts and the boss trigger matched in all four runs.
+
 Both Source arenas now build the lookup for original and animated beam materials once during setup. In TNT04CN the scan identified the same 80 beam sides among 16,731 sidedefs. Instrumented Vulkan timings for this function ranged from 807 to 1,139 ms before and 0.21 to 0.32 ms after.
 
 A separate stall can occur when all three Guardian spawn spots are occupied. Script 134 used to restart immediately after a failed spawn and create teleport fog on each attempt. In a controlled TNT04CN test, a probe yielded on the thirteenth attempt in each of eight successive blocked tics. The production scripts now yield for one tic on failure and create fog only on success. Both arenas replenished three Guardians when the blockers were removed.
