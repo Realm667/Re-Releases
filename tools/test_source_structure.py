@@ -11,7 +11,14 @@ def main():
  path='tutnt/actors/monsters.txt'
  expected=old(path).replace(b'actor TheSource 24999',b'actor TheSource : UTNTSourceBase 24999').replace(b'ACTOR SourceGuardians 16999',b'ACTOR SourceGuardians : UTNTSourceGuardianBase 16999')
  expected=normalize(expected).replace(b'Death:\n\t\tSOUR A 0 A_Scream\n\t\tSOUR A 3 A_FadeOut\n\t\tWait',b'Death:\n\t\tTNT1 A 1 A_SourceDefeat\n\t\tWait')
- assert expected==normalize((ROOT/path).read_bytes());checks.append('Monster defaults, living states, damage and attack scheduling unchanged; only Source death now uses its saved finale clock')
+ # The two optical fire trails have separate client-pool lifecycle tests.
+ # Continue comparing all damaging projectiles, monsters and their states.
+ def combat_definitions(data):
+  value,count=re.subn(rb'^Actor FlameBreathourceTrail(?:Extra)?\b[^\n]*\n\{.*?^\}',b'',data,flags=re.M|re.S)
+  assert count==2
+  return value
+ assert combat_definitions(expected)==combat_definitions(normalize((ROOT/path).read_bytes()))
+ checks.append('Monster defaults, living states, damage and attack scheduling preserved')
  path='tutnt/source/tutnt.acs';actual=normalize((ROOT/path).read_bytes())
  expected=normalize(old(path))
  for i in (1,2,3):

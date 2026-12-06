@@ -195,6 +195,15 @@ class UTNTObjectivePlaque ui
             DTA_FlipX,flipX,DTA_FlipY,flipY,DTA_Alpha,alpha);
     }
 
+    static void AtlasTile(TextureID atlas,int sx,int sy,int sw,int sh,int left,int top,int right,int bottom,
+        double alpha,bool flipX=false,bool flipY=false)
+    {
+        Screen.DrawTexture(atlas,true,left,top,
+            DTA_SrcX,double(sx),DTA_SrcY,double(sy),DTA_SrcWidth,double(sw),DTA_SrcHeight,double(sh),
+            DTA_DestWidth,right-left,DTA_DestHeight,bottom-top,DTA_LeftOffset,0,DTA_TopOffset,0,
+            DTA_FlipX,flipX,DTA_FlipY,flipY,DTA_Alpha,alpha);
+    }
+
     static void CompletionFrame(double x,double y,double scale,double width,double height,double alpha)
     {
         int l=int(round(x)),r=int(round(x+width*scale));
@@ -202,16 +211,17 @@ class UTNTObjectivePlaque ui
         int il=int(round(x+8*scale)),ir=int(round(x+(width-8)*scale));
         int it=int(round(y+8*scale)),ib=int(round(y+(height-8)*scale));
         Rect(x,y,scale,1,3,width,height,0x000000,alpha*0.14);
-        // Nine disjoint rectangles avoid seams and double alpha at the borders.
-        Tile("UTOCBG",il,it,ir,ib,alpha);
-        Tile("UTOEDGE",il,t,ir,it,alpha,false,true);
-        Tile("UTOEDGE",il,ib,ir,b,alpha);
-        Tile("UTOSIDE",l,it,il,ib,alpha);
-        Tile("UTOSIDE",ir,it,r,ib,alpha,true);
-        Tile("UTOCOR",l,t,il,it,alpha,false,true);
-        Tile("UTOCOR",ir,t,r,it,alpha,true,true);
-        Tile("UTOCOR",l,ib,il,b,alpha);
-        Tile("UTOCOR",ir,ib,r,b,alpha,true);
+        // Sample the nine regions from one copy of the objective artwork.
+        let atlas=TexMan.CheckForTexture("UTOBJART");
+        AtlasTile(atlas,60,193,1550,697,il,it,ir,ib,alpha);
+        AtlasTile(atlas,100,890,580,40,il,t,ir,it,alpha,false,true);
+        AtlasTile(atlas,100,890,580,40,il,ib,ir,b,alpha);
+        AtlasTile(atlas,8,300,40,180,l,it,il,ib,alpha);
+        AtlasTile(atlas,8,300,40,180,ir,it,r,ib,alpha,true);
+        AtlasTile(atlas,8,890,50,40,l,t,il,it,alpha,false,true);
+        AtlasTile(atlas,8,890,50,40,ir,t,r,it,alpha,true,true);
+        AtlasTile(atlas,8,890,50,40,l,ib,il,b,alpha);
+        AtlasTile(atlas,8,890,50,40,ir,ib,r,b,alpha,true);
         Rect(x,y,scale,18,6,width-36,1,0xbc4c11,alpha*0.85);
     }
 

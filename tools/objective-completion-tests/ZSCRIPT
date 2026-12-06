@@ -53,7 +53,7 @@ class UTNTCompletionUITest : StaticEventHandler
         if(e.Name=="objmap") Check(level.MapName~==StringTable.Localize(String.Format("$UTNT_TEST_MAP_%d",e.Args[0])),"authored transition destination preserved");
         if(e.Name=="objcompletionresources")
         {
-            Check(TexMan.CheckForTexture('UTOCOR').isValid(),"completion frame artwork available");
+            Check(TexMan.CheckForTexture('UTOBJART').isValid(),"completion frame artwork available");
             Check(StringTable.Localize("$UTNT_OBJ_DONE_HEADING").IndexOf("UTNT_")<0,"completion text localized");
             Check(StringTable.Localize("$UTNT_OBJ_PILLARS").IndexOf("UTNT_")<0,"gameplay consequence localized");
             Console.Printf("UTNT_REGRESSION_COMPLETE");

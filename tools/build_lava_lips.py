@@ -187,7 +187,10 @@ def generate(root,extra_maps=(),check=False):
             cls='UTNTLavaLip_'+stem.replace('-','_')
             alias='LL'+str(FLOORS.index(e['floor']))+str(FALLS.index(e['fall']))
             model_name=model_pool.add(stem,model)
-            actors.append(f'class {cls} : UTNTLavaLip {{ Default {{ RenderRadius {math.ceil(e["length"]/2+64)}; }} States {{ Spawn: LALP A -1; Stop; }} }}')
+            extent = math.ceil(e["length"] / 2 + 64)
+            # Limit the narrow decorative rim across the rift. Keep long spans visible.
+            distance_check = ' DistanceCheck "UTNT_lod";' if path.stem.lower() == 'tnt04cn' and extent <= 256 else ''
+            actors.append(f'class {cls} : UTNTLavaLip {{ Default {{ RenderRadius {extent};{distance_check} }} States {{ Spawn: LALP A -1; Stop; }} }}')
             models.append(f'Model {cls}\n{{\n Path "models/lava-lips/"\n Model 0 "{model_name}"\n Skin 0 "{alias}"\n Scale 1 1 1.2\n DontCullBackfaces\n FrameIndex LALP A 0 0\n}}')
             row=[cls,e['line'],e['face'],e['high'],e['low'],*e['a'],*e['b'],*mid,h,e['h0'],e['h1'],e['floor'],e['fall'],e['radius']]
             rows.append('|'.join(str(x) for x in row))

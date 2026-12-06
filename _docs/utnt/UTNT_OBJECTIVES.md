@@ -44,8 +44,10 @@ of intermediate texture decodes on first opening.
 `tutnt/zscript/UTNT_Objectives.zc` renders the overview, full plaque and completion.
 `UTNT_Presentation.zc` owns saved timers, progress mirrors and local hold state.
 `keyconf/KEYCONF.objectives` defines the press/release aliases and default binding.
-`textures/definitions/TEXTURES.objectives` supplies the full-plaque caps and four completion slices from
-`graphics/hud/UTOBJART.png`; no bitmap was changed for completion rendering.
+The full plaque uses the caps in `textures/definitions/TEXTURES.objectives`.
+The completion plaque reads its center, sides and corners directly from
+`graphics/hud/UTOBJART.png`. This avoids preparing four composite textures
+the first time a goal is completed.
 The original artwork prompt is in `tools/objectives-artwork-prompt.txt`.
 
 ## Verification

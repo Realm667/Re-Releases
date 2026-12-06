@@ -462,3 +462,21 @@ UZDoom 5.0.3, RTX 4080, Ryzen 9 7950X, 1280 × 720, uncapped, VSync off, fixed s
 | Source fire attack | 10.80 → 10.22 | 18.65 → 17.85 | 13.74 → 11.62 |
 
 One candidate Vulkan run recorded a 2.54 s interval on entering the boss view. The other two recorded maxima of 140 and 150 ms there. In two additional runs with the camera move and attack separated by two seconds, the largest intervals were 23.6 ms on entry and 129.7–134.0 ms during the attack. The cause of the 2.54 s outlier remains open. OpenGL boss p95 was 19.99 → 20.65 ms in its single pair. The route covers selected views and one attack. Raw frame intervals and the per-run summary are in the local `.codex/validation/tnt04cn-perf-dec06/` directory.
+
+### Exterior lava rims and first objective notification
+
+The first outdoor view submitted 4,164 wall surfaces and 2,399 sprites, models and particles in a native Vulkan renderer snapshot. Disabling the narrow rounded lava rims in a diagnostic run reduced median frame time at all three overlooks. TNT04CN now applies the existing effect-distance setting to 428 of its 432 four-unit lava rims. The four longest spans keep their full render range. At the default 2,048 units, the renderer skips distant short models before sprite setup. The underlying lava falls, floor materials, dynamic lights and map geometry remain active.
+
+The comparison used UZDoom 5.0.3, a Ryzen 9 7950X and an RTX 4080 at 1280 × 720, with uncapped frame rate, VSync off and seed 667. Four independent Vulkan launches used the order final, baseline, baseline, final. Each value is the average of the two per-run statistics for that package. Each camera pans through the same view. The first ten tics after each camera jump are excluded. OpenGL used one package pair.
+
+| TNT04CN view | Vulkan median, ms before → after | Vulkan p95, ms before → after | OpenGL median, ms before → after |
+| --- | ---: | ---: | ---: |
+| Player start | 17.68 → 12.25 | 22.45 → 18.36 | 24.47 → 16.38 |
+| Upper rock shelf | 11.39 → 5.53 | 16.09 → 10.79 | 18.93 → 7.98 |
+| Lower lava island | 17.35 → 10.37 | 21.45 → 15.45 | 23.53 → 13.84 |
+
+A separate ten-second moving camera pass across the three positions measured 15.61 → 9.15 ms median and 26.56 → 20.86 ms p95 on Vulkan (one pair).
+
+Two exact replays of the older Vulkan test package and encounter sequence peaked at 130.2 and 156.9 ms. The historical 2.54 s interval did not recur. In two diagnostic variants the first objective notification, Guardian activation, health bar, moving floor and music were separated in time. Reversing their order moved the 128 ms stall with the notification. First drawing the composite frame caused the reproducible pause. The completion plaque now draws nine rectangles directly from the original atlas. With the actual entrance trigger and audio enabled, the peak fell from 133.7 ms to 37.8 ms in the final package. A separate cold boss-shader variant took 95.9 ms at first sight. The evidence does not establish a cause for the multi-second outlier.
+
+The two cosmetic Source fire trails use client randomness and the existing distance and quality budget. The damaging projectile and its attack schedule remain in the shared simulation. Raw intervals, transition probes, screenshots and package verification are stored locally under `.codex/validation/tnt04cn-boss-hitch/`.

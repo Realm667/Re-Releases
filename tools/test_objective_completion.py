@@ -39,7 +39,8 @@ for mapname in episodes if a.all else [a.map]:
             'puke 250 99 0 0','wait 16','event objmap 99','event objprogress 5 7','event objnotification 5 3 7']
     else:
         cmd += ['puke 140','wait 14',f'event objprogress {ep} 1',f'event objnotification {ep} 1 1','wait 125',
-            'netevent objkillboss','wait 20',f'event objprogress {ep} 3',f'event objnotification {ep} 2 3',f'screenshot logs/{label}-source.png']
+            # The Source awards its second objective when the 245-tic implosion settles.
+            'netevent objkillboss','wait 260',f'event objprogress {ep} 3',f'event objnotification {ep} 2 3',f'screenshot logs/{label}-source.png']
     cmd += ['echo UTNT_TEST_END','wait 3','quit']
     cmd=[step for c in cmd for step in ([c,'wait 3'] if c.startswith('screenshot ') else [c])]
     r=run_case(os.environ['UTNT_ENGINE'],os.environ['UTNT_IWAD'],root=R,mod=a.mod,mapname=mapname,
