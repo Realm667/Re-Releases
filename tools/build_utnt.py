@@ -233,8 +233,8 @@ def publish_snapshot(source, original, output, hashes, metadata, engine=None, iw
         with zipfile.ZipFile(temp,'w') as archive:
             for name, data in sorted(payload.items()):
                 info = zipfile.ZipInfo(name,date_time=(2026,1,1,0,0,0))
-                # The first pickup card reads the full HUD atlas during gameplay.
-                if name == 'graphics/hud/UTOBJART.tga':
+                # First-use HUD and impact images are read on the gameplay frame.
+                if name == 'graphics/hud/UTOBJART.tga' or name.startswith('graphics/utnt-impact/'):
                     info.compress_type = zipfile.ZIP_STORED
                 else:
                     info.compress_type = zipfile.ZIP_LZMA if name.lower().endswith('.obj') else zipfile.ZIP_DEFLATED
