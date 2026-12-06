@@ -25,6 +25,13 @@ is `(960, 13568, -5416)` versus `(128, -384, 3968)` in TNT04CN. Shared shader
 coordinates in `tools/source-space.glsl` account for all three axes, including
 the shield glyph rows, near-seal beam attenuation and implosion convergence.
 CN's additional remote upper-shaft carrier retains its original centre.
+
+Both shaft interiors use the expanded QROCK3 artwork at sidedef scales of
+0.3 on both axes. The QSHFTROK material fits one horizontal repeat to the
+shaft perimeter and shares the expanded rock's relief maps. Wall offsets
+follow the contour from the same corner. Upper and lower walls share a
+vertical origin at CN height 4096 (C height -5288). CN's separate upper
+shaft follows the same mapping at corresponding corners.
 Actor layers, lights and scene projection follow the actual boss position;
 shield impact positions now use its position too.
 

@@ -141,7 +141,20 @@ def wall_uv(e, variants, bindings):
         elif (not peg if part==0 else peg):
             oy-=(math.ceil(h/sy)-math.ceil(variants[e['texture']]['logical'][1]/sy))*sy
     return dict(skin=skin,width=w,height=h,sx=sx,sy=sy,ox=ox,oy=oy,ref=reference(h),
-                oldsx=oldsx,oldsy=oldsy,oldox=oldox,oldoy=oldoy)
+                oldsx=oldsx,oldsy=oldsy,oldox=oldox,oldoy=oldoy,
+                world_panning=variants[skin].get('world_panning', False))
+
+def wall_coordinates(c, fraction, length, z):
+    if c.get('world_panning'):
+        # Match UZDoom's sidedef TexelLength, rounded render dimensions and
+        # world-space offsets on the curved extension of a scaled wall.
+        width = math.ceil(c['width'] / c['sx'])
+        height = math.ceil(c['height'] / c['sy'])
+        return ((fraction * math.floor(length + .5) + c['ox']) / width,
+                (c['ref'] - z + c['oy']) / height)
+    return ((fraction * length * c['sx'] + c['ox']) / c['width'],
+            ((c['ref'] - z) * c['sy'] + c['oy']) / c['height'])
+
 
 def detect(b, variants, bindings=None):
     edges=[];bindings=bindings or {}
@@ -257,8 +270,7 @@ def mesh(e):
             # Match the wall exactly at the lower seam; bend the texture over
             # the top rather than stretch a single row across the upper cap.
             wrappedz=plane(e['top'],p,e['top_part'])+rows[-1][1]+arc[k]
-            uu=(u*e['length']*c['sx']+c['ox'])/c['width']
-            vv=((c['ref']-wrappedz)*c['sy']+c['oy'])/c['height']
+            uu,vv=wall_coordinates(c,u,e['length'],wrappedz)
             uv.append((uu,1-vv))
             before=rows[max(0,k-1)];after=rows[min(len(rows)-1,k+1)]
             dd,dz=after[0]-before[0],after[1]-before[1];n=norm(m)

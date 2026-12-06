@@ -1,11 +1,18 @@
 """Geometry contracts for material-aware outdoor terrain edges."""
 import math,unittest
 from build_terrain_edges import detect_terrain,terrain_mesh,floor_uv,floor_coord,HeightSampler
-from build_sky_edges import plane
+from build_sky_edges import plane,wall_coordinates
 
 class TerrainTests(unittest.TestCase):
     def setUp(self):
         self.variants={n:dict(family=n,logical=[64,64],profile=p,depth=4,stem='unused') for n,p in [('QROCK3','rock'),('QGRASS','grass'),('SNOW3','snow'),('GROUND2','soil'),('GRAVE01','gravel'),('QBRICK6','brick')]}
+    def test_scaled_world_panned_wall_meets_its_mesh(self):
+        c = dict(world_panning=True, width=1124.25, height=1024, sx=.3, sy=.3,
+                 ox=3550, oy=854, ref=8392)
+        u, v = wall_coordinates(c, 1, 197.7, 5832)
+        self.assertAlmostEqual(u, 1)
+        self.assertAlmostEqual(v, 1)
+
     def fixture(self,upper='QGRASS',lower='QROCK3',wall='QROCK3'):
         b=dict(vertex=[dict(x=str(x),y=str(y)) for x,y in [(0,0),(256,0),(256,-256),(0,-256),(256,256),(0,256)]],
                sector=[dict(heightfloor=str(h),heightceiling='256',textureceiling='"F_SKY1"',texturefloor='"'+t+'"') for h,t in [(0,lower),(64,upper)]],

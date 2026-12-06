@@ -5,7 +5,7 @@ geometry and return cosmetic meshes; no source WAD or collision is changed.
 """
 from pathlib import Path
 import collections,math
-from build_sky_edges import plane,wall_uv,connect,ridge
+from build_sky_edges import plane,wall_uv,wall_coordinates,connect,ridge
 from build_lava_lips import tex,point,plus,sub,norm
 
 NATURAL={'rock','grass','soil','gravel','snow','snowrock','ice'}
@@ -175,7 +175,8 @@ def terrain_mesh(e,sampler=None):
                 wz=(1-blend)*plane(e['top'],w,'floor')+blend*plane(e['front'],w,'floor')+.045
             if e['layer']==1:co=floor_coord(e['fu'],w)
             else:
-                c=e['wu'];co=((u*e['length']*c['sx']+c['ox'])/c['width'],((c['ref']-wz)*c['sy']+c['oy'])/c['height'])
+                c=e['wu']
+                co=wall_coordinates(c,u,e['length'],wz)
                 if sampler and 0<k<len(rows)-1 and e['surface_kind']!='rock':
                     # Wall relief affects only interior facets; shared seams stay exact.
                     w=plus(w,m,.24*sampler.sample(c['skin'],co)*math.sin(math.pi*k/(len(rows)-1)))

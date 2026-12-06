@@ -429,6 +429,13 @@ def generate(root=ROOT, *, check=False, iwad=None):
             h=np.asarray(Image.open(io.BytesIO(outputs['tutnt/'+stem+'-height.png'])))
             limits=height_depth(h)
             bindings[v]=dict(stem=stem,depth=m['depth'],profile=m['profile'],family=n,logical=list(logical),size=[rgb.shape[1],rgb.shape[0]],data_size=[h.shape[1],h.shape[0]],neutral=127,base_height=PROFILE_BASE[m['profile']],min_depth=float(limits.min()),max_depth=float(limits.max()),trace_top=(-.5 if detail and detail.get('kind')=='traced-geometry' else PROFILE_BASE[m['profile']]-1),trace_bottom=(.5 if detail and detail.get('kind')=='traced-geometry' else PROFILE_BASE[m['profile']]),edge_mode=('band' if v==band else 'tile') if entry.get('edge_blend') and v!=n else None)
+        for name, source in m.get('uv_aliases', {}).items():
+            width, height, scales, patches = definitions[name]
+            sw, sh, _, source_patches = definitions[source]
+            if (width, height, patches) != (sw, sh, source_patches):
+                raise ValueError('UV alias requires the same artwork: ' + name)
+            bindings[name] = dict(bindings[source], logical=[width/scales[0], height/scales[1]], world_panning=True)
+            variants.append(name)
         records.append(dict(m,variants=variants))
     tables=[]
     env_bindings={}
