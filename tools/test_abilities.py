@@ -20,7 +20,7 @@ for name in ['ABTEST','ABTEST2']:(w/'tests/maps'/f'{name}.wad').write_bytes(writ
 label=args.cls.lower()+'-'+args.mode+'-'+args.renderer+('' if args.map=='ABTEST' else '-'+args.map.lower())
 commands=['wait 45']
 if args.mode=='logic':
-    commands+=['netevent abcheck','wait 3','netevent absave','save ability-save','wait 35','load ability-save','wait 20','netevent abloadcheck','netevent abcooldown','wait 2','netevent abtiming','wait 530']
+    commands+=['netevent abcheck','wait 3','netevent absave','save ability-save','wait 35','load ability-save','wait 20','netevent abloadcheck','netevent abcooldown','wait 2','netevent abtiming','wait 1055']
     if args.cls=='Scout':commands+=['netevent absearch','wait 50','+attack','wait 15','-attack','netevent absearchcheck']
 elif args.mode=='hud':
     for slot in [0,1,2]:commands += [f'netevent abview {slot}','wait 8',f'screenshot logs/{label}-{slot}.png']
@@ -40,7 +40,7 @@ elif args.mode=='rate':
             commands += [f'netevent abratebegin {boost}','+attack','wait 140','-attack','wait 100',f'netevent abrateend {boost}','wait 2']
     commands+=['echo UTNT_REGRESSION_COMPLETE']
 commands+=['wait 3','echo UTNT_TEST_END','quit']
-r=run_case(args.engine,args.iwad,root=w,mod=args.mod,addon=w/'tests',mapname=args.map,playerclass=args.cls,renderer=args.renderer,label=label,commands='; '.join(commands).replace('ability-save',label+'-save')+'\n',regression=args.mode in ['logic','travel','respawn','rate'],timeout=250 if args.mode=='rate' else 70,settings=[('use_mouse',False),('i_pauseinbackground',False),('screenblocks',11),('language','deu'),('motionblur',False),('con_notifytime',0),('sv_singleplayerrespawn',True)])
+r=run_case(args.engine,args.iwad,root=w,mod=args.mod,addon=w/'tests',mapname=args.map,playerclass=args.cls,renderer=args.renderer,label=label,commands='; '.join(commands).replace('ability-save',label+'-save')+'\n',regression=args.mode in ['logic','travel','respawn','rate'],timeout={'rate':250,'logic':95}.get(args.mode,70),settings=[('use_mouse',False),('i_pauseinbackground',False),('screenblocks',11),('language','deu'),('motionblur',False),('con_notifytime',0),('sv_singleplayerrespawn',True)])
 minimum={'logic':39 if args.cls=='Scout' else 22,'rate':12,'boss':3,'travel':1,'cloaktravel':2,'respawn':1}.get(args.mode,0)
 if r['assertions']<minimum:r['ok']=False
 (w/'logs'/f'{label}.json').write_text(json.dumps(r,indent=2))

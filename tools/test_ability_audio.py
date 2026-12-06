@@ -16,8 +16,8 @@ shutil.copyfile(repo/'tools/ability-audio-tests/audio-tests.zc',fixture/'audio-t
 with (fixture/'ZSCRIPT').open('a') as f:f.write('\n#include "audio-tests.zc"\n')
 with (fixture/'MAPINFO').open('a') as f:f.write('\ngameinfo { AddEventHandlers="AbilityAudioTest" }\n')
 commands=['wait 100','event soundreset','event soundassets','netevent soundbegin 1','wait 8','event soundcheck 1 0 0',
-    'wait 525','event soundcheck 1 1 0','netevent soundexpire','netevent soundfinish','wait 4','event soundcheck 1 1 0',
-    'netevent soundbegin 2','wait 8','event soundcheck 2 1 0','wait 525','event soundcheck 2 2 0',
+    'wait 1050','event soundcheck 1 1 0','netevent soundexpire','netevent soundfinish','wait 4','event soundcheck 1 1 0',
+    'netevent soundbegin 2','wait 8','event soundcheck 2 1 0','wait 1050','event soundcheck 2 2 0',
     'netevent soundbegin 1','wait 4','netevent soundfinish','wait 4','event soundcheck 3 2 0',
     'netevent soundready','wait 5','event soundcheck 3 2 1',
     'netevent soundbegin 2','wait 50','save audio-save','wait 4','load audio-save','wait 8','event soundreset','wait 8','event soundcheck 0 0 0',
@@ -26,7 +26,7 @@ commands=['wait 100','event soundreset','event soundassets','netevent soundbegin
     'netevent soundexpire','wait 8','event soundcheck 0 1 0',
     'netevent soundbegin 1','wait 8','netevent sounddie','wait 8','event soundcheck 1 1 0','echo UTNT_TEST_END','quit']
 if a.fast:
-    commands=[part for c in commands for part in (['netevent soundexpire','wait 8'] if c=='wait 525' else [c])]
+    commands=[part for c in commands for part in (['netevent soundexpire','wait 8'] if c=='wait 1050' else [c])]
 # check_engine normally mutes audio for render tests. Enable it here, retaining
 # its hidden launch, isolated settings and completion/error checks.
 native_run=subprocess.run
@@ -36,7 +36,7 @@ def audio_run(args,*pargs,**kwargs):
 subprocess.run=audio_run
 try:
     result=run_case(a.engine,a.iwad,root=w,mod=a.mod,addon=fixture,mapname='ABTEST',playerclass=a.cls,label=a.cls.lower()+'-ability-audio',
-        commands='; '.join(commands)+'\n',timeout=95,settings=[('snd_musicvolume',0),('snd_sfxvolume',0.25),('use_mouse',False),('i_pauseinbackground',False),('con_notifytime',0)])
+        commands='; '.join(commands)+'\n',timeout=125,settings=[('snd_musicvolume',0),('snd_sfxvolume',0.25),('use_mouse',False),('i_pauseinbackground',False),('con_notifytime',0)])
 finally:subprocess.run=native_run
 output=Path(result['log']).read_text()
 result['ok']=result['ok'] and result['assertions']>=sum(c.startswith('event soundcheck') for c in commands)+1 and 'Sound init failed' not in output

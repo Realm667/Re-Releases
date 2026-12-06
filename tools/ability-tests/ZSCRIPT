@@ -55,7 +55,7 @@ class AbilityTestHandler : EventHandler
             Check(a!=null,"ability inventory automatically installed"); if(!a) return;
             Reset(a);
             Check(a.Activate(1),"offensive activation accepted");
-            Check(a.Remaining==525,"duration is exactly 15 seconds");
+            Check(a.Remaining==30*TICRATE,"duration is exactly 30 seconds");
             Check(!a.Activate(2) && !a.Activate(1),"simultaneous/repeated activation rejected");
             Check(!a.Activate(0) && !a.Activate(3),"invalid slot rejected");
             let victim=Target(); Enemy=Target();
@@ -126,7 +126,10 @@ class AbilityTestHandler : EventHandler
                 Reset(a);p.Health=p.player.Health=25;a.Activate(2);
                 for(int i=0;i<34;i++) a.Tick();Check(p.Health==25,"Regeneration does not heal before first second");
                 a.Tick();Check(p.Health==30,"Regeneration heals exactly five points per second");
-                for(int i=35;i<525;i++) a.Tick();Check(p.Health==100,"15 regeneration pulses heal at most 75 points");
+                for(int i=TICRATE;i<30*TICRATE-1;i++) a.Tick();
+                Check(p.Health==100 && a.ActiveSlot==2 && a.Remaining==1,"Regeneration stays active up to the health cap");
+                p.Health=p.player.Health=90;a.Tick();
+                Check(p.Health==95 && !a.ActiveSlot,"Regeneration heals on its thirtieth and final pulse");
                 Reset(a);p.Health=p.player.Health=125;a.Activate(2);
                 for(int i=0;i<35;i++) a.Tick();Check(p.Health==125,"Regeneration preserves existing bonus health");
             }
@@ -188,7 +191,7 @@ class AbilityTestHandler : EventHandler
         {
             if(a) {a.Finish();a.Destroy();}
             p.GiveInventory('AbilityTestCritical',1);a=UTNTAbilities.Get(p);
-            a.ClassKind=1;a.ActiveSlot=1;a.Remaining=525;
+            a.ClassKind=1;a.ActiveSlot=1;a.Remaining=UTNTAbilities.DURATION;
             String cls=level.MapName ~== "TNT01"?"HectebusNew":level.MapName ~== "TNT02"?"BruiserDemon":
                 level.MapName ~== "TNT03B"?"TNTSpider":level.MapName ~== "TNTLE"?"Queen":"TheSource";
             let boss=Actor.Spawn(cls,p.Pos+(0,0,200),NO_REPLACE);
@@ -227,10 +230,10 @@ class AbilityTestHandler : EventHandler
     }
     override void WorldTick()
     {
-        if(Timing && level.time-TimeStart==525)
+        if(Timing && level.time-TimeStart==30*TICRATE)
         {
             let a=UTNTAbilities.Get(players[0].mo);
-            Check(a.ActiveSlot==0 && a.Cooldown[0]>=10499,"real simulation expires at 525 ticks");Timing=false;
+            Check(a.ActiveSlot==0 && a.Cooldown[0]>=10499,"real simulation expires at 1050 ticks");Timing=false;
         }
     }
 }

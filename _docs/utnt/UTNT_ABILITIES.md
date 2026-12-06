@@ -1,6 +1,6 @@
 # UTNT class abilities
 
-Every class has two activated abilities, each lasting **15 seconds**. Its own
+Every class has two activated abilities, each lasting **30 seconds**. Its own
 **300-second cooldown begins when the effect ends**. Only one ability can be
 active; both buttons are locked for three seconds after an effect ends. Presses
 during an active effect or lock are discarded, never queued.
@@ -13,7 +13,7 @@ six effects in English and German.
 | Class | Offense | Defense |
 | --- | --- | --- |
 | Commando | **Overdrive:** 150% weapon cadence, 80% of normal class movement speed. | **Bollwerk:** takes 25% enemy damage, moves at 50% of normal class speed. |
-| Marine | **Rage:** double weapon damage; takes 150% enemy damage. | **Regeneration:** five health per second, 15 pulses, capped at normal maximum health. Existing bonus health is preserved. |
+| Marine | **Rage:** double weapon damage; takes 150% enemy damage. | **Regeneration:** five health per second, 30 pulses, capped at normal maximum health. Existing bonus health is preserved. |
 | Scout | **Weak Spot:** 20% critical chance per victim/attack; normal enemies die instantly. | **Cloak:** invisible to enemies, removes target acquisition and existing tracking, with wandering/searching enemies. Firing does not break Cloak. |
 
 ## Critical hits and Cloak
@@ -96,7 +96,7 @@ world unload explicitly clears it. Loading/travel reconstruct the effect from
 the ability state. Presentation consumes no gameplay RNG or network messages.
 
 The three class-selection cards describe offense and defense, benefits and
-penalties, current key bindings, 15-second duration, five-minute cooldown, mutual
+penalties, current key bindings, 30-second duration, five-minute cooldown, mutual
 exclusion and the three-second switching lock. They use English/German text,
 the existing fonts, sprites and bronze frames. Their expanded mouse areas match
 the new card dimensions; native episode/difficulty selection is retained.

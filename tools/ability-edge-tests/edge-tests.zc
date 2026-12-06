@@ -35,7 +35,7 @@ class AbilityEdgeTest : EventHandler
     override void WorldTick()
     {
         let a=UTNTAbilities.Get(players[0].mo);
-        if(Hold && a && a.ActiveSlot) { a.Elapsed=Phase;a.Remaining=525-Phase; }
+        if(Hold && a && a.ActiveSlot) { a.Elapsed=Phase;a.Remaining=UTNTAbilities.DURATION-Phase; }
     }
     override void RenderOverlay(RenderEvent e)
     {
