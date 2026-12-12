@@ -112,13 +112,14 @@ class UTNTPickupFeed : StaticEventHandler
             text=text.."\n"..String.Format(UTNTExplorationUI.Local("UTNT_ALT_HINT"),binding,
                 UTNTExplorationUI.Local(UTNTSecondaryInfo.HintKey(HintModes[0])));
         }
-        return Font.GetFont('SmallFont').BreakLines(text,int(UTNTUILayout.Width(276)-56));
+        return Font.GetFont('SmallFont').BreakLines(text,int(UTNTUILayout.PickupWidth()-56));
     }
+    ui double CardHeight(int rows) { return max(36,rows*11+12); }
     ui double ReservedBottom()
     {
         if(!Visible(players[consoleplayer].camera)) return 0;
         let lines=CardLines(); if(!lines) return 0;
-        return UTNTUILayout.PickupTop()+max(36,lines.Count()*11+12)*UTNTUILayout.Scale();
+        return UTNTUILayout.PickupTop()+CardHeight(lines.Count())*UTNTUILayout.Scale();
     }
     override void RenderOverlay(RenderEvent e)
     {
@@ -143,9 +144,9 @@ class UTNTPickupFeed : StaticEventHandler
         class<Inventory> type=Items[0];
         if(!type) return;
         let def=GetDefaultByType(type);
-        double scale=UTNTUILayout.Scale(),width=UTNTUILayout.Width(276);
+        double scale=UTNTUILayout.Scale(),width=UTNTUILayout.PickupWidth();
         let lines=CardLines();
-        double height=max(36,lines.Count()*11+12);
+        double height=CardHeight(lines.Count());
         double x=UTNTUILayout.PickupLeft(),y=UTNTUILayout.PickupTop();
         double alpha=clamp(min((ItemAge+e.FracTic)/7.0,(CardDuration()-ItemAge-e.FracTic)/11.0),0,1);
         UTNTExplorationUI.Frame(x,y,width,height,scale,alpha);

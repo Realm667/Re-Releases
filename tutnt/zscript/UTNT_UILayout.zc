@@ -7,13 +7,14 @@ class UTNTUILayout ui
         return max(1.0,max(1.0,min(Screen.GetWidth()/960.0,Screen.GetHeight()/540.0))*userScale);
     }
     static double Margin() { return max(8,round(12*Scale())); }
+    static double BossScale() { return max(1.0,min(Screen.GetWidth()/640.0,Screen.GetHeight()/480.0)*1.35); }
+    static double BossTop() { return floor(Screen.GetHeight()*0.045); }
     static double Top()
     {
         let h=UTNTWorldHandler(EventHandler.Find('UTNTWorldHandler'));
         if(!h || !h.BossKind || h.BossMaxHP<=0 || h.BossEndTime && level.time>=h.BossEndTime
             || !CVar.FindCVar('UTNT_bosshud').GetBool()) return Margin();
-        double bossScale=max(1.0,min(Screen.GetWidth()/640.0,Screen.GetHeight()/480.0)*1.35);
-        return max(Margin(),floor(Screen.GetHeight()*0.045)+32*bossScale+Gap());
+        return max(Margin(),BossTop()+32*BossScale()+Gap());
     }
     static double Gap() { return max(6,round(8*Scale())); }
     static double Width(double preferred) { return min(preferred,(Screen.GetWidth()-2*Margin())/Scale()); }
@@ -36,14 +37,22 @@ class UTNTUILayout ui
         // Large UI cards must also fit when the status bar uses a smaller scale.
         return min(max(Margin(),(Screen.GetWidth()-320*hs.X)/2),(Screen.GetWidth()-320*AbilityScale())/2);
     }
-    static double PickupLeft() { return (Screen.GetWidth()-Width(276)*Scale())/2; }
+    static double PickupWidth() { return Width(276); }
+    static double PickupLeft() { return (Screen.GetWidth()-PickupWidth()*Scale())/2; }
     static double PickupTop() { return Top(); }
     static double CornerTop(double width)
     {
-        double top=Top(),left=PickupLeft(),right=left+Width(276)*Scale();
+        double top=Top(),left=PickupLeft(),right=left+PickupWidth()*Scale();
         if(Margin()+width<=left-Gap() || Margin()>=right+Gap()) return top;
         let feed=UTNTPickupFeed(StaticEventHandler.Find('UTNTPickupFeed'));
         return feed ? max(top,feed.ReservedBottom()+Gap()) : top;
+    }
+    // A crowded stack still honors the upper bound first.
+    static double NoticeTop(double height,double scale,double bottomLimit,double topLimit)
+    {
+        double bottom=bottomLimit<0 ? Bottom() : bottomLimit;
+        double minimum=topLimit<0 ? Top() : max(Top(),topLimit);
+        return clamp(Screen.GetHeight()*0.40-height*scale/2,minimum,max(minimum,bottom-height*scale));
     }
     static double VoiceScale()
     {

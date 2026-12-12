@@ -1,9 +1,11 @@
 """Real TNTLE combat, hold/release, menu and save/load regression. Set UTNT_ENGINE / UTNT_IWAD."""
 from pathlib import Path
 import sys,os,json,argparse
-R=Path(__file__).resolve().parent.parent;W=R
+R=Path(__file__).resolve().parent.parent
 sys.path.insert(0,str(R/'tools'))
 from check_engine import run_case
+from work_paths import codex_root
+W=codex_root(R)
 p=argparse.ArgumentParser();p.add_argument('--map',default='TNTLE');p.add_argument('--lang',default='deu');p.add_argument('--renderer',default='1');p.add_argument('--mod',type=Path,default=R/'tutnt');p.add_argument('--width',type=int,default=1280);p.add_argument('--height',type=int,default=720)
 a=p.parse_args();label=f'objectives-compact-{a.map}-{a.lang}-{a.width}-{a.renderer}'
 cmd=['wait 10','event objearly','+utnt_objectives','wait 2','event objheld 1','-utnt_objectives','wait 1','event objheld 0','wait 217','event objshort','event objresources',f'screenshot logs/{label}-auto.png','netevent objammo','wait 2','+attack','wait 20','-attack','event objfired',

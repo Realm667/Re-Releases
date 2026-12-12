@@ -2,8 +2,10 @@
 from pathlib import Path
 import sys, json, argparse
 import os
-R=Path(__file__).resolve().parent.parent;W=R
+R=Path(__file__).resolve().parent.parent
 from check_engine import run_case
+from work_paths import codex_root
+W=codex_root(R)
 p=argparse.ArgumentParser();p.add_argument('--case',choices=['compile','early','saved','held','normal'],default='compile');p.add_argument('--mod',type=Path,default=R/'tutnt');a=p.parse_args()
 cases={
 'early': 'wait 40; netevent introstage 0; event introview; screenshot logs/intro-en.png; +use; wait 5; -use; wait 35; netevent introstage 1; netevent introvoice; wait 175; netevent introobjectives; save intro-done; wait 35; load intro-done; wait 70; netevent introstage 1',

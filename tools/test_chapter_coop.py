@@ -3,7 +3,8 @@ from work_paths import codex_root
 import argparse,json,os,pathlib,subprocess,time
 from check_engine import ROOT
 from compile_ui_fixture import compile_fixture
-p=argparse.ArgumentParser(description=__doc__);p.add_argument('--mod',type=pathlib.Path,default=ROOT/'tutnt');a=p.parse_args()
+p=argparse.ArgumentParser(description=__doc__);p.add_argument('--mod',type=pathlib.Path,default=ROOT/'tutnt')
+p.add_argument('--renderer',choices=('0','1'),default='1');a=p.parse_args()
 addon=compile_fixture();logs=codex_root(ROOT)/'logs';processes=[];results=[]
 si=subprocess.STARTUPINFO();si.dwFlags|=subprocess.STARTF_USESHOWWINDOW;si.wShowWindow=0
 try:
@@ -15,7 +16,7 @@ try:
   else:commands='wait 230; netevent utnt_chapter 0 3; wait 10; netevent utnt_chapter 1 3; wait 10; netevent utnt_chapter 3 3; wait 80; netevent uitcooppages; wait 145; netevent uitmap 2; wait 5; echo UTNT_CHAPTER_COOP_COMPLETE\n'
   cfg.write_text(commands)
   args=[os.environ['UTNT_ENGINE'],'-iwad',os.environ['UTNT_IWAD'],'-file',str(a.mod.resolve()),str(addon),'-config',str(ini),
-        '-noautoload','-nosound','-stdout','-noidle','+vid_fullscreen','false','+vid_preferbackend','1','+UTNT_uiscale','1.5' if i else '1',
+        '-noautoload','-nosound','-stdout','-noidle','+vid_fullscreen','false','+vid_preferbackend',a.renderer,'+UTNT_uiscale','1.5' if i else '1',
         '+language','deu' if i else 'enu','+map','INTERMAP','+exec',cfg.as_posix()]
   args+=['-host','2','-port','15239'] if i==0 else ['-join','127.0.0.1:15239']
   f=(logs/(label+'.log')).open('wb');child=subprocess.Popen(args,cwd=codex_root(ROOT),stdout=f,stderr=subprocess.STDOUT,startupinfo=si,creationflags=subprocess.CREATE_NO_WINDOW)

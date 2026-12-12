@@ -72,8 +72,8 @@ class UTNTBossPlaque ui
     {
         if(kind<1 || kind>5 || alpha<=0) return;
         TextureID frame=Portrait(kind);
-        double scale=max(1.0,min(Screen.GetWidth()/640.0,Screen.GetHeight()/480.0)*1.35);
-        double x=floor((Screen.GetWidth()-142*scale)/2), y=floor(Screen.GetHeight()*0.045);
+        double scale=UTNTUILayout.BossScale();
+        double x=floor((Screen.GetWidth()-142*scale)/2), y=UTNTUILayout.BossTop();
         hp=clamp(hp,0,1); shownHP=clamp(shownHP,0,1); damageHP=clamp(damageHP,shownHP,1);
         Color fill=HealthColor(hp);
         // Override embedded Doom patch offsets, preserving every source pixel and portrait.

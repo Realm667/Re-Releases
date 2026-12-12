@@ -105,16 +105,7 @@ class UTNTObjectivePlaque ui
     // Available for manual reading even before the map's automatic briefing.
     static int CurrentEpisode()
     {
-        if (level.MapName ~== "TNT01") return 1;
-        if (level.MapName ~== "TNT02") return 2;
-        if (level.MapName ~== "TNT03A1" || level.MapName ~== "TNT03A2") return 3;
-        if (level.MapName ~== "TNT03B") return 4;
-        if (level.MapName ~== "TNT04A") return 5;
-        if (level.MapName ~== "TNT04B") return 6;
-        if (level.MapName ~== "TNT04CN") return 7;
-        if (level.MapName ~== "TNT04C") return 8;
-        if (level.MapName ~== "TNTLE") return 9;
-        return 0;
+        return UTNTCampaignStats.ObjectiveEpisode(UTNTCampaignStats.MapNumber());
     }
 
     static double DrawCompact(int episode,int startTime,int endTime,double fracTic)

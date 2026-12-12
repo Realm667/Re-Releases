@@ -196,9 +196,7 @@ class UTNTNoticeFeed ui
         for(int i=0;i<lines.Count();i++)widest=max(widest,font.StringWidth(lines.StringAt(i)));
         double width=max(144,widest+44),lineHeight=font.GetHeight()+3;
         double height=max(32,lines.Count()*lineHeight+16);
-        double bottom=bottomLimit<0?UTNTUILayout.Bottom():bottomLimit;
-        double minimum=topLimit<0?UTNTUILayout.Top():max(UTNTUILayout.Top(),topLimit);
-        double top=clamp(Screen.GetHeight()*.40-height*scale/2,minimum,max(minimum,bottom-height*scale));
+        double top=UTNTUILayout.NoticeTop(height,scale,bottomLimit,topLimit);
         LastTop=top;LastBottom=top+height*scale;
         double left=(Screen.GetWidth()-width*scale)/2;
         UTNTObjectivePlaque.Rect(left,top,scale,2,3,width,height,0x191327,alpha*.8);
@@ -235,9 +233,7 @@ class UTNTNoticeFeed ui
         double height=max(23,lines.Count()*lineHeight+12);
         int l=int(round((Screen.GetWidth()-width*scale)/2));
         int r=int(round((Screen.GetWidth()+width*scale)/2));
-        double bottom=bottomLimit<0 ? UTNTUILayout.Bottom() : bottomLimit;
-        double minimum=topLimit<0 ? UTNTUILayout.Top() : max(UTNTUILayout.Top(),topLimit);
-        double top=clamp(Screen.GetHeight()*0.40-height*scale/2,minimum,max(minimum,bottom-height*scale));
+        double top=UTNTUILayout.NoticeTop(height,scale,bottomLimit,topLimit);
         LastTop=top;LastBottom=top+height*scale;
         int t=int(round(top));
         int b=int(round(top+height*scale));

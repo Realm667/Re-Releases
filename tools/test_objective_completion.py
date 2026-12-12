@@ -18,7 +18,8 @@ triggers={'TNT01':[(110,1),(111,2)],'TNT02':[(211,1),(212,2),(213,3)],
 results=[]
 for mapname in episodes if a.all else [a.map]:
     ep=episodes[mapname];label=f'objectives-completion-{mapname}-{a.lang}-{a.renderer}'
-    cmd=['wait 230','event objcompletionresources']
+    number=list(episodes).index(mapname)+1
+    cmd=['wait 230','event objcompletionresources',f'event objroute {number} {ep}']
     if mapname in triggers:
         mask=0
         for i,(script,row) in enumerate(triggers[mapname]):
@@ -30,13 +31,14 @@ for mapname in episodes if a.all else [a.map]:
                     f'puke {script}','wait 2']
             cmd += ['wait 125']
         cmd += [f'event objqueueempty {len(triggers[mapname])}']
+    # The 35-tic departure starts on the source map. Check both sides of the fade.
     elif mapname=='TNT03B':
         cmd += ['puke 166','wait 10','netevent objkillboss','wait 20','event objprogress 4 1','event objnotification 4 1 1','wait 125',
-            'puke 250 99 0 0','wait 16','event objmap 99','event objprogress 4 3','event objnotification 4 2 3',f'screenshot logs/{label}-exit.png']
+            'puke 250 99 0 0','wait 16','event objdeparting','wait 45','event objmap 99','event objprogress 4 3','event objnotification 4 2 3',f'screenshot logs/{label}-exit.png']
     elif mapname=='TNT04A':
         cmd += ['puke 4','wait 14','event objprogress 5 1','wait 125','puke 11','wait 3','puke 11','wait 35',
             'event objprogress 5 3','event objnotification 5 2 3',f'screenshot logs/{label}-consequence.png','wait 125',
-            'puke 250 99 0 0','wait 16','event objmap 99','event objprogress 5 7','event objnotification 5 3 7']
+            'puke 250 99 0 0','wait 16','event objdeparting','wait 45','event objmap 99','event objprogress 5 7','event objnotification 5 3 7']
     else:
         cmd += ['puke 140','wait 14',f'event objprogress {ep} 1',f'event objnotification {ep} 1 1','wait 125',
             # The Source awards its second objective when the 245-tic implosion settles.
