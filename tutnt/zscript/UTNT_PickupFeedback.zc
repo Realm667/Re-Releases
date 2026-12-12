@@ -29,7 +29,16 @@ class UTNTPickupSnapshot play
         UTNTStatsHandler.Pickup(who.PlayerNumber(),Value(who,0)-Before[0],Value(who,1)-Before[1]);
         let def=GetDefaultByType(itemcls);
         int mode=UTNTSecondaryInfo.Index(def.GetClassName());
-        bool altHint=mode>0 && UTNTSecondaryHints.Claim(who.PlayerNumber(),mode);
+        bool altHint=false;
+        if(mode>0)
+        {
+            int p=who.PlayerNumber();
+            if(p>=0 && p<MAXPLAYERS)
+            {
+                UTNTSecondaryHints.Claim(p,mode);
+                altHint=!!(UTNTSecondaryHints.Get().Pending[p] & (1<<(mode-1)));
+            }
+        }
         if(!who.CheckLocalView() || level.time<2 || !CVar.GetCVar('UTNT_pickupfeedback',who.player).GetBool()) return;
         for(int i=0;i<7;i++)
         {
@@ -49,12 +58,20 @@ class UTNTPickupFeed : StaticEventHandler
     ui Array<String> Items;
     ui Array<int> HintModes;
     ui int ItemAge;
+    ui bool DeferCard, HintSent;
     ui Actor Camera;
     override void OnRegister() { SetOrder(150); }
     override void PlayerDisconnected(PlayerEvent e)
     {
         let hints=UTNTSecondaryHints.Get(false);
-        if(hints)hints.Seen[e.PlayerNumber]=0;
+        if(hints)hints.Seen[e.PlayerNumber]=hints.Pending[e.PlayerNumber]=0;
+    }
+    override void NetworkProcess(ConsoleEvent e)
+    {
+        if(e.Name!="utnt_hint_read" || e.Player<0 || e.Player>=MAXPLAYERS
+            || e.Args[0]<1 || e.Args[0]>9) return;
+        let hints=UTNTSecondaryHints.Get(false);
+        if(hints) hints.Pending[e.Player]&=~(1<<(e.Args[0]-1));
     }
     ui int CardDuration() { return HintModes.Size() && HintModes[0]>0?175:105; }
     override void InterfaceProcess(ConsoleEvent e)
@@ -72,7 +89,14 @@ class UTNTPickupFeed : StaticEventHandler
             class<Actor> type=name;
             int mode=hint && type?UTNTSecondaryInfo.Index(GetDefaultByType(type).GetClassName()):0;
             for(int i=0;i<Items.Size();i++)if(Items[i]==name)
-            {if(mode>0)HintModes[i]=mode;return;}
+            {
+                if(mode>0 && HintModes[i]==0)
+                {
+                    HintModes[i]=mode;
+                    if(i==0) {ItemAge=0;HintSent=false;}
+                }
+                return;
+            }
             if(Items.Size()<8){Items.Push(name);HintModes.Push(mode);}
         }
     }
@@ -81,14 +105,19 @@ class UTNTPickupFeed : StaticEventHandler
         Actor camera=players[consoleplayer].camera;
         if(Camera!=camera || gamestate!=GS_LEVEL)
         {
-            Camera=camera;Items.Clear();HintModes.Clear();ItemAge=0;
+            Camera=camera;DeferCard=HintSent=false;Items.Clear();HintModes.Clear();ItemAge=0;
             for(int i=0;i<7;i++) Gains[i]=EndTimes[i]=0;
         }
         if(menuactive || ConsoleState!=0 || paused) return;
         Clock++;
         let h=UTNTPresentation(StaticEventHandler.Find('UTNTPresentation'));
         if(automapactive || h && (h.ObjectivesHeld || h.ObjectivesFadeTics>0)) return;
-        if(Items.Size() && ++ItemAge>=CardDuration()) { Items.Delete(0);HintModes.Delete(0);ItemAge=0; }
+        if(!CVar.FindCVar('UTNT_pickupfeedback').GetBool())
+        {
+            Items.Clear();HintModes.Clear();ItemAge=0;HintSent=false;return;
+        }
+        if(!DeferCard && Items.Size() && ++ItemAge>=CardDuration())
+        { Items.Delete(0);HintModes.Delete(0);ItemAge=0;HintSent=false; }
     }
     ui bool Visible(Actor camera)
     {
@@ -117,7 +146,7 @@ class UTNTPickupFeed : StaticEventHandler
     ui double CardHeight(int rows) { return max(36,rows*11+12); }
     ui double ReservedBottom()
     {
-        if(!Visible(players[consoleplayer].camera)) return 0;
+        if(DeferCard || !Visible(players[consoleplayer].camera)) return 0;
         let lines=CardLines(); if(!lines) return 0;
         return UTNTUILayout.PickupTop()+CardHeight(lines.Count())*UTNTUILayout.Scale();
     }
@@ -140,7 +169,7 @@ class UTNTPickupFeed : StaticEventHandler
             UTNTExplorationUI.Text(label,x-Font.GetFont('SmallFont').StringWidth(label)*s/2,y,s,0xd7bd83,
                 clamp((EndTimes[i]-Clock-e.FracTic)/12.0,0,1));
         }
-        if(!Items.Size()) return;
+        if(!Items.Size() || DeferCard) return;
         class<Inventory> type=Items[0];
         if(!type) return;
         let def=GetDefaultByType(type);
@@ -149,6 +178,13 @@ class UTNTPickupFeed : StaticEventHandler
         double height=CardHeight(lines.Count());
         double x=UTNTUILayout.PickupLeft(),y=UTNTUILayout.PickupTop();
         double alpha=clamp(min((ItemAge+e.FracTic)/7.0,(CardDuration()-ItemAge-e.FracTic)/11.0),0,1);
+        // Only a fully visible card counts. Dropped, hidden or queued cards can retry.
+        if(!HintSent && HintModes[0]>0 && alpha>=1 && !menuactive && !paused
+            && ConsoleState==0 && e.Camera==players[consoleplayer].mo)
+        {
+            EventHandler.SendNetworkEvent("utnt_hint_read",HintModes[0]);
+            HintSent=true;
+        }
         UTNTExplorationUI.Frame(x,y,width,height,scale,alpha);
         TextureID icon=def.Icon;if(!icon.IsValid() && def.SpawnState) icon=def.SpawnState.GetSpriteTexture(0);
         if(icon.IsValid())

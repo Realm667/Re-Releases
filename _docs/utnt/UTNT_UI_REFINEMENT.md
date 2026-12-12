@@ -24,15 +24,44 @@ and queue. The overlay resolves its world handler once for the chapter, goals
 and boss pass. It only looks up the manual episode while the plaque is requested.
 The atmosphere handler selects one tint per state change for migration, application
 and restoration. Class cards and ability simulation use the same read-only
-class check on a player default or live pawn. No save fields or timers changed.
+class check on a player default or live pawn. The shared class check leaves gameplay timers unchanged.
 
 Boss art and its reserved area share the same scale and top coordinate. Pickup
 wrapping, placement and the space reserved for objectives use one width and
 one row-height rule. Regular hints, coins and secret discoveries use
-`UTNTUILayout.NoticeTop` with their own measured heights. When the available
-space is too short, the original placement still respects the upper panels first.
-At 640×480 with UI and subtitle scales at 1.5, simultaneous goals, pickup,
-notice and speech can overlap. This remains an open layout issue.
+`UTNTUILayout.NoticeTop` with their own measured heights. A negative top means the measured message
+does not fit. Its reading time pauses until space returns. Expired hints are
+discarded while waiting. A key denial takes priority over an acquisition card.
+Objectives can temporarily displace a card that would push the goal into the
+subtitle area. Manual reading still suppresses the automatic overlays.
+
+### Feedback and recovery
+
+* The manual objective view reuses the localized native lock description. It
+  records only the last denied line for each player on this map. The record
+  survives a save. A successful activation, an opening door, an available key
+  or a disconnected player clears the corresponding reminder. It adds no
+  marker, route, or information about undiscovered keys.
+* Secondary-fire pickup history remains per player. A separate saved bit
+  records pending delivery. Only the owner acknowledges a fully visible card,
+  using a bounded network event. If pickup feedback is disabled or the card
+  cannot be displayed, a later real touch can retry. Older saves have no
+  outstanding deliveries. The receipt never grants items or changes combat.
+* Back first clamps the stored page to the current reader's page count, then
+  moves back one page. Other readers keep their own positions.
+* A rejected ability request highlights only the requested status for 18 tics.
+  Reduced effects use a steady line. No new sound, queued activation, or
+  cooldown adjustment is involved.
+* The Source uses the same brighter, separated shield halves in both arenas.
+  Line 99 still controls the indication. The arena effects, encounter timing,
+  reduced-effects option and boss health are unchanged.
+
+Run `test_ui_regression.py --mod path/to/tutnt.pk3 --renderer 0` with
+`--mode lock`, `--mode hints` and `--mode ability` separately to test the
+manual reminder across save/load, delivery on the next visible pickup and
+the rejection signal. The HUD case at 640×480 in German at scale 1.5 checks
+that a delayed notice returns. The chapter case includes an eight-to-three
+page reflow. Use `test_source_shield_hud.py` for the two real shield cycles.
 
 Run `test_objective_completion.py --all` to check the manual episode, map index
 and chapter mapping on every playable map. `test_hud_stacking.py` checks the

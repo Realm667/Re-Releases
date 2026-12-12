@@ -62,6 +62,29 @@ class UTNTUIRegression : EventHandler
             Check(players[0].inconsistent==0 && players[1].inconsistent==0,"network chapter state remains synchronized");
         }
         if(e.Name=="uitvoice") UTNTWorldHandler.BeginVoice("UTNT_VOICE_031",20);
+        if(e.Name=="uitusegate") level.Lines[9350].Activate(players[0].mo,0,SPAC_Use);
+        if(e.Name=="uitredskull")
+        {
+            let it=ThinkerIterator.Create('RedSkull');
+            let key=Inventory(it.Next());
+            Check(key!=null,"TNT01 red skull present");
+            if(key) key.Touch(players[0].mo);
+        }
+        if(e.Name=="uittouch")
+        {
+            let p=players[0].mo;
+            p.TakeInventory('UTNTChaingun',999);
+            let item=Inventory(Actor.Spawn("UTNTChaingun",p.Pos,NO_REPLACE));
+            item.Touch(p);
+            Check(!!p.FindInventory("UTNTChaingun"),"real pickup contact");
+        }
+        if(e.Name=="uitpending")
+        {
+            let hints=UTNTSecondaryHints.Get();
+            Check((hints.Seen[0]&256) && !!(hints.Pending[0]&256)==!!e.Args[0],
+                "pickup history and on-screen delivery are distinct");
+        }
+        if(e.Name=="uitlockability") UTNTAbilities.Get(players[0].mo).LockRemaining=100;
         if(e.Name=="uitmix")
         {
             UTNTWorldHandler.BeginBoss(9999,9999,1,1000);UTNTWorldHandler.UpdateBoss(610);
@@ -77,6 +100,10 @@ class UTNTUIRegression : EventHandler
             h.Chapter.StartTime=level.time-210;
             h.Chapter.PageTimes[e.Player]=level.time;
             Check(h.Chapter.Episode==e.Args[0],"chapter episode is retained");
+            let reflow=new("UTNTChapterState");reflow.Init(5,0);
+            reflow.StartTime=level.time-210;reflow.Pages[e.Player]=7;
+            reflow.Input(e.Player,2,3);
+            Check(reflow.Pages[e.Player]==1,"back moves from visible page three to two after reflow");
         }
         if(e.Name=="uitdestinations")
         {
@@ -128,6 +155,24 @@ class UTNTUIRegressionView : StaticEventHandler
             hidden.Add(57);hidden.ExpireHidden();Check(hidden.ActiveID==57,"hidden checkpoint remains available");
             Console.Printf("UTNT_UI_PROFILE: 1000 stable notice prepares: 0 wraps; text/width changes: %d wraps",f.LayoutBuilds-builds);
         }
+        if(e.Name=="uitcard")
+        {
+            let f=UTNTPickupFeed(StaticEventHandler.Find('UTNTPickupFeed'));
+            if(!e.Args[0]) Check(f.Items.Size()==0,"no hidden card queued");
+            else Check(f.HintModes.Size()==1 && f.HintModes[0]==e.Args[0]-1,"expected visible hint mode");
+        }
+        if(e.Name=="uitlastlock")
+        {
+            Check(!!UTNTObjectivePlaque.LastLock().Length()==!!e.Args[0],"last lock in manual objectives");
+            Check(!e.Args[0] || fixtureState.DeniedNotice[0]==1009,"correct red skull");
+            Check(e.Args[0] || UTNTNoticeFeed.Priority(h.NoticeFeed.ActiveID)!=3,"no stale denial");
+        }
+        if(e.Name=="uitfeedback")
+        {
+            let handler=UTNTAbilityHandler(EventHandler.Find('UTNTAbilityHandler'));
+            Check((handler.DeniedUntil[0]>level.time)==!!e.Args[0] && handler.DeniedUntil[1]==0,
+                "time-limited signal on rejected card only");
+        }
         if(e.Name=="uitlayout")
         {
             Check(UTNTUILayout.Scale()>=1,"UI text never scales below native pixels");
@@ -151,9 +196,25 @@ class UTNTUIRegressionView : StaticEventHandler
             }
             if(h.NoticeFeed.ActiveID && h.NoticeFeed.ActiveID!=9001)
             {
-                Check(h.NoticeFeed.LastTop>=UTNTUILayout.Top(),"notice is below the boss reservation");
-                Check(h.NoticeFeed.LastBottom<=h.VoiceTop,"notice does not overlap subtitles");
+                let feed=h.NoticeFeed;
+                if(feed.Deferred)
+                {
+                    Check(feed.LastTop==0 && feed.LastBottom==0,"deferred notice has no drawn bounds");
+                    Check(feed.ActiveID==328 && feed.Age<7,"crowded hint retains its reading time");
+                }
+                else
+                {
+                    Check(feed.LastTop>=UTNTUILayout.Top(),"notice is below the boss reservation");
+                    Check(feed.LastBottom<=h.VoiceTop,"notice does not overlap subtitles");
+                }
             }
+        }
+        if(e.Name=="uitresumed")
+        {
+            let feed=h.NoticeFeed;
+            Check(feed.ActiveID==328 && !feed.Deferred && feed.Age>0,"deferred hint returns when the briefing clears");
+            Check(feed.LastTop>=UTNTUILayout.Top() && feed.LastBottom>feed.LastTop
+                && feed.LastBottom<=h.VoiceTop,"resumed hint fits between boss and subtitles");
         }
         if(e.Name=="uitsecret") {h.EnsureNotices();h.NoticeFeed=new("UTNTNoticeFeed");h.NoticeFeed.Add(9001,2);}
         if(e.Name=="uitchapterview")

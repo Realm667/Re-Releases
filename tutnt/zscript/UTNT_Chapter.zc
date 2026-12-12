@@ -128,7 +128,9 @@ class UTNTChapterState : Object
         if(op==0) Revealed[p]=true;
         else if(op==1 || op==2)
         {
-            Pages[p]=clamp(Pages[p]+(op==1?1:-1),0,pageCount-1);
+            // A local reflow can reduce the page count before the next input.
+            int visiblePage=clamp(Pages[p],0,pageCount-1);
+            Pages[p]=clamp(visiblePage+(op==1?1:-1),0,pageCount-1);
             PageTimes[p]=level.time; Revealed[p]=op==2;
         }
         else if(op==3 && p==Leader() && level.time>=StartTime+(Intro ? 15 : 210))

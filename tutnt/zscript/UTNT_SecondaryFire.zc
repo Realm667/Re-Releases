@@ -552,6 +552,8 @@ class UTNTSecondaryInfo : Object
 class UTNTSecondaryHints : Thinker
 {
     int Seen[MAXPLAYERS];
+    // Pickup history remains deterministic. Delivery is acknowledged separately.
+    int Pending[MAXPLAYERS];
     static UTNTSecondaryHints Get(bool create=true)
     {
         let it=ThinkerIterator.Create('UTNTSecondaryHints',STAT_STATIC);
@@ -564,7 +566,9 @@ class UTNTSecondaryHints : Thinker
         if(playerNumber<0 || playerNumber>=MAXPLAYERS || mode<1 || mode>9)return false;
         let h=Get();int bit=1<<(mode-1);
         if(h.Seen[playerNumber]&bit)return false;
-        h.Seen[playerNumber]|=bit;return true;
+        h.Seen[playerNumber]|=bit;
+        h.Pending[playerNumber]|=bit;
+        return true;
     }
 }
 
