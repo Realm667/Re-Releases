@@ -121,7 +121,7 @@ class UTNTExplorationUI ui
         }
     }
 
-    static void DrawSecret(int found,double alpha,double bottomLimit=-1,double topLimit=-1)
+    static bool DrawSecret(int found,double alpha,double bottomLimit=-1,double topLimit=-1)
     {
         double s=UTNTUILayout.Scale(),width=UTNTUILayout.Width(300);
         Font font=Font.GetFont('SmallFont');
@@ -129,12 +129,14 @@ class UTNTExplorationUI ui
         let count=font.BreakLines(String.Format(Local("UTNT_SECRET_COUNT"),found,level.total_secrets),int(width-70));
         double lh=font.GetHeight()+3,height=max(40,20+(title.Count()+count.Count())*lh);
         double y=UTNTUILayout.NoticeTop(height,s,bottomLimit,topLimit);
+        if(y<0) return false;
         double x=(Screen.GetWidth()-width*s)/2;
         Frame(x,y,width,height,s,alpha);
         SecretSeal(x+28*s,y+height*s/2,s,alpha);
         double cy=10;
         for(int i=0;i<title.Count();i++) {Text(title.StringAt(i),x+57*s,y+cy*s,s,0xc9954b,alpha);cy+=lh;}
         for(int i=0;i<count.Count();i++) {Text(count.StringAt(i),x+57*s,y+cy*s,s,0xcac4b8,alpha);cy+=lh;}
+        return true;
     }
 
     static void PlayerArrow(double x,double y,double s)

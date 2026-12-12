@@ -73,7 +73,15 @@ class UTNTAbilityHUD ui
         }
         else if(locked) { status=UTNTExplorationUI.Local("UTNT_AB_LOCKED"); progress=0; }
         else status=UTNTExplorationUI.Local("UTNT_AB_READY");
-        UTNTExplorationUI.Text(status,x+37*s,y+18*s,s,active?color:0xbababa);
+        let handler=UTNTAbilityHandler(EventHandler.Find('UTNTAbilityHandler'));
+        int left=handler ? handler.DeniedUntil[slot-1]-level.time : 0;
+        bool denied=!ready && left>0 && left<=18 && a.Owner==players[consoleplayer].mo;
+        if(denied)
+        {
+            double emphasis=CVar.GetCVar('UTNT_reducedfx',players[consoleplayer]).GetBool()?0.55:min(0.85,left/12.0);
+            UTNTObjectivePlaque.Rect(x,y,s,36,28,112,1,0xf2bc68,emphasis);
+        }
+        UTNTExplorationUI.Text(status,x+37*s,y+18*s,s,denied?0xffd692:active?color:0xbababa);
         let [k1,k2]=Bindings.GetKeysForCommand(slot==1?"utnt_offense":"utnt_defense");
         String key=k1?KeyBindings.NameKeys(k1,0,false):"--";
         double ks=min(s,36*s/max(1,font.StringWidth(key)));

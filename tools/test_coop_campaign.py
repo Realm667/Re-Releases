@@ -13,7 +13,7 @@ try:
   label=f'coop-campaign-{i}'
   ini=logs/(label+'.ini');ini.write_text('[GlobalSettings]\nvid_fullscreen=false\nwin_w=658\nwin_h=527\nvid_maxfps=35\n')
   cfg=logs/(label+'.cfg');cfg.write_text('\n')
-  args=[str(engine),'-iwad',str(iwad),'-file',str(mod),str(ROOT/'tools/coop-campaign'),'-config',str(ini),'-noautoload','-nosound','-stdout','-noidle','+vid_fullscreen','false','+vid_preferbackend','1','+playerclass',('Marine','Scout','Commando','Marine')[i],'+UTNT_fxquality',str(i),'+UTNT_reducedfx','true' if i==2 else 'false','+map','TNT04A','+exec',str(cfg)]
+  args=[str(engine),'-iwad',str(iwad),'-file',str(mod),str(ROOT/'tools/coop-campaign'),'-config',str(ini),'-noautoload','-nosound','-stdout','-noidle','+vid_fullscreen','false','+vid_preferbackend','1','+playerclass',('Marine','Scout','Commando','Marine')[i],'+UTNT_fxquality',str(i),'+UTNT_reducedfx','true' if i==2 else 'false','+map','TNT04A','+exec',cfg.as_posix()]
   args+=['-host','4','-port','15229'] if i==0 else ['-join','127.0.0.1:15229']
   f=(logs/(label+'.log')).open('wb')
   child=subprocess.Popen(args,cwd=codex_root(ROOT),stdout=f,stderr=subprocess.STDOUT,startupinfo=si,creationflags=subprocess.CREATE_NO_WINDOW)
@@ -28,7 +28,7 @@ try:
  for i,(child,f,label) in enumerate(processes):
   out=(logs/(label+'.log')).read_text(errors='replace')
   marker='UTNT_COOP_CAMPAIGN_COMPLETE'
-  ok=marker in out and not any(e in out for e in ('UTNT_ASSERT FAIL','VM execution aborted','Consistency failure'))
+  ok=marker in out and not any(e in out for e in ('UTNT_ASSERT FAIL','VM execution aborted','Consistency failure','Could not open'))
   if child.poll() is None:child.terminate()
   code=child.wait(timeout=5);f.close()
   results.append(dict(label=label,ok=ok,exit=code,assertions=out.count('UTNT_ASSERT PASS'),teardown='runner cleanup after assertions'))

@@ -368,7 +368,9 @@ class UTNTAbilityHandler : EventHandler
     {
         if(e.Name!="utnt_ability" || e.Player<0 || e.Player>=MAXPLAYERS || !playeringame[e.Player]) return;
         let a=UTNTAbilities.Get(players[e.Player].mo);
-        if(a) a.Activate(e.Args[0]);
+        int slot=e.Args[0];
+        if(a && slot>=1 && slot<=2 && !a.Activate(slot) && !a.Unavailable())
+            EventHandler.SendInterfaceEvent(e.Player,"utnt_ability_denied",slot);
     }
     override void WorldThingDamaged(WorldEvent e)
     {
@@ -383,8 +385,16 @@ class UTNTAbilityHandler : EventHandler
         { LoseTarget(e.Thing,e.Thing.target); return true; }
         return false;
     }
+    transient ui int DeniedUntil[2];
     override void InterfaceProcess(ConsoleEvent e)
     {
+        if(e.Name=="utnt_ability_denied" && e.Args[0]>=1 && e.Args[0]<=2)
+        {
+            int i=e.Args[0]-1;
+            // Do not turn repeated key presses into a strobe.
+            if(level.time>=DeniedUntil[i]) DeniedUntil[i]=level.time+18;
+            return;
+        }
         if(e.Name!="utnt_ability_sound" || e.Args[0]<0 || e.Args[0]>2) return;
         String cue=e.Args[0]==1?"utnt/ability/start":e.Args[0]==2?"utnt/ability/end":"misc/chat";
         // Local, non-positional feedback: gunfire cannot cut off this channel.

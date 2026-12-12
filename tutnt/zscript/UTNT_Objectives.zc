@@ -108,7 +108,7 @@ class UTNTObjectivePlaque ui
         return UTNTCampaignStats.ObjectiveEpisode(UTNTCampaignStats.MapNumber());
     }
 
-    static double DrawCompact(int episode,int startTime,int endTime,double fracTic)
+    static double DrawCompact(int episode,int startTime,int endTime,double fracTic,double bottomLimit=-1)
     {
         // Clamp old savegame timers too: the automatic overview lasts four seconds.
         endTime=min(endTime,startTime+140);
@@ -125,7 +125,7 @@ class UTNTObjectivePlaque ui
         }
         // Inter-line and inter-objective spacing belongs only between rows.
         height-=3+7;
-        double x=UTNTUILayout.Margin(), y=UTNTUILayout.CornerTop(width*scale);
+        double x=UTNTUILayout.Margin(), y=UTNTUILayout.CornerTop(width*scale,height*scale,bottomLimit);
         Rect(x,y,scale,0,0,width,height,0x090806,alpha*0.74);
         Rect(x,y,scale,0,0,width,1,0x80613a,alpha);
         Rect(x,y,scale,0,height-1,width,1,0x443721,alpha);
@@ -216,7 +216,7 @@ class UTNTObjectivePlaque ui
         Rect(x,y,scale,18,6,width-36,1,0xbc4c11,alpha*0.85);
     }
 
-    static double DrawCompletion(int code,int startTime,int endTime,double frac,bool reduced)
+    static double DrawCompletion(int code,int startTime,int endTime,double frac,bool reduced,double bottomLimit=-1)
     {
         int episode=code>>8,row=code&15,mask=(code>>4)&7;
         if(episode<1 || episode>9 || row<1 || row>Count(episode)) return 0;
@@ -224,7 +224,7 @@ class UTNTObjectivePlaque ui
         double alpha=clamp(min((now-startTime)/7.0,(endTime-now)/7.0),0,1);
         if(alpha<=0) return 0;
         double scale=UTNTUILayout.Scale(),width=UTNTUILayout.Width(300);
-        double x=UTNTUILayout.Margin(),y=UTNTUILayout.CornerTop(width*scale);
+        double x=UTNTUILayout.Margin();
         Font font=Font.GetFont('SmallFont');
         String heading=StringTable.Localize(CompletedCount(mask)==Count(episode) ? "$UTNT_OBJ_ALL_DONE" : "$UTNT_OBJ_DONE_HEADING");
         String consequence=episode==5 && row==2 ? StringTable.Localize("$UTNT_OBJ_PILLARS") : "";
@@ -233,6 +233,7 @@ class UTNTObjectivePlaque ui
         let consequences=font.BreakLines(consequence,int(width-92));
         double lineHeight=font.GetHeight()+4;
         double height=max(80,36+(headings.Count()+titles.Count()+consequences.Count())*lineHeight);
+        double y=UTNTUILayout.CornerTop(width*scale,height*scale,bottomLimit);
         CompletionFrame(x,y,scale,width,height,alpha);
         Badge(row,x+20*scale,y+19*scale,scale*0.85,alpha);
         double age=now-startTime-7;
@@ -247,6 +248,13 @@ class UTNTObjectivePlaque ui
         if(consequence.Length()) for(int i=0;i<consequences.Count();i++)
         { Lettering(font,consequences.StringAt(i),x+72*scale,y+cursor*scale,scale,0xffc6b996,alpha);cursor+=lineHeight; }
         return y+height*scale;
+    }
+
+    static String LastLock()
+    {
+        let h=UTNTWorldHandler(EventHandler.Find('UTNTWorldHandler'));
+        int id=h ? h.DeniedNotice[consoleplayer] : 0;
+        return id ? UTNTNoticeFeed.Plain(UTNTNoticeFeed.Text(id)) : "";
     }
 
     // At small viewports or alongside subtitles, trade ornament space for readable type.
@@ -272,6 +280,12 @@ class UTNTObjectivePlaque ui
         rows.Push("");shades.Push(0);
         let footer=font.BreakLines(String.Format("%d / %d  %s",CompletedCount(mask),Count(episode),StringTable.Localize("$UTNT_OBJ_PROGRESS")),int(width-28));
         for(int i=0;i<footer.Count();i++) {rows.Push(footer.StringAt(i));shades.Push(0xcbb995);}
+        String lockText=LastLock();
+        if(lockText.Length())
+        {
+            let lockLines=font.BreakLines(lockText,int(width-28));
+            for(int i=0;i<lockLines.Count();i++) {rows.Push(lockLines.StringAt(i));shades.Push(0xffc36b);}
+        }
         double height=24+rows.Size()*lineHeight;
         // Native pixel text is the lower bound, never compressed below one pixel.
         s=max(1,min(s,(bottom-UTNTUILayout.Top())/height));
@@ -294,7 +308,9 @@ class UTNTObjectivePlaque ui
         Array<double> rowHeights;
         double textSize=1.6;
         double lineHeight=(small.GetHeight()+3)*textSize;
-        double height=170;
+        String lockText=LastLock();
+        double extra=lockText.Length()?26:0;
+        double height=170+extra;
         for (int i=0;i<count;i++)
         {
             let lines=small.BreakLines(Text(episode,i+1,false),int(390/textSize));
@@ -346,9 +362,15 @@ class UTNTObjectivePlaque ui
             if (i<count-1)
                 Rect(x,y,scale,38,rowY-13,444,0.7,0x64573c,alpha*0.65);
         }
-        Rect(x,y,scale,38,height-42,444,1,0x64573c,alpha*0.8);
+        Rect(x,y,scale,38,height-42-extra,444,1,0x64573c,alpha*0.8);
         String footer=String.Format("%d / %d  %s",CompletedCount(mask),count,StringTable.Localize("$UTNT_OBJ_PROGRESS"));
         double fs=min(1.3,444.0/max(1,small.StringWidth(footer)))*scale;
-        Lettering(small,footer,x+(520*scale-small.StringWidth(footer)*fs)/2,y+(height-30)*scale,fs,0xffc9b175,alpha);
+        Lettering(small,footer,x+(520*scale-small.StringWidth(footer)*fs)/2,y+(height-30-extra)*scale,fs,0xffc9b175,alpha);
+        if(extra)
+        {
+            double ls=min(1.3,444.0/max(1,small.StringWidth(lockText)))*scale;
+            Lettering(small,lockText,x+(520*scale-small.StringWidth(lockText)*ls)/2,
+                y+(height-30)*scale,ls,0xffffc36b,alpha);
+        }
     }
 }

@@ -11,6 +11,14 @@ class UTNTNoticeFeed ui
     double CachedWidest;
     int ActiveID, ActiveValue, Age, Hold;
     int Shown;
+    bool Deferred;
+
+    void ClearLocks()
+    {
+        if(Priority(ActiveID)==3) {ActiveID=0;Deferred=false;}
+        for(int i=IDs.Size()-1;i>=0;i--)
+            if(Priority(IDs[i])==3) RemoveQueued(i);
+    }
 
     static String Text(int id,int value=-1)
     {
@@ -64,6 +72,7 @@ class UTNTNoticeFeed ui
 
     void Start(int id,int value,int expiry=0)
     {
+        Deferred=false;
         ActiveID=id; ActiveValue=value; ActiveExpires=expiry; Age=0;
         Hold=clamp(75+Plain(Text(id,value)).Length(),105,350);
         Shown++;
@@ -120,6 +129,11 @@ class UTNTNoticeFeed ui
     void Tick()
     {
         Prune();
+        if(Deferred && ActiveID)
+        {
+            if(!ActiveExpires || level.time<ActiveExpires) return;
+            ActiveID=0;Deferred=false;
+        }
         if(ActiveID && ++Age<7+Hold+11) return;
         ActiveID=0;
         if(IDs.Size())
@@ -197,6 +211,8 @@ class UTNTNoticeFeed ui
         double width=max(144,widest+44),lineHeight=font.GetHeight()+3;
         double height=max(32,lines.Count()*lineHeight+16);
         double top=UTNTUILayout.NoticeTop(height,scale,bottomLimit,topLimit);
+        Deferred=top<0;
+        if(Deferred) { LastTop=LastBottom=0;return; }
         LastTop=top;LastBottom=top+height*scale;
         double left=(Screen.GetWidth()-width*scale)/2;
         UTNTObjectivePlaque.Rect(left,top,scale,2,3,width,height,0x191327,alpha*.8);
@@ -221,9 +237,15 @@ class UTNTNoticeFeed ui
     void Draw(double frac,double bottomLimit=-1,double topLimit=-1)
     {
         double alpha=Opacity(frac);
+        // Re-evaluate the fit even on a whole-tic frame at age zero.
+        if(Deferred && ActiveID && Age==0) alpha=max(alpha,1.0/7);
         if(alpha<=0) return;
         if(ActiveID==225 || ActiveID==226) { DrawCoins(alpha,bottomLimit,topLimit); return; }
-        if(ActiveID==9001) { UTNTExplorationUI.DrawSecret(ActiveValue,alpha,bottomLimit,topLimit); return; }
+        if(ActiveID==9001)
+        {
+            Deferred=!UTNTExplorationUI.DrawSecret(ActiveValue,alpha,bottomLimit,topLimit);
+            return;
+        }
         Font font=Font.GetFont('SmallFont');
         double scale=UTNTUILayout.Scale();
         Prepare(Text(ActiveID,ActiveValue),int(UTNTUILayout.Width(360)-36));
@@ -234,6 +256,8 @@ class UTNTNoticeFeed ui
         int l=int(round((Screen.GetWidth()-width*scale)/2));
         int r=int(round((Screen.GetWidth()+width*scale)/2));
         double top=UTNTUILayout.NoticeTop(height,scale,bottomLimit,topLimit);
+        Deferred=top<0;
+        if(Deferred) { LastTop=LastBottom=0;return; }
         LastTop=top;LastBottom=top+height*scale;
         int t=int(round(top));
         int b=int(round(top+height*scale));

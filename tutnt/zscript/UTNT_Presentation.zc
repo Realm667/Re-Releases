@@ -201,6 +201,50 @@ class UTNTWorldHandler : EventHandler
                 EventHandler.SendInterfaceEvent(p,"utnt_notice",id,value);
     }
 
+    // Only the most recent denied interaction belongs on this player's manual plaque.
+    // The line references follow this map's save and hub lifetime.
+    Line DeniedDoor[MAXPLAYERS];
+    int DeniedNotice[MAXPLAYERS];
+    double DoorGap[MAXPLAYERS];
+    bool HasDenials;
+
+    void ForgetDoor(int p)
+    {
+        DeniedDoor[p]=null;DeniedNotice[p]=0;
+        if(playeringame[p]) EventHandler.SendInterfaceEvent(p,"utnt_lock_clear");
+    }
+
+    override void PlayerDisconnected(PlayerEvent e) { ForgetDoor(e.PlayerNumber); }
+
+    override void WorldLineActivated(WorldEvent e)
+    {
+        if(!HasDenials) return;
+        for(int p=0;p<MAXPLAYERS;p++)
+        {
+            let door=DeniedDoor[p];
+            if(door && (door==e.ActivatedLine || (DoorGap[p]<8 && door.backsector
+                && door.backsector==e.ActivatedLine.backsector))) ForgetDoor(p);
+        }
+    }
+
+    void RefreshDenials()
+    {
+        HasDenials=false;
+        for(int p=0;p<MAXPLAYERS;p++)
+        {
+            if(!DeniedNotice[p]) continue;
+            let door=DeniedDoor[p];
+            let pawn=players[p].mo;
+            int key=(DeniedNotice[p]-1000)/2;
+            if(!door || !playeringame[p] || !door.special || UTNTNoticeLocks.Lock(door)!=key
+                || (DoorGap[p]<8 && door.backsector
+                    && door.backsector.CenterCeiling()-door.backsector.CenterFloor()>DoorGap[p]+12)
+                || pawn && pawn.CheckKeys(key,UTNTNoticeLocks.Remote(door),true))
+                ForgetDoor(p);
+            else HasDenials=true;
+        }
+    }
+
     override void WorldLinePreActivated(WorldEvent e)
     {
         if(!e.ShouldActivate || !e.Thing || !e.Thing.player) return;
@@ -211,8 +255,16 @@ class UTNTWorldHandler : EventHandler
         // Execute the engine's actual failure path once, including its key-try sound.
         // The interface event replaces only that freshly attached CNTR message.
         e.Thing.CheckKeys(lock,remote,false);
-        if(e.Thing.CheckLocalView())
-            EventHandler.SendInterfaceEvent(e.Thing.PlayerNumber(),"utnt_key_notice",1000+lock*2+int(remote));
+        int p=e.Thing.PlayerNumber();
+        if(p>=0 && p<MAXPLAYERS)
+        {
+            DeniedDoor[p]=e.ActivatedLine;
+            let sector=e.ActivatedLine.backsector;
+            DoorGap[p]=sector ? sector.CenterCeiling()-sector.CenterFloor() : 0;
+            DeniedNotice[p]=1000+lock*2+int(remote);
+            HasDenials=true;
+            if(e.Thing.CheckLocalView()) EventHandler.SendInterfaceEvent(p,"utnt_key_notice",DeniedNotice[p]);
+        }
         e.ShouldActivate=false;
     }
 
@@ -336,6 +388,7 @@ class UTNTWorldHandler : EventHandler
 
     override void WorldTick()
     {
+        if(HasDenials && level.time%5==0) RefreshDenials();
         if(Chapter) Chapter.Tick();
         UTNTMachineBurst.Tick(self);
         TickVoice();
@@ -532,8 +585,13 @@ class UTNTPresentation : StaticEventHandler
             }
             return;
         }
+        if(e.Name=="utnt_lock_clear")
+        {
+            EnsureNotices();NoticeFeed.ClearLocks();return;
+        }
         if(e.Name!="utnt_notice" && e.Name!="utnt_key_notice") return;
         EnsureNotices();
+        if(e.Name=="utnt_key_notice" && NoticeFeed.ActiveID!=e.Args[0]) NoticeFeed.ClearLocks();
         if(e.Name=="utnt_key_notice" && StatusBar)
         {
             // UZDoom C_MidPrint uses MAKE_ID('C','N','T','R').
@@ -753,6 +811,19 @@ class UTNTPresentation : StaticEventHandler
             +(ObjectivesFadeTics-PreviousObjectivesFadeTics)*e.FracTic)/7.0;
         bool readObjectives=objectivesAlpha>0 && !menuactive && ConsoleState==0
             && !paused && player.health>0;
+        double limit=max(0,VoiceTop-UTNTUILayout.Gap());
+        let pickup=UTNTPickupFeed(StaticEventHandler.Find('UTNTPickupFeed'));
+        if(pickup)
+        {
+            pickup.DeferCard=false;
+            if(pickup.Items.Size())
+            {
+                double cardBottom=pickup.ReservedBottom();
+                // Give short-lived interaction failures first use of the centre.
+                pickup.DeferCard=cardBottom>limit
+                    || (NoticeFeed && UTNTNoticeFeed.Priority(NoticeFeed.ActiveID)==3);
+            }
+        }
         double noticeTop=UTNTUILayout.Top();
         int episode=camera && readObjectives ? UTNTObjectivePlaque.CurrentEpisode() : 0;
         if (episode>0)
@@ -760,13 +831,14 @@ class UTNTPresentation : StaticEventHandler
         else if (camera && !menuactive && handler && handler.CompletionCode
             && level.time<handler.CompletionEndTime)
             noticeTop=UTNTObjectivePlaque.DrawCompletion(handler.CompletionCode,handler.CompletionStartTime,
-                handler.CompletionEndTime,e.FracTic,reduced);
+                handler.CompletionEndTime,e.FracTic,reduced,limit);
         else if (camera && !menuactive && handler && handler.ObjectiveEpisode
             && level.time<min(handler.ObjectiveEndTime,handler.ObjectiveStartTime+140))
             noticeTop=UTNTObjectivePlaque.DrawCompact(handler.ObjectiveEpisode,
-                handler.ObjectiveStartTime,handler.ObjectiveEndTime,e.FracTic);
+                handler.ObjectiveStartTime,handler.ObjectiveEndTime,e.FracTic,limit);
+        if(pickup) noticeTop=max(noticeTop,pickup.ReservedBottom());
         if(camera && !readObjectives && !menuactive && ConsoleState==0 && NoticeFeed)
-            NoticeFeed.Draw(e.FracTic,VoiceTop-UTNTUILayout.Gap(),noticeTop+UTNTUILayout.Gap());
+            NoticeFeed.Draw(e.FracTic,limit,noticeTop+UTNTUILayout.Gap());
         DrawVoice(player);
 
         if (!handler || !handler.BossKind || handler.BossMaxHP <= 0 || !camera || cutscene || !CVar.GetCVar('UTNT_bosshud', player).GetBool()) return;

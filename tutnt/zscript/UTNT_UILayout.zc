@@ -40,19 +40,27 @@ class UTNTUILayout ui
     static double PickupWidth() { return Width(276); }
     static double PickupLeft() { return (Screen.GetWidth()-PickupWidth()*Scale())/2; }
     static double PickupTop() { return Top(); }
-    static double CornerTop(double width)
+    static double CornerTop(double width,double height=0,double bottomLimit=-1)
     {
         double top=Top(),left=PickupLeft(),right=left+PickupWidth()*Scale();
         if(Margin()+width<=left-Gap() || Margin()>=right+Gap()) return top;
         let feed=UTNTPickupFeed(StaticEventHandler.Find('UTNTPickupFeed'));
-        return feed ? max(top,feed.ReservedBottom()+Gap()) : top;
+        if(!feed) return top;
+        double y=max(top,feed.ReservedBottom()+Gap());
+        if(bottomLimit>=0 && y>top && y+height>bottomLimit)
+        {
+            feed.DeferCard=true;
+            return top;
+        }
+        return y;
     }
-    // A crowded stack still honors the upper bound first.
+    // Negative means the entire notice must wait for room.
     static double NoticeTop(double height,double scale,double bottomLimit,double topLimit)
     {
         double bottom=bottomLimit<0 ? Bottom() : bottomLimit;
         double minimum=topLimit<0 ? Top() : max(Top(),topLimit);
-        return clamp(Screen.GetHeight()*0.40-height*scale/2,minimum,max(minimum,bottom-height*scale));
+        if(minimum+height*scale>bottom) return -1;
+        return clamp(Screen.GetHeight()*0.40-height*scale/2,minimum,bottom-height*scale);
     }
     static double VoiceScale()
     {
