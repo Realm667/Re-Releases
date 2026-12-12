@@ -19,7 +19,7 @@ for ep in a.episodes:
    if ep==10:cmd+=['netevent uitmap 99','netevent uitphase 2',f'screenshot logs/{label}-ending.png']
    else:cmd+=['netevent uitmap 88',f'screenshot logs/{label}-endmap.png']
   else:cmd+=['wait 105',f'netevent uitmap {dest}']
-  cmd+=['netevent uitcomplete','wait 3','echo UTNT_TEST_END','wait 3','quit']
+  cmd+=['netevent uitcomplete','wait 20','echo UTNT_TEST_END','wait 3','quit']
   r=run_case(os.environ['UTNT_ENGINE'],os.environ['UTNT_IWAD'],mod=a.mod,mapname='INTERMAP',addon=addon,
       renderer=a.renderer,label=label,commands='; '.join(cmd)+'\n',timeout=115 if ep>=8 else 35,regression=True,
       settings=[('con_notifytime',0),('i_pauseinbackground',False),('vid_activeinbackground',True)])

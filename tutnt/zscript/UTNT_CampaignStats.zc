@@ -30,7 +30,13 @@ class UTNTCampaignStats : Thinker
         return result;
     }
 
-    static int MapNumber()
+    // TNT03A1 and TNT03A2 share one objective set, including on hub return.
+    clearscope static int ObjectiveEpisode(int mapNumber)
+    {
+        return mapNumber>=4 ? mapNumber-1 : mapNumber;
+    }
+
+    clearscope static int MapNumber()
     {
         String maps[]={"TNT01","TNT02","TNT03A1","TNT03A2","TNT03B","TNT04A","TNT04B","TNT04CN","TNT04C","TNTLE"};
         for(int i=0;i<10;i++) if(level.MapName ~== maps[i]) return i+1;
@@ -73,9 +79,9 @@ class UTNTCampaignStats : Thinker
     int ObjectiveCount(int episode,bool campaign)
     {
         int count=0;
+        int mapped=ObjectiveEpisode(episode);
         for(int ep=1;ep<=9;ep++)
         {
-            int mapped=episode==4 ? 3 : episode>=5 ? episode-1 : episode;
             if(!campaign && mapped!=ep) continue;
             for(int bit=0;bit<3;bit++) if(Objectives[ep]&(1<<bit)) count++;
         }

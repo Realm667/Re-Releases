@@ -24,6 +24,11 @@ class UTNTAbilities : Inventory
         return who ? UTNTAbilities(who.FindInventory('UTNTAbilities',true)) : null;
     }
 
+    clearscope static int KindFor(readonly<Actor> pawn)
+    {
+        return pawn is 'Scout'?1:pawn is 'Commando'?2:0;
+    }
+
     static bool Cloaked(Actor who)
     {
         let a=Get(who);
@@ -43,7 +48,7 @@ class UTNTAbilities : Inventory
     bool Activate(int slot)
     {
         if(slot<1 || slot>2 || Unavailable() || ActiveSlot || LockRemaining || Cooldown[slot-1]) return false;
-        ClassKind=Owner is 'Scout'?1:Owner is 'Commando'?2:0;
+        ClassKind=KindFor(Owner);
         ActiveSlot=slot; Remaining=DURATION; Elapsed=0;
         UTNTStatsHandler.Ability(Owner.PlayerNumber(),ClassKind,slot);
         if(ClassKind==1 && slot==2)
@@ -98,7 +103,7 @@ class UTNTAbilities : Inventory
     {
         Super.Tick();
         if(!Owner || !Owner.player) return;
-        ClassKind=Owner is 'Scout'?1:Owner is 'Commando'?2:0;
+        ClassKind=KindFor(Owner);
         for(int i=0;i<2;i++) if(Cooldown[i]>0)
         {
             Cooldown[i]--;

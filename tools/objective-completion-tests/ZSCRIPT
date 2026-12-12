@@ -51,6 +51,18 @@ class UTNTCompletionUITest : StaticEventHandler
             Check(t.Notifications==e.Args[0],"each completed goal appears exactly once");
         }
         if(e.Name=="objmap") Check(level.MapName~==StringTable.Localize(String.Format("$UTNT_TEST_MAP_%d",e.Args[0])),"authored transition destination preserved");
+        if(e.Name=="objdeparting")
+        {
+            let stats=UTNTStatsHandler(EventHandler.Find('UTNTStatsHandler'));
+            Check(stats && stats.Departing && stats.DepartureTics>0 && stats.DepartureTics<35,
+                "chapter departure is fading before the map change");
+        }
+        if(e.Name=="objroute")
+        {
+            Check(UTNTCampaignStats.MapNumber()==e.Args[0],"campaign map index follows the authored route");
+            Check(UTNTObjectivePlaque.CurrentEpisode()==e.Args[1],"manual objectives use the campaign episode");
+            Check(UTNTCampaignStats.ObjectiveEpisode(e.Args[0])==e.Args[1],"ledger grouping agrees with manual objectives");
+        }
         if(e.Name=="objcompletionresources")
         {
             Check(TexMan.CheckForTexture('UTOBJART').isValid(),"completion frame artwork available");

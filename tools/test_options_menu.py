@@ -23,7 +23,7 @@ def main():
         print(Path(compiled['log']).read_text(encoding='utf-8')[-5000:]); return 1
     menus = ['OptionsMenuSimple','UTNTOptions','UTNTControlsOptions','UTNTFeedbackOptions',
              'UTNTWorldOptions','UTNTAtmosphereOptions','UTNTEnvironmentOptions','UTNTCombatOptions',
-             'UTNTVoiceOptions','UTNTComfortOptions','UTNTDisplayOptions','UTNTHUDOptions']
+             'UTNTVoiceOptions','UTNTComfortOptions','UTNTDisplayOptions','UTNTDistanceOptions','UTNTDiagnosticsOptions','UTNTHUDOptions']
     results = []
     for lang in args.languages:
         commands = ['wait 70','event utntoptionscheck','wait 3']

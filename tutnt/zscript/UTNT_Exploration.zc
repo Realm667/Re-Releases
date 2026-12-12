@@ -128,10 +128,8 @@ class UTNTExplorationUI ui
         let title=font.BreakLines(Local("UTNT_SECRET_FOUND"),int(width-70));
         let count=font.BreakLines(String.Format(Local("UTNT_SECRET_COUNT"),found,level.total_secrets),int(width-70));
         double lh=font.GetHeight()+3,height=max(40,20+(title.Count()+count.Count())*lh);
-        double bottom=bottomLimit<0 ? UTNTUILayout.Bottom() : bottomLimit;
+        double y=UTNTUILayout.NoticeTop(height,s,bottomLimit,topLimit);
         double x=(Screen.GetWidth()-width*s)/2;
-        double minimum=topLimit<0 ? UTNTUILayout.Top() : max(UTNTUILayout.Top(),topLimit);
-        double y=clamp(Screen.GetHeight()*0.40-height*s/2,minimum,max(minimum,bottom-height*s));
         Frame(x,y,width,height,s,alpha);
         SecretSeal(x+28*s,y+height*s/2,s,alpha);
         double cy=10;

@@ -43,6 +43,7 @@ class HUDStackUI : StaticEventHandler
         bool overlaps=UTNTUILayout.Margin()+cornerWidth>UTNTUILayout.PickupLeft()-UTNTUILayout.Gap();
         Check(overlaps ? UTNTUILayout.CornerTop(cornerWidth)>=pickupBottom+UTNTUILayout.Gap()-0.5
             : UTNTUILayout.CornerTop(cornerWidth)==UTNTUILayout.Top(),"corner objectives clear the centered pickup only when necessary");
+        Check(abs(feed.ReservedBottom()-pickupBottom)<0.01,"pickup reserve matches wrapped card height");
         Check(abilityTop-pickupBottom>=8*scale-0.5,"pickup clears ability cards by eight scaled pixels");
         Check(abilityTop+39*abilityScale<=StatusBar.GetTopOfStatusBar(),"ability cards clear the status bar");
         double margin=UTNTUILayout.AbilityMargin();

@@ -225,7 +225,7 @@ class UTNTWorldHandler : EventHandler
     {
         let handler=UTNTWorldHandler(EventHandler.Find('UTNTWorldHandler'));
         if (!handler) return;
-        int episode=mapNumber>=5 ? mapNumber-1 : mapNumber;
+        int episode=UTNTCampaignStats.ObjectiveEpisode(mapNumber);
         if (mapNumber==4 || episode<1 || episode>9) return;
         // This adapter is invoked once by the existing OPEN script on every peer.
         // Never restart the same map's briefing on a duplicate call or respawn.
@@ -352,17 +352,16 @@ class UTNTWorldHandler : EventHandler
         double mistScale=level.MapName ~== "TNT03A2" ? 0.8 : level.MapName ~== "TNTLE" ? 1.25 : 1.0;
         level.ChangeSkyMist(TexMan.CheckForTexture('SKYMISTA'),enabled,mistScale);
         level.SetThickFog(enabled ? distance : -1,enabled ? density : 30);
+        Color tint=level.MapName ~== "TNTLE" ? 0x21160f : level.MapName ~== "TNT03A2" ? 0x131923 : 0x101823;
         if (enabled)
         {
             if(AtmosphereApplied && !AtmosphereDensityReady)
                 for(int i=0;i<AtmosphereSectors.Size();i++)
                 {
                     let s=level.Sectors[AtmosphereSectors[i]];
-                    Color oldTint=level.MapName ~== "TNTLE" ? 0x21160f : level.MapName ~== "TNT03A2" ? 0x131923 : 0x101823;
-                    if(s.ColorMap.FadeColor==oldTint && s.ColorMap.FogDensity==0) s.SetFogDensity(8);
+                    if(s.ColorMap.FadeColor==tint && s.ColorMap.FogDensity==0) s.SetFogDensity(8);
                 }
             TextureID sky=TexMan.CheckForTexture('F_SKY1');
-            Color tint=level.MapName ~== "TNTLE" ? 0x21160f : level.MapName ~== "TNT03A2" ? 0x131923 : 0x101823;
             for (int i=0;i<level.Sectors.Size();i++)
             {
                 let sector=level.Sectors[i];
@@ -377,7 +376,6 @@ class UTNTWorldHandler : EventHandler
         }
         else
         {
-            Color tint=level.MapName ~== "TNTLE" ? 0x21160f : level.MapName ~== "TNT03A2" ? 0x131923 : 0x101823;
             for(int i=0;i<AtmosphereSectors.Size();i++)
             {
                 let sector=level.Sectors[AtmosphereSectors[i]];
@@ -742,36 +740,35 @@ class UTNTPresentation : StaticEventHandler
         PPShader.SetUniform1i('motionblur', 'samples', copies);
         PPShader.SetUniform1f('motionblur', 'increment', 1.0 / copies);
         PPShader.SetUniform1i('motionblur', 'blendmode', clamp(CVar.GetCVar('motionblur_blendmode', player).GetInt(), 0, 1));
-        let chapterHandler=UTNTWorldHandler(EventHandler.Find('UTNTWorldHandler'));
-        if(chapterHandler && chapterHandler.Chapter && chapterHandler.Chapter.Phase!=3)
+        let handler=UTNTWorldHandler(EventHandler.Find('UTNTWorldHandler'));
+        if(handler && handler.Chapter && handler.Chapter.Phase!=3)
         {
-            EnsureChapter(); ChapterUI.Draw(chapterHandler.Chapter,e.FracTic); return;
+            EnsureChapter(); ChapterUI.Draw(handler.Chapter,e.FracTic); return;
         }
         if(automapactive && !viewactive) { UTNTExplorationUI.DrawMap(); return; }
         DrawVoice(player,true);
         // Corner overview is automatic; the full plaque is strictly local and opt-in.
         // Neither path consumes movement/fire inputs, pauses time or changes actors.
-        let objectives=UTNTWorldHandler(EventHandler.Find('UTNTWorldHandler'));
         double objectivesAlpha=(PreviousObjectivesFadeTics
             +(ObjectivesFadeTics-PreviousObjectivesFadeTics)*e.FracTic)/7.0;
         bool readObjectives=objectivesAlpha>0 && !menuactive && ConsoleState==0
             && !paused && player.health>0;
         double noticeTop=UTNTUILayout.Top();
-        if (camera && readObjectives && UTNTObjectivePlaque.CurrentEpisode()>0)
-            UTNTObjectivePlaque.Draw(UTNTObjectivePlaque.CurrentEpisode(),objectivesAlpha,VoiceTop-UTNTUILayout.Gap());
-        else if (camera && !menuactive && objectives && objectives.CompletionCode
-            && level.time<objectives.CompletionEndTime)
-            noticeTop=UTNTObjectivePlaque.DrawCompletion(objectives.CompletionCode,objectives.CompletionStartTime,
-                objectives.CompletionEndTime,e.FracTic,reduced);
-        else if (camera && !menuactive && objectives && objectives.ObjectiveEpisode
-            && level.time<min(objectives.ObjectiveEndTime,objectives.ObjectiveStartTime+140))
-            noticeTop=UTNTObjectivePlaque.DrawCompact(objectives.ObjectiveEpisode,
-                objectives.ObjectiveStartTime,objectives.ObjectiveEndTime,e.FracTic);
+        int episode=camera && readObjectives ? UTNTObjectivePlaque.CurrentEpisode() : 0;
+        if (episode>0)
+            UTNTObjectivePlaque.Draw(episode,objectivesAlpha,VoiceTop-UTNTUILayout.Gap());
+        else if (camera && !menuactive && handler && handler.CompletionCode
+            && level.time<handler.CompletionEndTime)
+            noticeTop=UTNTObjectivePlaque.DrawCompletion(handler.CompletionCode,handler.CompletionStartTime,
+                handler.CompletionEndTime,e.FracTic,reduced);
+        else if (camera && !menuactive && handler && handler.ObjectiveEpisode
+            && level.time<min(handler.ObjectiveEndTime,handler.ObjectiveStartTime+140))
+            noticeTop=UTNTObjectivePlaque.DrawCompact(handler.ObjectiveEpisode,
+                handler.ObjectiveStartTime,handler.ObjectiveEndTime,e.FracTic);
         if(camera && !readObjectives && !menuactive && ConsoleState==0 && NoticeFeed)
             NoticeFeed.Draw(e.FracTic,VoiceTop-UTNTUILayout.Gap(),noticeTop+UTNTUILayout.Gap());
         DrawVoice(player);
 
-        let handler = UTNTWorldHandler(EventHandler.Find('UTNTWorldHandler'));
         if (!handler || !handler.BossKind || handler.BossMaxHP <= 0 || !camera || cutscene || !CVar.GetCVar('UTNT_bosshud', player).GetBool()) return;
         if (handler.BossEndTime && level.time >= handler.BossEndTime) return;
         double alpha=handler.BossEndTime ? clamp((handler.BossEndTime-level.time)/35.0,0,1) : 1;

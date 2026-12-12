@@ -1,6 +1,6 @@
 # UTNT UI refinement
 
-Implements UI recommendations 1, 2, 3, 6 and 7. Requires the existing UZDoom 5.0.1 target.
+Implements UI recommendations 1, 2, 3, 6 and 7. The current engine minimum is UZDoom 5.0.3.
 
 ## Shared layout and readable text
 
@@ -13,6 +13,36 @@ Notices are placed below visible corner objectives and above subtitles. The manu
 objective plaque uses a compact text layout if its artwork would force body text
 below native pixel size. The UI-scale slider is under UTNT HUD options; subtitle
 scale remains independently adjustable.
+
+## Shared rules and regression checks
+
+The campaign ledger maps the ten playable maps to nine objective sets.
+The manual plaque, automatic briefing and chapter totals use the same ZScript
+mapping. Both Cursed Peak maps use set 3. TNT03A2 still skips the automatic
+briefing. The ACS completion scripts remain independent and own the saved masks
+and queue. The overlay resolves its world handler once for the chapter, goals
+and boss pass. It only looks up the manual episode while the plaque is requested.
+The atmosphere handler selects one tint per state change for migration, application
+and restoration. Class cards and ability simulation use the same read-only
+class check on a player default or live pawn. No save fields or timers changed.
+
+Boss art and its reserved area share the same scale and top coordinate. Pickup
+wrapping, placement and the space reserved for objectives use one width and
+one row-height rule. Regular hints, coins and secret discoveries use
+`UTNTUILayout.NoticeTop` with their own measured heights. When the available
+space is too short, the original placement still respects the upper panels first.
+At 640×480 with UI and subtitle scales at 1.5, simultaneous goals, pickup,
+notice and speech can overlap. This remains an open layout issue.
+
+Run `test_objective_completion.py --all` to check the manual episode, map index
+and chapter mapping on every playable map. `test_hud_stacking.py` checks the
+wrapped pickup height independently of the renderer. The UI fixture checks the
+boss reserve and counts line spacing only between subtitle rows. Use
+`test_ui_suite.py --mod <path> --keep-going` to collect every top-level result
+after a failed case. The command still exits with a failure if any case fails.
+The default matrix uses both backends. Use --renderer 0 for an OpenGL-only
+diagnostic run. The INTERMAP contract retains the geometry hashes and checks
+the ACS finale timing and viewport panorama against revision d72e96166.
 
 ## Notice delivery
 

@@ -87,7 +87,7 @@ class UTNTClassMenu : ListMenu
             UTNTExplorationUI.Text(UTNTExplorationUI.Local(gear[i]),x+85*s,top+195*s,s,0xc9954b);
             let lines=Font.GetFont('SmallFont').BreakLines(UTNTExplorationUI.Local(roles[i]),210);
             for(int row=0;row<lines.Count();row++) Center(lines.StringAt(row),cx,top+(224+12*row)*s,s,0xbab3a7);
-            int kind=pawn is 'Scout'?1:pawn is 'Commando'?2:0;
+            int kind=UTNTAbilities.KindFor(pawn);
             Ability(kind,1,x,top+258*s,s);
             Ability(kind,2,x,top+330*s,s);
             Screen.Dim(0x77532f,0.7,int(x+14*s),int(top+404*s),int(212*s),max(1,int(s)));

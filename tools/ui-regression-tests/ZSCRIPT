@@ -132,12 +132,20 @@ class UTNTUIRegressionView : StaticEventHandler
         {
             Check(UTNTUILayout.Scale()>=1,"UI text never scales below native pixels");
             Check(UTNTUILayout.Width(500)*UTNTUILayout.Scale()+2*UTNTUILayout.Margin()<=Screen.GetWidth()+1,"panel respects horizontal safe margins");
+            if(fixtureState.BossKind && !fixtureState.BossEndTime && CVar.FindCVar('UTNT_bosshud').GetBool())
+            {
+                double bossScale=max(1.0,min(Screen.GetWidth()/640.0,Screen.GetHeight()/480.0)*1.35);
+                double bottom=floor(Screen.GetHeight()*0.045)+32*bossScale;
+                Check(abs(UTNTUILayout.Top()-max(UTNTUILayout.Margin(),bottom+UTNTUILayout.Gap()))<0.01,
+                    "boss plaque reserves its full frame and gap");
+            }
             Check(h.VoiceTop>=UTNTUILayout.Margin(),"subtitle stays below top margin");
             if(h.CachedVoiceLines && h.CachedVoiceLines.Count()>0)
             {
                 double scale=UTNTUILayout.VoiceScale();
-                double boxBottom=h.VoiceTop+UTNTUILayout.Gap()
-                    +h.CachedVoiceLines.Count()*(Font.GetFont('SmallFont').GetHeight()+2)*scale+4*scale;
+                // Spacing is between rows only. Include six capital rows and both pads.
+                double textHeight=((h.CachedVoiceLines.Count()-1)*(Font.GetFont('SmallFont').GetHeight()+2)+6)*scale;
+                double boxBottom=h.VoiceTop+UTNTUILayout.Gap()+textHeight+4*scale;
                 Check(boxBottom<=UTNTUILayout.AbilityTop()-UTNTUILayout.Gap()+0.01,
                     "subtitle background clears the ability cards including padding");
             }

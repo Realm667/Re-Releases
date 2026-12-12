@@ -3,7 +3,7 @@ class UTNTOptionsTest : StaticEventHandler
 {
     ui Array<Name> Visited;
     ui Array<Name> Actions;
-    ui int Presets;
+    ui int Presets, DistanceResets;
     ui void Check(bool ok, String label)
     { Console.Printf("UTNT_ASSERT %s: %s", ok ? "PASS" : "FAIL", label); }
 
@@ -37,6 +37,7 @@ class UTNTOptionsTest : StaticEventHandler
         Check(desc != null, "reachable menu " .. menuName);
         if (!desc) return;
         Check(StringTable.Localize(desc.mTitle).Left(1) != "$", "resolved menu title " .. menuName);
+        int ranges = 0;
         for (int i = 0; i < desc.mItems.Size(); i++)
         {
             let item = OptionMenuItem(desc.mItems[i]);
@@ -46,16 +47,30 @@ class UTNTOptionsTest : StaticEventHandler
             Check(Menu.OptionFont().CanPrint(label, false), "menu glyphs " .. item.mLabel);
             let [menuAction, param] = item.GetAction();
             if (item is 'OptionMenuItemUTNTPreset') { Presets++; continue; }
-            if (item is 'OptionMenuItemSubmenu') Audit(menuAction);
+            // Commands and the distance reset also derive from Submenu.
+            if (item is 'OptionMenuItemUTNTDistanceReset')
+            {
+                Check(menuName == 'UTNTDistanceOptions', "distance reset in the distance menu");
+                DistanceResets++;
+            }
+            else if (item is 'OptionMenuItemCommand')
+            {
+                Check(menuName == 'UTNTDiagnosticsOptions', "diagnostic command in diagnostics");
+                Actions.Push(menuAction);
+            }
+            else if (item is 'OptionMenuItemSubmenu') Audit(menuAction);
+            else if (menuAction == 'UTNT_lod') ranges++;
             else if (menuAction != 'None') Actions.Push(menuAction);
         }
+        bool hasRange = menuName == 'UTNTDisplayOptions' || menuName == 'UTNTDistanceOptions';
+        Check(ranges == int(hasRange), "expected distance selector count in " .. menuName);
     }
 
     ui void Validate()
     {
         Placement('OptionsMenuSimple', 'MiscOptionsSimple');
         Placement('OptionsMenu', 'MiscOptions');
-        Visited.Clear(); Actions.Clear(); Presets = 0;
+        Visited.Clear(); Actions.Clear(); Presets = DistanceResets = 0;
         Audit('UTNTOptions');
         Name expected[] = {
             '+utnt_objectives', 'utnt_offense', 'utnt_defense',
@@ -63,7 +78,9 @@ class UTNTOptionsTest : StaticEventHandler
             'UTNT_bosshud', 'UTNT_bosspercent', 'UTNT_pickupfeedback', 'UTNT_uiscale',
             'UTNT_effectglow', 'UTNT_glowsize', 'UTNT_glowstrength',
             'UTNT_footprints', 'UTNT_mechanismfx', 'UTNT_underwateratmosphere', 'UTNT_uweffectsize', 'UTNT_wetsurfaces',
-            'UTNT_fxquality', 'UTNT_lod', 'UTNT_reducedfx',
+            'UTNT_fxquality', 'UTNT_reducedfx',
+            'UTNT_fxgraduated', 'UTNT_fxfull', 'UTNT_fxhalf', 'UTNT_fxminimal',
+            'stat rendergraph', 'stat rendertimes',
             'UTNT_tonalfilter', 'UTNT_tonalshadows', 'UTNT_tonalmidtones', 'UTNT_tonalhighlights',
             'UTNT_heartbeatvolume', 'snd_footstepvolume', 'UTNT_legacyvoices',
             'UTNT_heatstrength', 'UTNT_lowhealthfx', 'UTNT_shaderoverlayswitch',
@@ -78,6 +95,7 @@ class UTNTOptionsTest : StaticEventHandler
             for (int i = 0; i < Actions.Size(); i++) if (Actions[i] == expected[n]) count++;
             Check(count == 1, "setting accessible exactly once " .. expected[n]);
         }
+        Check(DistanceResets == 1, "one distance reset reachable");
         Check(Presets == 3, "all three visual presets reachable");
         let root = OptionMenuDescriptor(MenuDescriptor.GetDescriptor('UTNTOptions'));
         Check(root.mItems.Size() == 6, "six task-oriented categories");

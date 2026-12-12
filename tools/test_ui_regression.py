@@ -31,7 +31,7 @@ elif a.mode=='chapter':
        'event uitadvance 1','wait 10','netevent uitchapterstate 0 1 0',
        'UTNT_uiscale 1.5','wait 8','event uitchapterview',f'screenshot logs/{label}-resized.png']
 else: cmd+=['event uitbuild','openmenu UTNTHUDOptions','wait 5',f'screenshot logs/{label}-menu.png','closemenu']
-cmd+=['netevent uitcomplete','wait 3','echo UTNT_TEST_END','wait 3','quit']
+cmd+=['netevent uitcomplete','wait 20','echo UTNT_TEST_END','wait 3','quit']
 cmd=[step for c in cmd for step in ([c,'wait 3'] if c.startswith('screenshot ') else [c])]
 r=run_case(os.environ['UTNT_ENGINE'],os.environ['UTNT_IWAD'],root=ROOT,mod=a.mod,
  mapname='INTERMAP' if a.mode=='chapter' else 'TNT02',addon=addon,
