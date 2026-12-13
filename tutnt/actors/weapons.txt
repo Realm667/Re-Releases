@@ -1327,7 +1327,7 @@ ACTOR UTNTFlamer : UTNTFlamerBase 20105
 	}
 }
 
-ACTOR FTFire
+ACTOR FTFire : UTNTFlameProjectile
 {
 	Radius 2
 	Height 4
@@ -1390,7 +1390,7 @@ ACTOR FTFire
 	}
 }
 
-Actor FTFlameTrail : UTNTLegacyCosmetic
+Actor FTFlameTrail : UTNTFlameVisual
 {
     +CLIENTSIDE +NOBLOCKMAP +THRUACTORS +DONTSPLASH -SOLID
 
@@ -1433,6 +1433,9 @@ Actor FTFlameTrailBig : FTFlameTrail
 {
     +CLIENTSIDE +NOBLOCKMAP +THRUACTORS +DONTSPLASH -SOLID
 
+	// Soft halo around the animated flame.
+	RenderStyle Translucent
+	Alpha 0.18
 	Scale 0.45
 }
 
@@ -1499,14 +1502,13 @@ Actor FlmThrwrSmokeBig : FlmThrwrSmoke
 	Scale 0.5
 }
 
-ACTOR DropFire
+ACTOR DropFire : UTNTGroundFlame
 {
 	var int user_count;
 	Radius 8
 	Height 40
 	PROJECTILE
-	RenderStyle Shaded
-	StencilColor "ff 9a 2d"
+	RenderStyle Translucent
 	DamageType Fire
 	ALPHA 0.84
 	-NOGRAVITY
@@ -1516,7 +1518,7 @@ ACTOR DropFire
 	{
 	Spawn:
 		FLME A 0 NODELAY A_Playsound("weapons/onfire",4,1,1)
-		FLME A 2 A_Explode(8,16)
+		FLME A 2 Bright { A_UTNTFlameFrame(); A_Explode(8,16); }
 		TNT1 A 0 A_SpawnItemEx("FlmThrwrSmokeBig",CRandom[utntlegacyfx](-20,20),CRandom[utntlegacyfx](20,-20),CRandom[utntlegacyfx](40,65),0,0,CFRandom[utntlegacyfx](0.5,2.0),0,0,250)
 		TNT1 A 0 A_SpawnItemEx("UTNTFlamerTrailBig",CRandom[utntlegacyfx](0,25),0,0,0,0,CFRandom[utntlegacyfx](0,3),CRandom[utntlegacyfx](0,359),0,190)
 		TNT1 A 0 A_SetUserVar("user_count",user_count+1)
@@ -1620,14 +1622,14 @@ ACTOR UTNTPyroCannon : Weapon 20107
 	}
 }
 
-ACTOR PyroShot
+ACTOR PyroShot : UTNTFlameProjectile
 {
 	Radius 8
 	Height 12
 	Speed 30
 	Damage 180
 	PROJECTILE
-	RENDERSTYLE ADD
+	RenderStyle Translucent
 	DamageType Fire
 	ALPHA 0.95
 	Scale 0.75
@@ -1677,41 +1679,36 @@ ACTOR PyroShot
 	}
 }
 
-Actor PyroShotTrailSpawner : UTNTLegacyCosmetic
+Actor PyroShotTrailSpawner : UTNTFlameVisual
 {
     +CLIENTSIDE +NOBLOCKMAP +THRUACTORS +DONTSPLASH -SOLID
 
 	+NOINTERACTION
-	RenderStyle Add
+	RenderStyle Translucent
+	Alpha 0.36
 	Scale 0.75
 	States
 	{
 	SPawn:
 		TNT1 A 0
-		TNT1 AAA 0 A_UTNTLocalSpawn("FTFlameTrailBig",CRandom[utntlegacyfx](-24,24),CRandom[utntlegacyfx](10,-5),CRandom[utntlegacyfx](0,20),0,0,CFRandom[utntlegacyfx](0,2),0,32)
+		TNT1 A 0 A_UTNTLocalSpawn("UTNTPyroTongue",CRandom[utntlegacyfx](-12,12),CRandom[utntlegacyfx](-8,8),-12,0,0,CFRandom[utntlegacyfx](0.3,1.2),0,32)
+		TNT1 AA 0 A_UTNTLocalSpawn("FTFlameTrailBig",CRandom[utntlegacyfx](-24,24),CRandom[utntlegacyfx](10,-5),CRandom[utntlegacyfx](0,20),0,0,CFRandom[utntlegacyfx](0,2),0,32)
 	Looper:
-		PBAL A 1 A_FadeOut(0.03)
-		TNT1 A 0 A_SetScale(scalex-0.03,scaley-0.03)
-		PBAL A 1 A_FadeOut(0.03)
-		TNT1 A 0 A_SetScale(scalex-0.03,scaley-0.03)
-		PBAL A 1 A_FadeOut(0.03)
-		TNT1 A 0 A_SetScale(scalex-0.03,scaley-0.03)
-		PBAL B 1 A_FadeOut(0.03)
-		TNT1 A 0 A_SetScale(scalex-0.03,scaley-0.03)
-		PBAL B 1 A_FadeOut(0.03)
-		TNT1 A 0 A_SetScale(scalex-0.03,scaley-0.03)
-		PBAL B 1 A_FadeOut(0.03)
-		TNT1 A 0 A_SetScale(scalex-0.03,scaley-0.03)
+		PBAL AAABBB 1 Bright
+		{
+			A_FadeOut(0.015);
+			A_SetScale(scalex * 0.94, scaley * 0.94);
+		}
 		Loop
 	}
 }
 
-ACTOR PyroBoom
+ACTOR PyroBoom : UTNTFlameProjectile
 {
 	Radius 0
 	Height 0
 	PROJECTILE
-	RENDERSTYLE ADD
+	RenderStyle Translucent
 	DamageType Fire
 	ALPHA 0.95
 	Scale 0.67
@@ -1727,7 +1724,7 @@ ACTOR PyroBoom
 	}
 }
 
-ACTOR PyroBoomEffects : UTNTLegacyCosmetic
+ACTOR PyroBoomEffects : UTNTFlameVisual
 {
     +CLIENTSIDE +NOBLOCKMAP +THRUACTORS +DONTSPLASH -SOLID
 
@@ -1737,7 +1734,7 @@ ACTOR PyroBoomEffects : UTNTLegacyCosmetic
 	{
 	Spawn:
 		TNT1 AAA 0 NODELAY A_UTNTLocalSpawn("FlmThrwrSmokeBig",CRandom[utntlegacyfx](-20,20),CRandom[utntlegacyfx](20,-20),CRandom[utntlegacyfx](10,20),0,0,CFRandom[utntlegacyfx](0.3,1.5))
-		TNT1 AA 0 A_UTNTLocalSpawn("FTFlameTrail2",CRandom[utntlegacyfx](3,25),0,0,0,0,CFRandom[utntlegacyfx](0,3),CRandom[utntlegacyfx](0,359))
+		TNT1 AA 0 A_UTNTLocalSpawn("UTNTFlamerTrail2",CRandom[utntlegacyfx](3,25),0,0,0,0,CFRandom[utntlegacyfx](0,3),CRandom[utntlegacyfx](0,359))
 		X125 ABCDEFGHIJKLMNOPQR 2 Bright
 		Stop
 	}
@@ -1760,14 +1757,15 @@ ACTOR PyroSpawner
 	}
 }
 
-ACTOR PyroFlare
+ACTOR PyroFlare : UTNTFlameProjectile
 {
 	Radius 8
 	Height 11
 	Speed 35
 	Damage 10
 	PROJECTILE
-	RENDERSTYLE ADD
+	RenderStyle Shaded
+	StencilColor "ff ac 39"
 	DamageType Fire
 	ALPHA 0.95
 	-NOGRAVITY
@@ -1785,13 +1783,13 @@ ACTOR PyroFlare
 	}
 }
 
-ACTOR PyroFX : UTNTLegacyCosmetic
+ACTOR PyroFX : UTNTFlameVisual
 {
 	+CLIENTSIDE +NOBLOCKMAP +THRUACTORS +DONTSPLASH -SOLID
 	Radius 0
 	Height 0
 	PROJECTILE
-	RENDERSTYLE ADD
+	RenderStyle Translucent
 	ALPHA 0.85
 	States
 	{

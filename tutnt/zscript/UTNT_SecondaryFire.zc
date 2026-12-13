@@ -483,13 +483,63 @@ class UTNTPyroBurn : Inventory
     States { Spawn: TNT1 A -1; Stop; }
 }
 
-class UTNTPyroOrb : Actor
+// Pick a silhouette once per spawn. Cosmetic RNG keeps the attack sequence independent.
+mixin class UTNTFlameShape
+{
+    override void BeginPlay()
+    {
+        Super.BeginPlay();
+        Scale.X *= CFRandom[utntflameshape](0.90, 1.10);
+        bXFlip = CRandom[utntflameshape](0, 1);
+    }
+}
+
+class UTNTFlameProjectile : Actor { mixin UTNTFlameShape; }
+class UTNTFlameVisual : UTNTLegacyCosmetic { mixin UTNTFlameShape; }
+
+mixin class UTNTFlameCycle
+{
+    int NextFrame;
+
+    override void BeginPlay()
+    {
+        Super.BeginPlay();
+        NextFrame = CRandom[utntflameshape](0, 13);
+    }
+
+    // Advance FLME A-N on the existing two-tic pulse, including after a save/load.
+    void A_UTNTFlameFrame()
+    {
+        Frame = NextFrame;
+        NextFrame = (NextFrame + 1) % 14;
+    }
+}
+
+class UTNTGroundFlame : UTNTFlameProjectile { mixin UTNTFlameCycle; }
+class UTNTPyroTongue : UTNTFlameVisual
+{
+    mixin UTNTFlameCycle;
+    Default
+    {
+        +CLIENTSIDE +NOBLOCKMAP +NOINTERACTION +NOGRAVITY
+        RenderStyle "Translucent"; Alpha 0.55; Scale 0.84;
+    }
+    States
+    {
+    Spawn:
+        TNT1 A 0;
+        FLME A 2 Bright { A_UTNTFlameFrame(); A_FadeOut(0.04); }
+        Loop;
+    }
+}
+
+class UTNTPyroOrb : UTNTFlameProjectile
 {
     int Age;
     Default
     {
         Radius 12;Height 16;Speed 8;Damage 0;Projectile;
-        RenderStyle "Add";Alpha .95;Scale .9;DamageType "Fire";
+        RenderStyle "Translucent";Alpha .95;Scale .9;DamageType "Fire";
         SeeSound "weapons/hellfi";DeathSound "weapons/hellex";Obituary "$WB_PYROC";
     }
     override int SpecialMissileHit(Actor victim) { return 1; }
