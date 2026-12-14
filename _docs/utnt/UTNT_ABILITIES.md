@@ -14,7 +14,7 @@ six effects in English and German.
 | --- | --- | --- |
 | Commando | **Overdrive:** 150% weapon cadence, 80% of normal class movement speed. | **Bollwerk:** takes 25% enemy damage, moves at 50% of normal class speed. |
 | Marine | **Rage:** double weapon damage; takes 150% enemy damage. | **Regeneration:** five health per second, 30 pulses, capped at normal maximum health. Existing bonus health is preserved. |
-| Scout | **Weak Spot:** 20% critical chance per victim/attack; normal enemies die instantly. | **Cloak:** invisible to enemies, removes target acquisition and existing tracking, with wandering/searching enemies. Firing does not break Cloak. |
+| Scout | **Weak Spot:** 20% critical chance per victim/attack; normal enemies die instantly. | **Cloak:** normal enemies lose track of the Scout. Bosses search and fire toward an estimated position. Firing does not break Cloak. |
 
 ## Critical hits and Cloak
 
@@ -33,7 +33,10 @@ six effects in English and German.
   synchronized engine RNG stream.
 - Cloak is true invisibility plus target suppression, rather than Doom's partial
   invisibility. Former pursuers wander and can acquire other visible cooperative
-  players. Already flying projectiles, explosions and map hazards remain dangerous.
+  players. Campaign bosses and Source Guardians keep their normal combat routines
+  aimed at a private, non-blocking estimate. They sample a new bearing every 24-46
+  tics with a random error of 6-23 degrees to either side. Cover prevents updates.
+  Already flying projectiles, explosions and map hazards remain dangerous.
   Previously existing invisibility/notarget flags are preserved on restoration.
   The first-person weapon becomes translucent during Cloak.
 - Environment, self-inflicted explosions and forced/scripted deaths are not
@@ -113,6 +116,7 @@ python tools/test_abilities.py --class Commando
 python tools/test_abilities.py --class Commando --mode rate
 python tools/test_abilities.py --class Marine --mode travel
 python tools/test_abilities.py --class Scout --mode cloaktravel
+python tools/test_abilities.py --class Scout --mode bosshunt
 python tools/test_abilities.py --class Scout --mode respawn
 python tools/test_abilities.py --class Scout --mode boss --map TNT01
 python tools/test_abilities.py --class Scout --mode hud --renderer 0

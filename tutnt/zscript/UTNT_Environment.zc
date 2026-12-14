@@ -188,6 +188,9 @@ class UTNTEnvironment : EventHandler
    s.Origin=(r[6].ToDouble(),r[7].ToDouble(),r[8].ToDouble());s.Axis=(r[9].ToDouble(),r[10].ToDouble(),r[11].ToDouble());
    s.Width=r[12].ToDouble();s.Height=r[13].ToDouble();s.NX=r[14].ToInt();s.NY=r[15].ToInt();
    if(s.Kind!=0 && s.Index>=0 && s.Index<level.Sides.Size() && level.Sides[s.Index].linedef.special!=0)continue;
+   // Ritual pads already own their floor material and UVs before weather initializes.
+   if(s.Kind==0 && s.Part==Sector.floor && s.Index>=0 && s.Index<level.Sectors.Size()
+      && TexMan.GetName(level.Sectors[s.Index].GetTexture(Sector.floor))~=="UTPSEAL")continue;
    if(!s.Bind()){Console.Printf("ENVIRONMENT_BIND_SKIPPED|%s|%d|%d|%s",level.MapName,s.Kind,s.Index,s.Original);continue;}
    for(int j=0;j<s.NX*s.NY;j++){s.Wet.Push(0);s.Exposed.Push(0);s.Checked.Push(false);s.LastCheck.Push(level.time);}
    s.CountsReady=true; // All cells start dry. Older saves rebuild counts on demand.

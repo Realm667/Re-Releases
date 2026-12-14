@@ -44,7 +44,7 @@
 
 - **Movement tilt:** smooth, adjustable sideways camera inclination with fixed HUD and comfort controls; reduced effects disable it. [Details](UTNT_RELEASE_EFFECTS.md)
 - **Alternate enemy deaths:** reference animations for nine enemy families and their stealth variants, preserving combat behavior, resurrection and boss completion; Flamer/Pyrocannon kills retain visible death animations and gradually char with fading amber cinders. [Fire deaths](UTNT_TESTER_EFFECTS.md) [Details](UTNT_RELEASE_EFFECTS.md)
-- **Six class abilities, each active for 30 seconds:** Commando — Overdrive (firing speed) and Bollwerk (protection); Marine — Rage (damage) and Regeneration (healing); Scout — Weak Spot (critical hits) and Cloak (invisibility). [Details](UTNT_ABILITIES.md)
+- **Six class abilities, each active for 30 seconds:** Commando — Overdrive (firing speed) and Bollwerk (protection); Marine — Rage (damage) and Regeneration (healing); Scout — Weak Spot (critical hits) and Cloak (invisibility). Bosses can still pursue and fire toward an estimated position while the Scout is cloaked. [Details](UTNT_ABILITIES.md)
 - **Ability feedback:** remappable controls, duration/cooldown cards with a brief highlight on rejected input, distinct screen effects and activation/expiry sounds. [Details](UTNT_ABILITIES.md)
 - **Smoother recoil:** camera recoil reduced by 75% and interpolated, including BFG charging. [Details](UTNT_RECOIL.md)
 - **Surface footsteps:** distance-based terrain sounds with adjustable volume. [Implementation](../../tutnt/zscript/UTNT_Classes.zc)
@@ -92,7 +92,7 @@
 ## Skies and materials
 
 - **TNT01:** animated blood-red storm, fixed mountain ridges and red haze; original gameplay geometry restored. The weapon pickup at (2048, 2240) grants the Flamer. The sliding bars near (3370, -1190) and all three skull-key doors use Door4, and the fire behind the grate near (5014, 773) flickers in place. The two blue torches near (1349, 1611) cast flickering light across the room. [Sky](UTNT_STORM.md), [Terrain restoration](UTNT_TNT01_LANDSCAPE.md)
-- **TNT02:** dark thunderclouds, distant mountains, coordinated outdoor lighting and distance-dependent lightning/thunder with fewer first-flash stalls. [Details](UTNT_THUNDER.md)
+- **TNT02:** dark thunderclouds, distant mountains, coordinated outdoor lighting and distance-dependent lightning/thunder with fewer first-flash stalls. The weather system leaves the active ritual seal intact without a startup warning. [Details](UTNT_THUNDER.md)
 - **Cursed Peak (TNT03A1/TNT03A2):** shared winter panorama, moving clouds, southern sunset, day/night transitions, snowfall-responsive haze and distant flakes that retain their shape in sustained wind. [Details](UTNT_CURSED_SKY.md)
 - **TNT03B/TNT04A:** layered volcanic caldera, glowing valleys, ash clouds and rotating storm eye; distant burning comets in TNT04A. [Caldera](UTNT_CALDERA.md), [Comets](UTNT_WAR_SKY.md)
 - Small rock and lava edges follow the effect-distance setting in TNT04CN, improving frame times across the rift islands. Outdoor flames and smoke, teleport effects, the Source portal, weapon impacts, pickup cards and objective notifications display faster on first use, the Source music starts with less delay, Source fire trails respect the effects budget, and blocked Guardian spawn points recover. [Measurements](PERFORMANCE_MULTIPLAYER.md#tnt04cn-terrain-and-source-stalls-6-december-2026)

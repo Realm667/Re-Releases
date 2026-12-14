@@ -265,13 +265,85 @@ class UTNTProjectileRoll : Behavior
     }
 }
 
+// A private aim point for one boss. It can satisfy A_Chase, but never
+// intercepts a shot, blocks movement or adds to the monster count.
+class UTNTCloakGuess : Actor
+{
+    Default
+    {
+        Height 56;
+        Radius 1;
+        +SHOOTABLE +INVULNERABLE +NOBLOCKMAP +NOGRAVITY +NOBLOOD
+    }
+    States { Spawn: TNT1 A -1; Stop; }
+    override void Tick()
+    {
+        Super.Tick();
+        if(!master || master.Health<=0 || master.bDormant || master.target!=self) Destroy();
+    }
+}
+
 class UTNTCloakSearch : Behavior
 {
     Actor LostScout;
+    UTNTCloakGuess Guess;
     int NextStep;
+
+    static bool Boss(Actor m)
+    {
+        // Guardians fight for the Source but are outside its HP counter.
+        return !m.bFriendly && m.SeeState && m.MissileState &&
+            (m is 'UTNTSourceGuardianBase' || UTNTCriticalRecord.BossActor(m));
+    }
+    void ClearGuess()
+    {
+        if(!Guess) return;
+        if(Owner.target==Guess) Owner.target=null;
+        Guess.Destroy();
+        Guess=null;
+    }
+    void Estimate()
+    {
+        NextStep=level.time+Random[UTNTBossSearch](24,46);
+        // Keep the last estimate while the Scout is behind cover.
+        if(!Owner.CheckSight(LostScout,SF_IGNOREVISIBILITY)) return;
+        double range=max(100.,Owner.Distance2D(LostScout));
+        double bearing=Owner.AngleTo(LostScout);
+        double error=Random[UTNTBossSearch](6,23);
+        if(Random[UTNTBossSearch](0,1)) error=-error;
+        range*=FRandom[UTNTBossSearch](.78,1.05);
+        Vector3 prior=Guess.Pos;
+        for(int i=0;i<3;i++)
+        {
+            Vector2 point=Owner.Pos.XY+Actor.AngleToVector(bearing+error,range);
+            Guess.SetOrigin((point.X,point.Y,LostScout.Pos.Z),false);
+            if(Owner.CheckSight(Guess,SF_IGNOREVISIBILITY)) return;
+            error=-error;
+            range*=.8;
+        }
+        Guess.SetOrigin(prior,false);
+    }
+    void Hunt(Actor scout)
+    {
+        LostScout=scout;
+        Owner.lastenemy=null; Owner.threshold=0;
+        if(!Guess)
+        {
+            Guess=UTNTCloakGuess(Actor.Spawn('UTNTCloakGuess',Owner.Pos,NO_REPLACE));
+            Guess.master=Owner;
+            Estimate();
+        }
+        Owner.target=Guess;
+        if(Owner.InStateSequence(Owner.CurState,Owner.SpawnState)) Owner.SetState(Owner.SeeState);
+    }
     void Lose(Actor scout)
     {
         if(!Owner || Owner.Health<=0 || Owner.bDormant || Owner.target!=scout) return;
+        if(Boss(Owner) && (Guess || Owner.CheckSight(scout,SF_IGNOREVISIBILITY)))
+        {
+            Hunt(scout);
+            return;
+        }
         LostScout=scout;
         Owner.target=null; Owner.lastenemy=null; Owner.threshold=0;
         // Interrupt a queued attack before it can fire at the old target position.
@@ -280,9 +352,24 @@ class UTNTCloakSearch : Behavior
     }
     override void Tick()
     {
-        if(!LostScout || Owner.Health<=0 || Owner.bDormant) return;
-        if(!UTNTAbilities.Cloaked(LostScout)) { LostScout=null; Owner.A_Look(); return; }
+        if(Owner.Health<=0 || Owner.bDormant) { ClearGuess(); return; }
+        if(!LostScout) { ClearGuess(); return; }
+        if(!UTNTAbilities.Cloaked(LostScout))
+        {
+            ClearGuess(); LostScout=null;
+            if(!Owner.target) Owner.A_Look();
+            return;
+        }
         if(Owner.target && UTNTAbilities.Cloaked(Owner.target)) Lose(Owner.target);
+        if(Guess && Owner.target==Guess)
+        {
+            if(level.time<NextStep) return;
+            if(multiplayer && Owner.LookForPlayers(true) && Owner.target!=Guess)
+            { ClearGuess(); LostScout=null; return; }
+            Estimate();
+            return;
+        }
+        ClearGuess();
         if(Owner.target) { LostScout=null; return; } // Other coop players remain valid targets.
         if(level.time<NextStep) return;
         NextStep=level.time+4;
@@ -336,13 +423,31 @@ class UTNTAbilityHandler : EventHandler
             let m=Monsters[i];
             if(!m || m.Health<=0) { Monsters.Delete(i); continue; }
             if(UTNTAbilities.Cloaked(m.target)) LoseTarget(m,m.target);
+            // A boss can wake or spawn after Cloak was activated.
+            else if(hasCloak && level.time%12==0 && !m.target && !m.bDormant &&
+                    UTNTCloakSearch.Boss(m) && m.InStateSequence(m.CurState,m.SpawnState))
+            {
+                if(multiplayer && m.LookForPlayers(true)) { m.SetState(m.SeeState); continue; }
+                for(int p=0;p<MAXPLAYERS;p++)
+                {
+                    if(!playeringame[p]) continue;
+                    let scout=players[p].mo;
+                    if(!UTNTAbilities.Cloaked(scout) || !m.CheckSight(scout,SF_IGNOREVISIBILITY)) continue;
+                    SearchFor(m).Hunt(scout);
+                    break;
+                }
+            }
         }
     }
-    void LoseTarget(Actor monster,Actor scout)
+    UTNTCloakSearch SearchFor(Actor monster)
     {
         let search=UTNTCloakSearch(monster.FindBehavior('UTNTCloakSearch'));
         if(!search) search=UTNTCloakSearch(monster.AddBehavior('UTNTCloakSearch'));
-        search.Lose(scout);
+        return search;
+    }
+    void LoseTarget(Actor monster,Actor scout)
+    {
+        SearchFor(monster).Lose(scout);
     }
     void BreakTargets(Actor scout)
     {

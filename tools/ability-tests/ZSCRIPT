@@ -29,6 +29,12 @@ class AbilityTestMissile : Actor { Default { +MISSILE +NOGRAVITY } }
 class AbilityTestHandler : EventHandler
 {
     Actor Enemy,SearchEnemy;
+    Actor HuntingBoss;
+    int BossShots;
+    override void WorldThingSpawned(WorldEvent e)
+    {
+        if(HuntingBoss && e.Thing.bMissile && e.Thing.target==HuntingBoss) BossShots++;
+    }
     Vector3 SearchOrigin;
     int SavedRemaining,SavedCooldown,RegenHealth,RegenAt,TimeStart;
     int AmmoBefore,BaselineUsed,RateTic;
@@ -160,6 +166,36 @@ class AbilityTestHandler : EventHandler
             Check(!a.Activate(1),"cooldown blocks ability");
             for(int i=0;i<10;i++) a.Tick();
             Check(a.Cooldown[0]==0 && a.Activate(1),"ability becomes usable exactly at cooldown zero");
+        }
+        if(e.Name=="abhunt")
+        {
+            Reset(a); p.bInvulnerable=true;
+            String bosses[]={"HectebusNew","BruiserDemon","TNTSpider","SourceGuardians"};
+            // Leave room for the Spider to fire before it gets into charge range.
+            p.SetOrigin((e.Args[0]==2?-700:-200,-64,0),false);
+            HuntingBoss=Actor.Spawn(bosses[e.Args[0]],(500,-64,0),NO_REPLACE);
+            // ABTEST has no authored BossHP tags. Guardians must also work without +BOSS.
+            if(e.Args[0]==0 || e.Args[0]==2) HuntingBoss.bBoss=true;
+            HuntingBoss.Angle=180;
+            BossShots=0;
+            SearchOrigin=HuntingBoss.Pos;
+            if(e.Args[0]!=3) HuntingBoss.target=p;
+            a.Activate(2);
+            Check(HuntingBoss.target!=p,"Cloak breaks direct boss tracking");
+        }
+        if(e.Name=="abhuntcheck")
+        {
+            let b=HuntingBoss;
+            Console.Printf("HUNT %s shots=%d distance=%.1f",b.GetClassName(),BossShots,b.Distance2D(p));
+            Check(b.target is 'UTNTCloakGuess' && b.target.Distance2D(p)>5,"boss targets an offset estimate");
+            Check((b.Pos-SearchOrigin).Length()>5,"boss advances during Cloak");
+            Check(BossShots>0,"boss fires during Cloak");
+            a.Finish();
+        }
+        if(e.Name=="abhuntend")
+        {
+            Check(!(HuntingBoss.target is 'UTNTCloakGuess'),"Cloak expiry releases the estimate");
+            HuntingBoss.Destroy(); HuntingBoss=null;
         }
         if(e.Name=="absearch")
         {
