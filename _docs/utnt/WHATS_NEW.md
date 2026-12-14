@@ -33,7 +33,7 @@
 ## Abilities and gameplay feel
 
 - **Difficulty:** incoming damage increases in even steps from Newbie to Nightmare across all three player classes.
-- **Flamethrower and Pyro Cannon:** ground fires flicker independently, flame shapes vary in width and direction, and rising tongues of fire retain their orange detail where trails overlap. The Soul Harvester and Hell's Fury share a brighter, softly masked projectile core. The Afrit's fire wave and the Alien Queen's sweeping breath also retain their orange flame detail where sprites overlap. The Afrit's ground fire and the Portal Guard's flame attack light nearby surfaces.
+- **Flamethrower and Pyro Cannon:** ground fires flicker independently, flame shapes vary in width and direction, and rising tongues of fire retain their orange detail where trails overlap. The Soul Harvester and Hell's Fury share a brighter, softly masked projectile core. The Afrit's ground wave and the shared fire breath of the Alien Queen and Portal Guard use the same flame shader, varied widths, mirroring and softer blending. All three attacks light nearby surfaces.
 - **Weapon switching:** all twelve weapons holster and draw at 15 units per tic, up from six. On automatic selection, the Minigun ranks between the Super Shotgun and Chaingun, the Flamer between the Shotgun and Pistol, and the Pyro Cannon between the BFG and Fist.
 - **Secondary weapon fire:** rapid Chaingun fire with a visible rotating barrel on every firing frame, 50% higher sustained cadence and double spread, balanced pistol bursts, vertical Shotgun spread, defensive Flamethrower pressure blasts with refraction, piercing PyroCannon fireballs with afterburn and smoky explosions, single-barrel Super Shotgun, bouncing rocket-launcher grenades with a dedicated tumbling voxel, impact-responsive spin, muzzle smoke and a subtle smoke trail, heavy homing plasma and chained BFG shots that navigate nearby obstacles, with alternating single-barrel flashes, smoother heavy-plasma cadence, shared ammo, saved state, class-ability support, selective projectile glow, HUD mode badges and localized first-pickup hints. [Details](UTNT_SECONDARY_FIRE.md)
 
@@ -76,7 +76,7 @@
 - **Weather on the visor:** refracting rain droplets and trails, accumulating frost and gradual clearing under shelter. [Details](UTNT_WEATHER_VISOR.md)
 - **Wet surfaces:** rain gathers and dries in irregular patches. Wet TNT02 floors reflect the courtyard sky and lava with a lightweight material shader. The environment menu adjusts reflection strength from 0–300% on both the shader and optional live mirrors. The default doubles the original reflection weight. [Details](ENVIRONMENT_EFFECTS.md)
 - **Distance Blur:** optional global distance-based softening with adjustable intensity, a stepped start-distance slider, denser geometry/actor distance reconstruction with shorter searches in enclosed views, and HUD weapon protection. [Details](UTNT_DISTANCE_BLUR.md)
-- **Underwater atmosphere:** liquid-specific tint and restrained distance-dependent blur for clearer visibility, alongside separately adjustable distortion. [Details](ENVIRONMENT_EFFECTS.md)
+- **Underwater atmosphere:** liquid-specific tint and restrained distance-dependent blur for clearer visibility, alongside separately adjustable distortion. Looking through the pool surface in TNT01 gently refracts and softens the view from either side. [Details](ENVIRONMENT_EFFECTS.md)
 - **Footprints:** fading snow and wet sole marks, including moving-floor support. [Details](ENVIRONMENT_EFFECTS.md)
 - **Moving mechanisms:** dust along rubbing edges, improved smoke clearance/fading, and distance-attenuated camera shake scaled to connected moving surfaces. [Details](ENVIRONMENT_CONTACT_DUST.md)
 - **Heat shimmer:** repaired original heat effects plus localized lava distortion, amber haze and glow across nine maps, including visible lava walls and 3D floors. [Heat](UTNT_HEAT_FIX.md), [Environment](ENVIRONMENT_EFFECTS.md)
@@ -91,7 +91,7 @@
 
 ## Skies and materials
 
-- **TNT01:** animated blood-red storm, fixed mountain ridges and red haze; original gameplay geometry restored. The weapon pickup at (2048, 2240) grants the Flamer. [Sky](UTNT_STORM.md), [Terrain restoration](UTNT_TNT01_LANDSCAPE.md)
+- **TNT01:** animated blood-red storm, fixed mountain ridges and red haze; original gameplay geometry restored. The weapon pickup at (2048, 2240) grants the Flamer. The sliding bars near (3370, -1190) and all three skull-key doors use Door4, and the fire behind the grate near (5014, 773) flickers in place. The two blue torches near (1349, 1611) cast flickering light across the room. [Sky](UTNT_STORM.md), [Terrain restoration](UTNT_TNT01_LANDSCAPE.md)
 - **TNT02:** dark thunderclouds, distant mountains, coordinated outdoor lighting and distance-dependent lightning/thunder with fewer first-flash stalls. [Details](UTNT_THUNDER.md)
 - **Cursed Peak (TNT03A1/TNT03A2):** shared winter panorama, moving clouds, southern sunset, day/night transitions, snowfall-responsive haze and distant flakes that retain their shape in sustained wind. [Details](UTNT_CURSED_SKY.md)
 - **TNT03B/TNT04A:** layered volcanic caldera, glowing valleys, ash clouds and rotating storm eye; distant burning comets in TNT04A. [Caldera](UTNT_CALDERA.md), [Comets](UTNT_WAR_SKY.md)

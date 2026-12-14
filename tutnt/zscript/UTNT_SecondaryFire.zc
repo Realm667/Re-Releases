@@ -497,6 +497,27 @@ mixin class UTNTFlameShape
 class UTNTFlameProjectile : Actor { mixin UTNTFlameShape; }
 class UTNTFlameVisual : UTNTLegacyCosmetic { mixin UTNTFlameShape; }
 
+class UTNTFlameBreath : UTNTFlameProjectile
+{
+    // Keep the randomized width when the breath contracts at the end of its flight.
+    void A_UTNTShrinkBreath()
+    {
+        double ratio = Scale.X / Scale.Y;
+        Scale.Y -= 0.03;
+        Scale.X = Scale.Y * ratio;
+    }
+}
+
+class UTNTBreathTrail : UTNTBudgetedTrail
+{
+    mixin UTNTFlameShape;
+    void A_UTNTTrailSize()
+    {
+        double size = CFRandom[utntlegacyfx](0.4, 0.95);
+        Scale *= size;
+    }
+}
+
 mixin class UTNTFlameCycle
 {
     int NextFrame;

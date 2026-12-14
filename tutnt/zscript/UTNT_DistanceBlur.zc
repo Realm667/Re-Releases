@@ -27,7 +27,25 @@ class UTNTDistanceOptics : Object ui
  Actor SampleCamera;
  Vector4 SampleRect;
  UTNTDistanceTrace Probe;
- bool Ready;
+ bool Ready, SampleWater;
+ int WaterRows[20], WaterHits;
+
+ // Both swimmable 3D floors in TNT01 have tag 202 on their control sectors.
+ // Test the plane in either direction, then reject dry land and nearer geometry.
+ bool CrossesWater(Vector3 eye, Vector3 ray, double distance, Sector control)
+ {
+  if(!control || abs(ray.Z)<.0001)return false;
+  double t=(control.ceilingplane.ZatPoint(eye.XY)-eye.Z)/ray.Z;
+  if(t<=0 || t>=distance)return false;
+  let sec=level.PointInSector(eye.XY+ray.XY*t);
+  for(int n=0;n<sec.Get3DFloorCount();n++)
+  {
+   let f=sec.Get3DFloor(n);
+   if(f.model==control && f.alpha>0 && (f.flags & F3DFloor.FF_SWIMMABLE)
+      && (f.flags & F3DFloor.FF_EXISTS) && (f.flags & F3DFloor.FF_RENDERPLANES))return true;
+  }
+  return false;
+ }
 
  clearscope static void Enable(bool enabled)
  {
@@ -36,7 +54,7 @@ class UTNTDistanceOptics : Object ui
   PPShader.SetEnabled("UTNTDistanceBlur",enabled);
  }
 
- void Update(RenderEvent e,double strength,double start)
+ void Update(RenderEvent e,double strength,double start,bool surface)
  {
   double ratio=Screen.GetWidth()/double(max(1,Screen.GetHeight()));
   double fov=e.Camera.player?e.Camera.player.FOV:e.Camera.CameraFOV;
@@ -48,12 +66,21 @@ class UTNTDistanceOptics : Object ui
   up=up*cos(e.ViewRoll)-right*sin(e.ViewRoll);right=rolledRight;
   int vx,vy,vw,vh;[vx,vy,vw,vh]=Screen.GetViewWindow();
   Vector4 rect=(vx/double(Screen.GetWidth()),1-(vy+vh)/double(Screen.GetHeight()),vw/double(Screen.GetWidth()),vh/double(Screen.GetHeight()));
-  if(!Ready || SampleCamera!=e.Camera || SampleTic!=level.time
+  if(!Ready || SampleWater!=surface || SampleCamera!=e.Camera || SampleTic!=level.time
      || SamplePos!=e.ViewPos || SampleYaw!=e.ViewAngle || SamplePitch!=e.ViewPitch
      || SampleRoll!=e.ViewRoll || SampleFov!=fov || SampleRatio!=ratio || SampleRect!=rect)
   {
    if(!Probe)Probe=new('UTNTDistanceTrace');
    let sec=level.PointInSector(e.ViewPos.XY);TraceCount=0;ActorHits=0;SkyHits=0;
+   Sector pool=null,channel=null;
+   SampleWater=surface;WaterHits=0;
+   if(surface)
+   {
+    let it=level.CreateSectorTagIterator(202);
+    int index=it.Next();if(index>=0)pool=level.Sectors[index];
+    index=it.Next();if(index>=0)channel=level.Sectors[index];
+    for(int row=0;row<20;row++)WaterRows[row]=0;
+   }
    for(int y=0;y<GridHeight;y++)for(int x=0;x<GridWidth;x++)
    {
     Vector3 ray=(forward+right*((x/double(GridWidth-1)*2-1)*tx)+up*((y/double(GridHeight-1)*2-1)*ty)).Unit();
@@ -70,12 +97,27 @@ class UTNTDistanceOptics : Object ui
     Samples[y*GridWidth+x]=far?SampleRange:clamp(Probe.Results.Distance,1,SampleRange);
     if(Probe.Results.HitType==TRACE_HitActor)ActorHits++;
     if(Probe.Results.HitType==TRACE_HasHitSky)SkyHits++;
+    if(surface && (CrossesWater(e.ViewPos,ray,Samples[index],pool) || CrossesWater(e.ViewPos,ray,Samples[index],channel)))
+    {
+     WaterRows[y]|=1<<x;
+     WaterHits++;
+    }
     TraceCount++;
    }
    Ready=true;SampleCamera=e.Camera;SampleTic=level.time;
    SamplePos=e.ViewPos;SampleYaw=e.ViewAngle;SamplePitch=e.ViewPitch;SampleRoll=e.ViewRoll;
    SampleFov=fov;SampleRatio=ratio;SampleRect=rect;
   }
+  if(surface && WaterHits>0)
+  {
+   // Each 24-bit row fits exactly in one float. No additional traces when blur is active.
+   for(int i=0;i<5;i++)
+    PPShader.SetUniform4f("UTNTWaterSurface",String.Format("rows%d",i),(WaterRows[i*4],WaterRows[i*4+1],WaterRows[i*4+2],WaterRows[i*4+3]));
+   PPShader.SetUniform4f("UTNTWaterSurface","viewRect",rect);
+   PPShader.SetUniform1f("UTNTWaterSurface","waveTime",(level.time+e.FracTic)/35.);
+   PPShader.SetEnabled("UTNTWaterSurface",true);
+  }
+  if(strength<=0)return;
   // Three 8-bit square-root distances per float, exactly representable in 24 bits.
   // Each band has three sample rows; adjacent bands share their boundary row.
   for(int pass=0;pass<PassCount;pass++)

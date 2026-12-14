@@ -24,6 +24,12 @@
   At 256 units the sample radius is about 3.2 output pixels, increasing to 5.85
   at 1024 units. Water/slime/blood tints remain; existing liquid distortion is
   independent. Reduced effects disables the additional treatment.
+- **TNT01 pool surface:** looking across the top of either swimmable 3D floor
+  adds a slight ripple and softens the scene beyond it. This uses the underwater
+  atmosphere setting and respects reduced effects. The 24 by 19 visibility grid
+  shares the distance blur traces when enabled. With distance blur off, it runs
+  independently in TNT01. A before-bloom pass keeps HUD sprites sharp.
+  The mask is approximate at thin edges and during rapid camera motion.
 - **Caustics removed:** no runtime water-light branch, placement bindings, water
   material aliases or generated water shader remain. Original liquid rendering
   and underwater atmosphere remain independent.

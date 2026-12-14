@@ -13,7 +13,10 @@ void SetupMaterial(inout Material mat) {
 #else
  vec2 bend=vec2(sin(uv.y*15.0+t*2.1)+.45*sin(uv.y*31.0-t*1.3),
                 .4*sin(uv.x*18.0+t*1.7))*.018;
- vec2 flow=uv+bend+vec2(0.0,t*.055);
+ vec2 flow=uv+bend;
+#ifndef FIRE_GRATE
+ flow.y+=t*.055;
+#endif
 #endif
  float stepTime=t*4.375;
  int frame=int(mod(floor(stepTime),3.0));
